@@ -1,24 +1,97 @@
-{% if banners|length == 1 %} {% for banner in banners %} <div class="page-banner" style="aspect-ratio: {{ width|default(1920) }} / {{ height|default(350) }};">
-  <picture class="d-flex justify-content-center">
-    <source media="(max-width: 575.98px)" srcset="{{ banner.image_mobile }}">
-    <img src="{{ banner.image }}" alt="{{ banner.alt }}" class="banner-fluid" fetchpriority="high" width="{{ width|default(1920) }}" height="{{ height|default(350) }}">
-  </picture>
-</div> {% endfor %} {% else %} <div id="swiper-banner-{{ module }}" class="swiper" style="aspect-ratio: {{ width|default(1920) }} / {{ height|default(350) }};">
-  <div class="swiper-wrapper"> {% set banner_row = 0 %} {% for carousel in banners|batch(items) %} <div class="swiper-slide{% if banner_row == 0 %} active{% endif %}">
-      <div class="row justify-content-center"> {% for banner in carousel %} <div class="col-{{ (12 / items)|round }} text-center"> {% if banner.link %} <a href="{{ banner.link }}">
+{% if module == 0 %}
+<link rel="stylesheet" href="catalog/view/stylesheet/banner.css">
+{% endif %}
+
+<div class="banner-band" id="banner-{{ module }}"{% if banners|length > 1 %} data-interval="{{ interval|default(5000) }}"{% endif %}>
+  <div class="container-fluid">
+  <div class="banner">
+    <div class="banner-view" style="aspect-ratio: {{ width|default(1920) }} / {{ height|default(350) }};">
+      <div class="banner-track">
+        {% for banner in banners %}
+          <div class="banner-slide">
+            {% if banner.link %}
+              <a href="{{ banner.link }}">
+            {% endif %}
             <picture>
-              <source media="(max-width: 575.98px)" srcset="{{ banner.image_mobile }}">
-              <img src="{{ banner.image }}" alt="{{ banner.alt }}" class="banner-fluid"{% if banner_row == 0 %} fetchpriority="high"{% else %} {% endif %} width="{{ width|default(1920) }}" height="{{ height|default(350) }}">
+              {% if banner.image_mobile %}
+                <source media="(max-width: 575.98px)" srcset="{{ banner.image_mobile }}">
+              {% endif %}
+              <img src="{{ banner.image }}" alt="{{ banner.alt }}" width="{{ width|default(1920) }}" height="{{ height|default(350) }}"{% if loop.first %} fetchpriority="high"{% else %} loading="lazy"{% endif %}>
             </picture>
-          </a> {% else %} <picture>
-            <source media="(max-width: 575.98px)" srcset="{{ banner.image_mobile }}">
-            <img src="{{ banner.image }}" alt="{{ banner.alt }}" class="banner-fluid"{% if banner_row == 0 %} fetchpriority="high"{% else %} {% endif %} width="{{ width|default(1920) }}" height="{{ height|default(350) }}">
-          </picture> {% endif %} </div> {% endfor %} </div>
-    </div> {% set banner_row = banner_row + 1 %} {% endfor %} </div> {% if controls and banners|batch(items)|length > 1 %}
-{% if indicators %} <div id="swiper-custom-{{ module }}" class="swiper-pagination"><span class="control-btn"></span></div> {% endif %} {% endif %}
-</div> {% endif %} 
+            {% if banner.link %}
+              </a>
+            {% endif %}
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+    {% if banners|length > 1 %}
+      <div class="banner-dots">
+        {% for banner in banners %}
+          <button type="button" class="banner-dot{% if loop.first %} is-active{% endif %}" aria-label="{{ banner.alt }}"></button>
+        {% endfor %}
+      </div>
+    {% endif %}
+  </div>
+</div>
 
-
+{% if banners|length > 1 %}
 <script>
+(function () {
+  var root = document.getElementById('banner-{{ module }}');
+  var track = root.querySelector('.banner-track');
+  var slides = track.children;
+  var dots = root.querySelectorAll('.banner-dot');
+  var count = slides.length;
+  var index = 0;
+  var timer = 0;
+  var interval = parseInt(root.getAttribute('data-interval'), 10) || 5000;
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  function go(next) {
+    index = (next + count) % count;
+    track.style.transform = 'translateX(' + (-index * root.querySelector('.banner-view').clientWidth) + 'px)';
+    for (var i = 0; i < dots.length; i++) {
+      dots[i].classList.toggle('is-active', i === index);
+    }
+  }
+
+  function start() {
+    clearInterval(timer);
+    if (!reduce && interval > 0) {
+      timer = setInterval(function () { go(index + 1); }, interval);
+    }
+  }
+
+  for (var i = 0; i < dots.length; i++) {
+    (function (dotIndex) {
+      dots[dotIndex].addEventListener('click', function () {
+        go(dotIndex);
+        start();
+      });
+    })(i);
+  }
+
+  window.addEventListener('resize', function () { go(index); });
+
+  root.addEventListener('mouseenter', function () { clearInterval(timer); });
+  root.addEventListener('mouseleave', start);
+
+  var startX = 0;
+  root.addEventListener('touchstart', function (e) {
+    startX = e.changedTouches[0].clientX;
+    clearInterval(timer);
+  }, { passive: true });
+  root.addEventListener('touchend', function (e) {
+    var diff = e.changedTouches[0].clientX - startX;
+    if (Math.abs(diff) > 40) {
+      go(index + (diff < 0 ? 1 : -1));
+    }
+    start();
+  }, { passive: true });
+
+  start();
+})();
 </script>
+{% endif %}
