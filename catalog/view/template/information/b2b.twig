@@ -1,0 +1,644 @@
+<style>
+#information-b2b h1 {
+  font-size: 37px;
+  font-weight: bolder;
+  letter-spacing: .5px;
+  color: #005FAA;
+  margin-bottom: 16px;
+  line-height: 1.2;
+}
+
+#information-b2b .text-primary {
+  color: #005FAA !important;
+}
+
+#information-b2b .btn {
+  font-weight: 600;
+  letter-spacing: .3px;
+  padding: .65rem 1.25rem;
+}
+
+#information-b2b .btn-outline-primary {
+  border: 1px solid #005FAA;
+  color: #005FAA;
+}
+
+#information-b2b .btn-outline-primary:hover {
+  background-color: #005FAA;
+  color: #fff;
+}
+
+#information-b2b .b2b-hero-image {
+  border-radius: 12px;
+}
+
+#information-b2b .b2b-caption {
+  display: block;
+  margin-top: 1rem;
+}
+
+#information-b2b .b2b-industry-card {
+  border: 2px solid #00000013;
+  border-radius: 6px;
+}
+
+#information-b2b .b2b-industry-image {
+  width: 100%;
+  height: 180px;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+}
+
+#information-b2b .b2b-why-check {
+  width: 28px;
+  height: 28px;
+  min-width: 28px;
+  border-radius: 50%;
+  background: #005FAA;
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  margin-top: 2px;
+}
+
+#information-b2b .b2b-owned-card {
+  border-radius: 16px;
+  overflow: hidden;
+  background: #005FAA;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+#information-b2b .b2b-owned-hero {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 340px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2.75rem 1.75rem 4rem;
+  text-align: center;
+  color: #fff;
+  background: #003d73 center / cover no-repeat;
+}
+
+#information-b2b .b2b-owned-hero img {
+  margin-top: -150px;
+}
+
+
+/* #information-b2b .b2b-owned-wave {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  width: 100%;
+  height: 48px;
+  z-index: 2;
+  display: block;
+} */
+
+#information-b2b .b2b-owned-content {
+  position: relative;
+  z-index: 1;
+  max-width: 440px;
+  margin: 0 auto;
+}
+
+#information-b2b .b2b-owned-title {
+  color: #fff;
+  font-weight: 700;
+  font-size: 1.65rem;
+  line-height: 1.25;
+  margin: 0 0 1rem;
+}
+
+#information-b2b .b2b-owned-description {
+  color: #fff;
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.55;
+}
+
+#information-b2b .b2b-owned-footer {
+  background: #005FAA;
+  padding: 1.5rem 1.5rem 2rem;
+  text-align: center;
+  z-index: 2;
+}
+
+#information-b2b .btn-b2b-yellow {
+  background: #F5E000;
+  border-color: #F5E000;
+  color: #005FAA;
+  font-weight: bold;
+  letter-spacing: .3px;
+  padding: .7rem 1.25rem;
+  display: inline-block;
+}
+
+/* #information-b2b .btn-b2b-yellow:hover {
+  background: #e6d200;
+  border-color: #e6d200;
+  color: #005FAA;
+} */
+
+#information-b2b .bg-gray {
+  background: #f5f5f5 !important;
+}
+
+#information-b2b .bg-gray-light {
+  background: #F9FAFB !important;
+}
+
+#information-b2b .b2b-process-card {
+  border: 2px solid #005FAA;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #fff;
+}
+
+#information-b2b .b2b-process-icon {
+  background: #E8F3FB;
+  min-height: 110px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+
+#information-b2b .b2b-process-icon img {
+  width: auto;
+}
+
+#information-b2b .b2b-process-body {
+  padding: 1rem;
+  text-align: center;
+}
+
+#information-b2b .b2b-testimonial-card {
+  border: 2px solid #00000013;
+  border-radius: 6px;
+  background: #fff;
+  padding: 1.25rem;
+  height: 100%;
+}
+
+#information-b2b .b2b-testimonial-stars {
+  color: #F5C518;
+  letter-spacing: 2px;
+}
+
+#information-b2b .b2b-testimonial-avatar {
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
+  border-radius: 50%;
+  background: #E8F3FB;
+  color: #005FAA;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+
+#information-b2b .b2b-supply-tags {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+  max-width: 980px;
+  margin: 0 auto;
+}
+
+#information-b2b .b2b-supply-tag {
+  background: #E8F3FB;
+  /* border: 1px solid #B7D7F0; */
+  border: 2px solid #005FAA;
+  color: #005FAA;
+  font-weight: 700;
+  border-radius: 6px;
+  padding: 0.65rem 1.1rem;
+  white-space: nowrap;
+}
+
+#information-b2b .b2b-cta-section {
+  background: #005FAA;
+  color: #fff;
+  /* scroll-margin-top: 100px; */
+}
+
+#information-b2b .b2b-prefer-card {
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 10px;
+  padding: 1.25rem;
+  background: rgba(0, 0, 0, 0.12);
+}
+
+#information-b2b .b2b-enquiry-card {
+  background: #fff;
+  border-radius: 12px;
+  padding: 1.5rem;
+  color: #212529;
+}
+
+#information-b2b .b2b-enquiry-card .form-label {
+  font-weight: 600;
+  color: #005FAA;
+}
+
+footer {
+  margin-top: 0 !important;
+}
+
+#search .input-group {
+  margin-bottom: 0 !important;
+}
+
+#information-b2b .b2b-feature-card {
+  border: 2px solid #005FAA;
+  border-radius: 6px;
+}
+
+#information-b2b .btn-b2b-call {
+  border: 2px solid #005FAA;
+  color: #005FAA;
+}
+
+#information-b2b .btn-b2b-quote {
+  display: flex;
+  align-items: center;
+}
+
+#information-b2b .b2b-service-card {
+  /* border: 2px solid #00000013; */
+  border: 2px solid #005FAA;
+  border-radius: 6px;
+}
+
+@media (max-width: 480px) {
+  #information-b2b .hero-buttons a {
+    flex: 1 1 auto;
+    padding: 8px 30px !important;
+    border: 2px solid #005FAA;
+    justify-content: center;
+  }
+
+  #information-b2b .b2b-owned-hero img {
+    margin-top: 0 !important;
+  }
+
+}
+
+</style>
+
+{{ header }}
+
+<div class="container">
+  <ul class="breadcrumb position-absolute">
+    {% for breadcrumb in breadcrumbs %}
+    <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+    {% endfor %}
+  </ul>
+</div>
+{{ content_top }}
+
+<div id="information-b2b">
+  <div class="container-fluid bg-white">
+    <div class="container">
+      <div class="row pt-5 pb-5">
+        <div class="col-12 col-lg-7">
+          <h1 class="fw-bold pt-0 mt-2">{{ heading_title }}</h1>
+          <p class="text-primary">{{ text_description }}</p>
+          <p class="text-dark">{{ text_description_2 }}</p>
+    
+          <div class="d-flex justify-content-start">
+            <div class="d-flex flex-wrap gap-3 hero-buttons">
+              <a href="{{ enquiry }}" class="btn btn-primary btn-b2b-quote">{{ button_quote }}</a>
+              <a href="tel:{{ telephone|replace({' ': ''}) }}" class="btn btn-outline-primary btn-b2b-call">{{ button_call }}</a>
+            </div>
+          </div>
+    
+          <small class="text-primary b2b-caption">{{ text_description_3 }}</small>
+        </div>
+        <div class="col-12 col-lg-5 mt-4 mt-lg-0">
+          <img src="image/catalog/elements/b2b/b2b_hero_image.png" alt="{{ heading_title }}" class="img-fluid b2b-hero-image">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  
+  <div class="container-fluid bg-gray">
+    <div class="container">
+      <div class="pt-5 pb-5">
+        <h2 class="fw-bold text-primary text-center">{{ text_features_heading }}</h2>
+        <div class="row g-3 mt-4">
+          {% for feature in feartured_data %}
+          <div class="col-12 col-lg-3 col-md-6">
+            <div class="card h-100 p-4 b2b-feature-card">
+              <img src="{{ feature.icon }}" height="48" width="48" alt="{{ feature.title }}" class="img-fluid">
+              <p class="fw-bold text-primary m-0 mt-3">{{ feature.title }}</p>
+              <p class="text-dark m-0">{{ feature.description }}</p>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>  
+    </div>
+  </div>
+
+  <div class="container-fluid bg-white">
+    <div class="container">
+      <div class="pt-5 pb-5">
+        <h2 class="fw-bold text-primary text-center">{{ text_industries_heading }}</h2>
+        <p class="text-center text-dark mx-auto" style="max-width: 900px;">{{ text_industries_intro }}</p>
+    
+        <div class="row g-4 mt-3">
+          {% for industry in industries_data %}
+            <div class="col-12 col-md-6 col-lg-4">
+              <div class="card h-100 overflow-hidden b2b-industry-card">
+                <img src="{{ industry.image }}" alt="{{ industry.title }}" class="b2b-industry-image">
+                <div class="p-3">
+                  <p class="fw-bold text-primary m-0">{{ industry.title }}</p>
+                  <p class="text-dark m-0 mt-2">{{ industry.description }}</p>
+                </div>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+    
+        <!-- <div class="text-center mt-5">
+          <a href="{{ enquiry }}" class="btn btn-primary">{{ button_discuss }}</a>
+        </div> -->
+      </div>
+    </div>
+  </div>
+
+
+  <div class="container-fluid bg-gray">
+    <div class="container">
+      <div class="pt-5 pb-5">
+        <h2 class="fw-bold text-primary text-center">{{ text_services_heading }}</h2>
+        <p class="text-center text-dark mx-auto" style="max-width: 900px;">{{ text_services_intro }}</p>
+    
+        <div class="row g-3 mt-3">
+          {% for service in services_data %}
+          <div class="col-12 col-md-6 col-lg-4">
+            <div class="card h-100 p-4 b2b-service-card">
+              <img src="{{ service.icon }}" height="40" width="40" alt="{{ service.title }}" class="img-fluid">
+              <p class="fw-bold text-primary m-0 mt-3">{{ service.title }}</p>
+              <p class="text-dark m-0 mt-2">{{ service.description }}</p>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+    
+        <!-- <div class="text-center mt-5">
+          <a href="tel:{{ telephone|replace({' ': ''}) }}" class="btn btn-primary">{{ button_talk }}</a>
+        </div> -->
+      </div>
+    </div>
+  </div>
+
+  <div class="container-fluid bg-white">
+    <div class="container">
+      <div class="pt-5 pb-5">
+        <h2 class="fw-bold text-primary text-center">{{ text_why_heading }}</h2>
+        <p class="text-center text-dark mx-auto" style="max-width: 900px;">{{ text_why_intro }}</p>
+    
+        <div class="row g-4 mt-3 align-items-stretch">
+          <div class="col-12 col-lg-6">
+            {% for reason in why_data %}
+            <div class="d-flex gap-3 {% if not loop.last %}mb-4{% endif %}">
+              <span class="b2b-why-check"><i class="fa-solid fa-check"></i></span>
+              <div>
+                <p class="fw-bold text-primary m-0">{{ reason.title }}</p>
+                <p class="text-dark m-0 mt-1">{{ reason.description }}</p>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+    
+          <div class="col-12 col-lg-6">
+            <div class="b2b-owned-card">
+              <div class="b2b-owned-hero">
+                <img src="{{ owned_image }}" alt="{{ text_owned_title }}" class="img-fluid position-absolute top-0 start-0">
+                <div class="b2b-owned-content">
+                  <h3 class="b2b-owned-title">{{ text_owned_title }}</h3>
+                </div>
+              </div>
+              <div class="b2b-owned-footer">
+                <p class="b2b-owned-description">{{ text_owned_description }}</p>
+                <div class="btn-b2b-yellow mt-3">{{ button_experience }}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="container-fluid bg-gray-light">
+    <div class="container">
+      <div class="pt-5 pb-5">
+        <h2 class="fw-bold text-primary text-center">{{ text_process_heading }}</h2>
+        <p class="text-center text-dark mx-auto" style="max-width: 900px;">{{ text_process_intro }}</p>
+
+        <div class="row g-3 mt-3">
+          {% for process in process_data %}
+          <div class="col-12 col-md-6 col-lg">
+            <div class="b2b-process-card h-100">
+              <div class="b2b-process-icon">
+                <img src="{{ process.icon }}" alt="{{ process.title }}" height="125" width="125">
+              </div>
+              <div class="b2b-process-body">
+                <p class="fw-bold text-primary m-0">{{ process.title }}</p>
+                <p class="text-dark m-0 mt-2">{{ process.description }}</p>
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+
+        <!-- <div class="text-center mt-5">
+          <a href="{{ enquiry }}" class="btn btn-primary">{{ button_enquiry }}</a>
+        </div> -->
+      </div>
+    </div>
+  </div>
+
+  {% if testimonials_data %}
+  <div class="container-fluid bg-white">
+    <div class="container">
+      <div class="pt-5 pb-5">
+        <h2 class="fw-bold text-primary text-center">{{ text_testimonials_heading }}</h2>
+        <p class="text-center text-dark mx-auto" style="max-width: 900px;">{{ text_testimonials_intro }}</p>
+
+        <div class="row g-3 mt-3">
+          {% for testimonial in testimonials_data %}
+          <div class="col-12 col-md-6 col-lg-4">
+            <div class="b2b-testimonial-card d-flex flex-column">
+              <p class="text-dark flex-grow-1">"{{ testimonial.quote }}"</p>
+              <div class="d-flex align-items-center gap-2 mt-3">
+                <span class="b2b-testimonial-stars">★★★★★</span>
+                <small class="text-muted">{% if testimonial.rating %}{{ testimonial.rating }}{% else %}{{ text_rating }}{% endif %}</small>
+              </div>
+              <div class="d-flex align-items-center gap-3 mt-3">
+                <span class="b2b-testimonial-avatar">{{ testimonial.initials }}</span>
+                <div>
+                  <p class="fw-bold text-primary m-0">{{ testimonial.name }}</p>
+                  <small class="text-muted">{{ testimonial.location }}</small>
+                </div>
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  <div class="container-fluid bg-gray-light">
+    <div class="container">
+      <div class="pt-5 pb-5">
+        <h2 class="fw-bold text-primary text-center">{{ text_supply_heading }}</h2>
+        <p class="text-center text-dark mx-auto" style="max-width: 900px;">{{ text_supply_intro }}</p>
+
+        <div class="b2b-supply-tags mt-4">
+          {% for supply in supply_data %}
+          <span class="b2b-supply-tag">{{ supply }}</span>
+          {% endfor %}
+        </div>
+
+        <p class="text-center text-dark mx-auto mt-4 mb-0" style="max-width: 900px;">{{ text_supply_footer }}</p>
+      </div>
+    </div>
+  </div>
+
+  <div id="b2b-enquiry" class="container-fluid b2b-cta-section">
+    <div class="container">
+      <div class="pt-5 pb-5">
+        <div class="row g-4 align-items-start mb-4">
+          <div class="col-12 col-lg-7">
+            <h2 class="fw-bold text-white text-uppercase mb-2">{{ text_cta_heading }}</h2>
+            <p class="text-white mb-0">{{ text_cta_intro }}</p>
+          </div>
+          <div class="col-12 col-lg-5">
+            <div class="b2b-prefer-card">
+              <p class="fw-bold text-white mb-1">{{ text_prefer_talk }}</p>
+              <p class="text-white mb-3">{{ text_prefer_talk_intro }}</p>
+              <div class="d-flex flex-wrap align-items-center gap-3">
+                <a href="tel:{{ telephone|replace({' ': ''}) }}" class="btn btn-b2b-yellow">{{ button_call }}</a>
+                <div class="d-flex align-items-center h-100">
+                  <div>
+                    <div class="fw-bold text-white">{{ telephone }}</div>
+                    <small class="text-white-50">{{ text_business_hours }}</small>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="b2b-enquiry-card">
+          <h3 class="fw-bold text-primary mb-2">{{ text_form_heading }}</h3>
+          <p class="text-dark mb-4">{{ text_form_intro }}</p>
+
+          <form id="form-b2b-enquiry" action="{{ send }}" method="post" data-oc-toggle="ajax">
+            <div class="row g-4">
+              <div class="col-12 col-lg-6">
+                <div class="mb-3 required">
+                  <label for="input-business-name" class="form-label">{{ entry_business_name }}</label>
+                  <input type="text" name="business_name" value="" placeholder="{{ placeholder_business_name }}" id="input-business-name" class="form-control"/>
+                  <div id="error-business-name" class="invalid-feedback"></div>
+                </div>
+
+                <div class="mb-3 required">
+                  <label for="input-business-type" class="form-label">{{ entry_business_type }}</label>
+                  <select name="business_type" id="input-business-type" class="form-select">
+                    <option value="">{{ placeholder_business_type }}</option>
+                    {% for business_type in business_types %}
+                    <option value="{{ business_type }}">{{ business_type }}</option>
+                    {% endfor %}
+                  </select>
+                  <div id="error-business-type" class="invalid-feedback"></div>
+                </div>
+
+                <div class="mb-3 required">
+                  <label for="input-contact-name" class="form-label">{{ entry_contact_name }}</label>
+                  <input type="text" name="contact_name" value="" placeholder="{{ placeholder_contact_name }}" id="input-contact-name" class="form-control"/>
+                  <div id="error-contact-name" class="invalid-feedback"></div>
+                </div>
+
+                <div class="row g-3">
+                  <div class="col-12 col-md-6 required">
+                    <label for="input-email" class="form-label">{{ entry_email }}</label>
+                    <input type="email" name="email" value="" id="input-email" class="form-control"/>
+                    <div id="error-email" class="invalid-feedback"></div>
+                  </div>
+                  <div class="col-12 col-md-6 required">
+                    <label for="input-telephone" class="form-label">{{ entry_telephone }}</label>
+                    <input type="text" name="telephone" value="" id="input-telephone" class="form-control"/>
+                    <div id="error-telephone" class="invalid-feedback"></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-12 col-lg-6">
+                <div class="mb-3 required">
+                  <label for="input-message" class="form-label">{{ entry_message }}</label>
+                  <textarea name="message" rows="8" placeholder="{{ placeholder_message }}" id="input-message" class="form-control"></textarea>
+                  <div id="error-message" class="invalid-feedback"></div>
+                </div>
+
+                <div class="form-check mb-3">
+                  <input type="checkbox" name="newsletter" value="1" id="input-newsletter" class="form-check-input"/>
+                  <label for="input-newsletter" class="form-check-label">{{ entry_newsletter }}</label>
+                </div>
+
+                <button type="submit" class="btn btn-primary w-100">{{ button_submit_enquiry }}</button>
+                <small class="d-block text-muted mt-2">{{ text_form_agree }}</small>
+              </div>
+            </div>
+
+            <p class="text-muted small mb-0 mt-4">{{ text_form_privacy|raw }}</p>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script type="text/javascript"><!--
+$(document).on('ajaxSuccess', function(event, xhr, settings) {
+  if (!settings.url || settings.url.indexOf('information/b2b.send') === -1) {
+    return;
+  }
+
+  try {
+    var json = xhr.responseJSON || JSON.parse(xhr.responseText);
+
+    if (json && json.success) {
+      window.dataLayer = window.dataLayer || [];
+      window.dataLayer.push({
+        'event': 'b2b_enquiry_form_submission'
+      });
+
+      var form = document.getElementById('form-b2b-enquiry');
+
+      if (form) {
+        form.reset();
+        $(form).find('.is-invalid').removeClass('is-invalid');
+        $(form).find('.invalid-feedback').removeClass('d-block').html('');
+      }
+    }
+  } catch (e) {}
+});
+//--></script>
+{{ footer }}

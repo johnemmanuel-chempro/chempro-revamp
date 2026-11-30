@@ -1,0 +1,114 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="float-end">
+        {% if can_modify %}
+          <form action="{{ send_due }}" method="post" class="d-inline" onsubmit="return confirm({{ text_confirm_send_due|json_encode|raw }});">
+            <button type="submit" class="btn btn-primary"><i class="fa-solid fa-paper-plane"></i> {{ button_send_due }}</button>
+          </form>
+        {% endif %}
+      </div>
+      <h1>{{ heading_title }}</h1>
+      <ol class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+          <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+        {% endfor %}
+      </ol>
+    </div>
+  </div>
+  <div class="container-fluid">
+    {% if error_warning %}
+      <div class="alert alert-danger alert-dismissible"><i class="fa-solid fa-circle-exclamation"></i> {{ error_warning }} <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
+    {% endif %}
+    {% if success %}
+      <div class="alert alert-success alert-dismissible"><i class="fa-solid fa-check-circle"></i> {{ success }} <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
+    {% endif %}
+    <div class="card">
+      <div class="card-header"><i class="fa-solid fa-truck"></i> {{ heading_title }}</div>
+      <div class="card-body">
+        <p class="text-body-secondary">{{ text_shipment_queue_help }}</p>
+        <form action="{{ filter_action }}" method="get" class="row g-2 align-items-end mb-3">
+          <input type="hidden" name="route" value="extension/omnivore/module/omnivore_api_connector.shipmentQueue"/>
+          <input type="hidden" name="user_token" value="{{ user_token }}"/>
+          <div class="col-auto">
+            <label class="form-label" for="input-filter-status">{{ column_status }}</label>
+            <select name="filter_status" id="input-filter-status" class="form-select">
+              {% for value, label in statuses %}
+                <option value="{{ value }}"{% if value == filter_status %} selected{% endif %}>{{ label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-auto">
+            <button type="submit" class="btn btn-light">{{ button_filter }}</button>
+          </div>
+        </form>
+        <div class="table-responsive">
+          <table class="table table-bordered table-hover">
+            <thead>
+              <tr>
+                <td>{{ column_order_number }}</td>
+                <td>{{ column_carrier }}</td>
+                <td>{{ column_tracking }}</td>
+                <td>{{ column_status }}</td>
+                <td class="text-end">{{ column_attempts }}</td>
+                <td>{{ column_next_attempt }}</td>
+                <td>{{ column_added }}</td>
+                <td>{{ column_error }}</td>
+                <td class="text-end">{{ column_action }}</td>
+              </tr>
+            </thead>
+            <tbody>
+              {% if rows %}
+                {% for row in rows %}
+                  <tr>
+                    <td>
+                      {% if row.order_href %}
+                        <a href="{{ row.order_href }}">{{ row.order_number }}</a>
+                      {% else %}
+                        {{ row.order_number }}
+                      {% endif %}
+                    </td>
+                    <td>{{ row.carrier }}</td>
+                    <td>{{ row.tracking_code }}</td>
+                    <td>
+                      {% if row.status == 'sent' %}
+                        <span class="badge text-bg-success">{{ statuses[row.status] }}</span>
+                      {% elseif row.status == 'failed' %}
+                        <span class="badge text-bg-danger">{{ statuses[row.status] }}</span>
+                      {% elseif row.status == 'processing' %}
+                        <span class="badge text-bg-info">{{ statuses[row.status] }}</span>
+                      {% else %}
+                        <span class="badge text-bg-warning">{{ statuses[row.status] }}</span>
+                      {% endif %}
+                    </td>
+                    <td class="text-end">{{ row.attempts }}</td>
+                    <td>{{ row.next_attempt_at }}</td>
+                    <td>{{ row.date_added }}</td>
+                    <td>{{ row.last_error }}</td>
+                    <td class="text-end">
+                      {% if row.can_send %}
+                        <form action="{{ row.send_now }}" method="post" class="d-inline" onsubmit="return confirm({{ text_confirm_send_now|json_encode|raw }});">
+                          <button type="submit" class="btn btn-primary btn-sm">{{ button_send_now }}</button>
+                        </form>
+                      {% endif %}
+                    </td>
+                  </tr>
+                {% endfor %}
+              {% else %}
+                <tr>
+                  <td class="text-center" colspan="9">{{ text_shipment_queue_empty }}</td>
+                </tr>
+              {% endif %}
+            </tbody>
+          </table>
+        </div>
+        <div class="row">
+          <div class="col-sm-6 text-start">{{ pagination }}</div>
+          <div class="col-sm-6 text-end">{{ results }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{{ footer }}

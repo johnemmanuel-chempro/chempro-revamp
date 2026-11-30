@@ -1,0 +1,23 @@
+<?php
+// Heading
+$_['heading_title']   = 'My Favourites';
+
+// Text
+$_['text_account']    = 'Account';
+$_['text_wishlist']   = 'Favourites (%s)';
+$_['text_login']      = 'You must <a href="%s">login</a> or <a href="%s">create an account</a> to save <a href="%s">%s</a> to your <a href="%s">favourites list</a>!';
+$_['text_success']    = 'Success: You have added <a href="%s">%s</a> to your <a href="%s">favourites list</a>!';
+$_['text_remove']     = 'Success: You have removed an item from your favourites list';
+$_['text_no_results'] = 'Your favourites list is empty.';
+
+// Column
+$_['column_image']    = 'Image';
+$_['column_name']     = 'Product Name';
+$_['column_model']    = 'Model';
+$_['column_stock']    = 'Stock';
+$_['column_price']    = 'Unit Price';
+$_['column_action']   = 'Action';
+
+// Error
+$_['error_product']   = 'Warning: Product could not be found!';
+$_['error_login']     = 'Warning: You must <a href="%s">login</a> or <a href="%s">create an account</a> to remove items from your <a href="%s">favourites list</a>!';

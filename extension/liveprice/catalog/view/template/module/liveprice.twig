@@ -1,0 +1,126 @@
+{% if view == 'header' %}
+<style type="text/css" id="dc-ajax-price-style">
+.dc-change-wrapper {
+	position: relative;
+	-webkit-transition: 0.5s all linear;
+	-moz-transition: 0.5s all linear;
+	transition: 0.5s all linear;
+}
+.dc-tooltip {
+	background-color: #4AD764;
+	border-radius: 5px;
+	bottom: 100%;
+	color: #666;
+	display: inline-block;
+	font-size: 11px;
+	left: 100%;
+	line-height: normal;
+	padding: 5px;
+	position: absolute;
+	white-space: nowrap;
+}
+.dc-tooltip::after {
+	border-color: #4AD764 transparent transparent #4AD764;
+	border-style: solid;
+	border-width: 7px 3px 7px 3px; 
+	content: "";
+	position: absolute;
+	bottom: -11px;
+	left: 3px;
+}
+</style>
+{% endif %}
+{% if view == 'footer' %}
+<script type="text/javascript"><!--
+{% if highlight %}
+function dcHighlight(switchableField) {
+	switchableField.css('color', '{{ color }}').fadeIn();
+
+	setTimeout(function() {
+		switchableField.css('color', '#035090');
+	}, 700);
+}
+{% endif %}
+
+$(document).on('input', '#product :input', function() {
+	if ($('#dc-price-wrapper').length) {
+		var priceHolder = $('#dc-price-wrapper');
+		var currentPrice = $.trim(priceHolder.text());
+	}
+
+	if ($('#dc-special-wrapper').length) {
+		var specialHolder = $('#dc-special-wrapper');
+		var currentSpecial = $.trim(specialHolder.text());
+	}
+
+	if ($('#dc-tax-wrapper').length) {
+		var taxHolder = $('#dc-tax-wrapper');
+		var currentTax = $.trim(taxHolder.text());
+	}
+
+	if ($('#dc-points-wrapper').length) {
+		var pointsHolder = $('#dc-points-wrapper');
+		var currentPoints = $.trim(pointsHolder.text());
+	}
+
+	$.ajax({
+		url: 'index.php?route=extension/liveprice/module/liveprice.calculate',
+		type: 'post',
+		data: $('#product :input').serialize(),
+		dataType: 'json',
+		success: function(json) {
+			if (json['price'] && typeof(currentPrice) != 'undefined') {
+				if (currentPrice != json['price']) {
+					priceHolder.html(json['price']);
+
+					{% if highlight %}
+					dcHighlight(priceHolder);
+					{% endif %}
+				}
+			}
+
+			if (json['special'] && typeof(currentSpecial) != 'undefined') {
+				if (currentSpecial != json['special']) {
+					specialHolder.html(json['special']);
+
+					{% if highlight %}
+					dcHighlight(specialHolder);
+					{% endif %}
+				}
+			}
+
+			if (json['discount']) {
+				if (typeof(specialHolder) != 'undefined') {
+					specialHolder.append('<span class="dc-tooltip">{{ text_discount2 }}</span>');
+				} else if (typeof(priceHolder) != 'undefined') {
+					priceHolder.append('<span class="dc-tooltip">{{ text_discount2 }}</span>');
+				}
+			}
+
+			if (json['tax'] && typeof(currentTax) != 'undefined') {
+				if (currentTax != json['tax']) {
+					taxHolder.html(json['tax']);
+
+					{% if highlight %}
+					dcHighlight(taxHolder);
+					{% endif %}
+				}
+			}
+
+			if (json['points'] && typeof(currentPoints) != 'undefined') {
+				if (currentPoints != json['points']) {
+					pointsHolder.html(json['points']);
+
+					{% if highlight %}
+					dcHighlight(pointsHolder);
+					{% endif %}
+				}
+			}
+		},
+		error: function(xhr, ajaxOptions, thrownError) {
+			console.log(thrownError + "\r\n" + xhr.statusText + "\r\n" + xhr.responseText);
+		}
+	});
+});
+//--></script>
+{% endif %}

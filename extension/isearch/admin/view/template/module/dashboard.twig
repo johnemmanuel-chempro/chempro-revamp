@@ -1,0 +1,88 @@
+{{ header }} {{ column_left }}
+
+<div id="content">
+<div class="iSenseLabs">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="float-end">
+        <a href="{{ url_help }}" data-bs-toggle="tooltip" title="{{ text_help_support }}" class="btn btn-primary"><i class="fa fa-question-circle"></i></a>
+        <a href="{{ url_cancel }}" data-bs-toggle="tooltip" title="{{ button_cancel }}" class="btn btn-light"><i class="fa fa-reply"></i></a>
+      </div>
+
+      <h1>{{ heading_title }}</h1>
+      <ol class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+          <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+        {% endfor %}
+      </ol>
+    </div>
+  </div>
+
+  <div class="container-fluid">
+    {% for notification in notifications %}
+      <div class="alert alert-{{ notification.class }} {{ notification.dismissible ? 'alert-dismissible' }}">
+        {{ notification.message }}
+        {% if notification.dismissible %}
+          <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        {% endif %}
+      </div>
+    {% endfor %}
+
+    <div class="card">
+      <div class="card-header" style="padding:6px 10px;">
+        <span style="padding-top: 3px;display: inline-block;"><i class="fa fa-gears"></i> {{ text_engines }}</span>
+
+        <div class="float-end">
+          <a class="btn btn-success btn-sm" href="{{ url_new_engine }}"><i class="fa fa-plus"></i> {{ text_new_engine }}</a>
+        </div>
+      </div>
+
+      <div class="card-body">
+        <div class="table-responsive">
+          <table class="table table-bordered table-hover">
+            <thead>
+              <tr>
+                <th>{{ text_name }}</th>
+                <th class="text-center" style="width:300px">{{ text_store }}</th>
+                <th class="text-center" style="width:120px">{{ text_status }}</th>
+                <th class="text-end" style="width:150px">{{ text_action }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for module in modules %}
+                <tr>
+                  <td>{{ module.name }}</td>
+                  <td>
+                    {% for store in module.stores %}
+                      <div>
+                        {{ store.name }}
+                        {% if store.is_default %}
+                          <strong>{{ text_default }}</strong>
+                        {% endif %}
+                      </div>
+                    {% else %}
+                      {{ text_no_store }}
+                    {% endfor %}
+                  </td>
+                  <td class="text-center">{{ module.status }}</td>
+                  <td class="text-end">
+                    <a href="{{ module.edit }}" data-bs-toggle="tooltip" title="{{ text_edit_engine }}" class="btn btn-primary"><i class="fa fa-pencil"></i></a>
+                    <a href="{{ module.delete }}" data-bs-toggle="tooltip" title="{{ text_delete_engine }}" class="btn btn-danger" role="delete-button" data-confirm="{{ text_confirm }}"><i class="fa fa-trash"></i></a>
+                  </td>
+                </tr>
+              {% else %}
+                <tr>
+                  <td class="text-center" colspan="4">{{ no_result }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+</div><!-- #content -->
+
+{{ footer }}

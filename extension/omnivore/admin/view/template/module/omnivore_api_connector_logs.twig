@@ -1,0 +1,91 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <h1>{{ heading_title }}</h1>
+      <ol class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+          <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+        {% endfor %}
+      </ol>
+    </div>
+  </div>
+  <div class="container-fluid">
+    <div id="alert"></div>
+    {% if error_warning %}
+      <div class="alert alert-danger alert-dismissible"><i class="fa-solid fa-circle-exclamation"></i> {{ error_warning }} <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
+    {% endif %}
+    <div class="card">
+      <div class="card-header"><i class="fa-solid fa-file-lines"></i> {{ text_logs_list }}</div>
+      <div class="card-body">
+        {% if logs %}
+          <ul class="nav nav-tabs">
+            {% set i = 0 %}
+            {% for log in logs %}
+              <li class="nav-item"><a href="#tab-omnivore-log-{{ i }}" data-bs-toggle="tab" class="nav-link{% if i == 0 %} active{% endif %}">{{ log.name }}</a></li>
+              {% set i = i + 1 %}
+            {% endfor %}
+          </ul>
+          <div class="tab-content">
+            {% set i = 0 %}
+            {% for log in logs %}
+              <div id="tab-omnivore-log-{{ i }}" class="tab-pane{% if i == 0 %} active{% endif %}">
+                {% if log.error %}
+                  <div class="alert alert-warning mt-3"><i class="fa-solid fa-triangle-exclamation"></i> {{ log.error }}</div>
+                {% endif %}
+                <textarea name="log" wrap="off" rows="18" id="input-omnivore-log-{{ i }}" class="form-control mt-3" readonly>{{ log.output }}</textarea>
+                <br/>
+                <div class="row row-cols-2">
+                  <div class="col">
+                    <a href="{{ log.download }}" class="btn btn-primary w-100"><i class="fa-solid fa-download"></i> {{ button_logs_download }}</a>
+                  </div>
+                  <div class="col">
+                    <button type="button" value="{{ log.clear }}" data-oc-target="input-omnivore-log-{{ i }}" class="btn btn-danger w-100"><i class="fa-solid fa-eraser"></i> {{ button_logs_clear }}</button>
+                  </div>
+                </div>
+              </div>
+              {% set i = i + 1 %}
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="alert alert-info mb-0"><i class="fa-solid fa-circle-info"></i> {{ text_logs_empty }}</div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+<script type="text/javascript"><!--
+$('.tab-content .btn-danger').on('click', function() {
+    var element = this;
+
+    if (confirm('{{ text_logs_confirm_clear }}')) {
+        $.ajax({
+            url: $(element).attr('value'),
+            dataType: 'json',
+            beforeSend: function() {
+                $(element).prop('disabled', true);
+            },
+            complete: function() {
+                $(element).prop('disabled', false);
+            },
+            success: function(json) {
+                $('#alert .alert-dismissible').remove();
+
+                if (json['error']) {
+                    $('#alert').prepend('<div class="alert alert-danger alert-dismissible"><i class="fa-solid fa-circle-exclamation"></i> ' + json['error'] + ' <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>');
+                }
+
+                if (json['success']) {
+                    $('#alert').prepend('<div class="alert alert-success alert-dismissible"><i class="fa-solid fa-check-circle"></i> ' + json['success'] + ' <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>');
+
+                    $('#' + $(element).attr('data-oc-target')).val('');
+                }
+            },
+            error: function(xhr, ajaxOptions, thrownError) {
+                console.log(thrownError + "\r\n" + xhr.statusText + "\r\n" + xhr.responseText);
+            }
+        });
+    }
+});
+//--></script>
+{{ footer }}

@@ -1,0 +1,744 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="float-end">
+        <button type="button" data-bs-toggle="tooltip" title="{{ button_filter }}" onclick="$('#filter-product').toggleClass('d-none');" class="btn btn-light d-lg-none"><i class="fa-solid fa-filter"></i></button>
+        <a href="{{ add }}" data-bs-toggle="tooltip" title="{{ button_add }}" class="btn btn-primary"><i class="fa-solid fa-plus"></i></a>
+        <button type="submit" form="form-product" formaction="{{ copy }}" data-bs-toggle="tooltip" title="{{ button_copy }}" class="btn btn-light"><i class="fa-regular fa-copy"></i></button>
+        {% if user_group_id == 1 %}
+        <button type="submit" form="form-product" formaction="{{ delete }}" data-bs-toggle="tooltip" title="{{ button_delete }}" onclick="return confirm('{{ text_confirm }}');" class="btn btn-danger"><i class="fa-regular fa-trash-can"></i></button>
+        {% endif %}
+      </div>
+      <h1>{{ heading_title }}</h1>
+      <ol class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+          <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+        {% endfor %}
+      </ol>
+    </div>
+  </div>
+  <div class="container-fluid">
+    {% if success %}
+      <div class="alert alert-success alert-dismissible"><i class="fa-solid fa-circle-check"></i> {{ success }} <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
+    {% endif %}
+    <div class="row">
+      <div id="filter-product" class="col-lg-3 col-md-12 order-lg-last d-none d-lg-block mb-3">
+        <div class="card">
+          <div class="card-header"><i class="fa-solid fa-filter"></i> {{ text_filter }}</div>
+          <div class="card-body">
+            <form id="form-filter">
+              <div class="mb-3">
+                <label for="input-name" class="form-label">{{ entry_name }}</label> <input type="text" name="filter_name" value="{{ filter_name }}" placeholder="{{ entry_name }}" id="input-name" data-oc-target="autocomplete-name" class="form-control" autocomplete="off"/>
+                <ul id="autocomplete-name" class="dropdown-menu"></ul>
+              </div>
+              <div class="mb-3">
+                <label for="input-model" class="form-label">{{ entry_model }}</label> <input type="text" name="filter_model" value="{{ filter_model }}" placeholder="{{ entry_model }}" id="input-model" data-oc-target="autocomplete-model" class="form-control" autocomplete="off"/>
+                <ul id="autocomplete-model" class="dropdown-menu"></ul>
+              </div>
+              <div class="mb-3">
+                <label for="input-category" class="form-label">{{ entry_category }}</label> <input type="text" name="filter_category" value="{{ filter_category }}" placeholder="{{ entry_category }}" id="input-category" data-oc-target="autocomplete-category" class="form-control" autocomplete="off"/>
+                <input type="hidden" name="filter_category_id" value="{{ filter_category_id }}" id="input-category-id"/>
+                <ul id="autocomplete-category" class="dropdown-menu"></ul>
+              </div>
+              <div class="mb-3">
+                <label for="input-manufacturer" class="form-label">{{ entry_manufacturer }}</label> <input type="text" name="filter_manufacturer" value="{{ filter_manufacturer }}" placeholder="{{ entry_manufacturer }}" id="input-manufacturer" data-oc-target="autocomplete-manufacturer" class="form-control" autocomplete="off"/>
+                <input type="hidden" name="filter_manufacturer_id" value="{{ filter_manufacturer_id }}" id="input-manufacturer-id"/>
+                <ul id="autocomplete-manufacturer" class="dropdown-menu"></ul>
+              </div>
+              <div class="mb-3">
+                <label for="input-price-from" class="form-label">{{ entry_price }}</label>
+                <div class="row">
+                  <div class="col">
+                    <input type="text" name="filter_price_from" value="{{ filter_price_from }}" placeholder="{{ text_from }}" id="input-price-from" class="form-control"/>
+                  </div>
+                  <label class="col-auto col-form-label px-0"><i class="fa-solid fa-minus"></i></label>
+                  <div class="col">
+                    <input type="text" name="filter_price_to" value="{{ filter_price_to }}" placeholder="{{ text_to }}" id="input-price-to" class="form-control"/>
+                  </div>
+                </div>
+              </div>
+              <div class="mb-3">
+                <label for="input-quantity-from" class="form-label">{{ entry_quantity }}</label>
+                <div class="row">
+                  <div class="col">
+                    <input type="text" name="filter_quantity_from" value="{{ filter_quantity_from }}" placeholder="{{ text_from }}" id="input-quantity-from" class="form-control"/>
+                  </div>
+                  <label class="col-auto col-form-label px-0"><i class="fa-solid fa-minus"></i></label>
+                  <div class="col">
+                    <input type="text" name="filter_quantity_to" value="{{ filter_quantity_to }}" placeholder="{{ text_to }}" id="input-quantity-to" class="form-control"/>
+                  </div>
+                </div>
+              </div>
+              <div class="mb-3">
+                <label for="input-status" class="form-label">{{ entry_status }}</label> <select name="filter_status" id="input-status" class="form-select">
+                  <option value=""></option>
+                  <option value="1"{% if filter_status == '1' %} selected{% endif %}>{{ text_enabled }}</option>
+                  <option value="0"{% if filter_status == '0' %} selected{% endif %}>{{ text_disabled }}</option>
+                </select>
+              </div>
+              <div class="text-end">
+                <button type="button" id="button-filter" class="btn btn-light"><i class="fa-solid fa-filter"></i> {{ button_filter }}</button>
+                <button type="reset" data-bs-toggle="tooltip" title="{{ button_reset }}" class="btn btn-outline-secondary"><i class="fa-solid fa-filter-circle-xmark"></i></button>
+              </div>
+            </form>
+          </div>
+        </div>
+        <div class="card mt-3">
+          <div class="card-header"><i class="fa-solid fa-pen-to-square"></i> {{ text_bulk_update }}</div>
+          <div class="card-body">
+            <div class="mb-3">
+              <label for="input-bulk-products-entry" class="form-label">{{ entry_model }}</label>
+              <div id="bulk-model-tags" class="form-control d-flex flex-wrap align-items-start gap-1 p-2 bulk-model-tags">
+                <input type="text" id="input-bulk-products-entry" class="border-0 flex-grow-1 bulk-model-entry" placeholder="{{ help_bulk_products }}" autocomplete="off"/>
+              </div>
+              <input type="hidden" id="input-bulk-products" name="bulk_products" value=""/>
+            </div>
+            <div class="mb-3">
+              <label for="input-bulk-status" class="form-label">{{ entry_status }}</label>
+              <select name="bulk_status" id="input-bulk-status" class="form-select">
+                <option value=""></option>
+                <option value="1">{{ text_enabled }}</option>
+                <option value="0">{{ text_disabled }}</option>
+                <option value="2">{{ text_discontinued }}</option>
+              </select>
+            </div>
+            <div class="d-flex justify-content-end gap-2">
+              <button type="button" id="button-bulk-filter" class="btn btn-light"><i class="fa-solid fa-filter"></i> {{ button_filter }}</button>
+              <button type="button" id="button-bulk-update" class="btn btn-primary" disabled>{{ button_bulk_update }}</button>
+            </div>
+          </div>
+        </div>
+        <div class="card mt-3">
+          <div class="card-header"><i class="fa-solid fa-boxes-stacked"></i> {{ text_bulk_quantity }}</div>
+          <div class="card-body">
+            <div class="mb-3">
+              <label for="input-bulk-qty-products-entry" class="form-label">{{ entry_model }}</label>
+              <div id="bulk-qty-model-tags" class="form-control d-flex flex-wrap align-items-start gap-1 p-2 bulk-model-tags">
+                <input type="text" id="input-bulk-qty-products-entry" class="border-0 flex-grow-1 bulk-model-entry" placeholder="{{ help_bulk_products }}" autocomplete="off"/>
+              </div>
+              <input type="hidden" id="input-bulk-qty-products" value=""/>
+              <div class="form-text">{{ help_bulk_quantity_limit }}</div>
+              <div id="alert-bulk-qty-limit" class="alert alert-danger d-none mt-2 mb-0" role="alert"></div>
+            </div>
+            <div class="d-flex justify-content-end gap-2">
+              <button type="button" id="button-bulk-qty-filter" class="btn btn-light"><i class="fa-solid fa-filter"></i> {{ button_filter }}</button>
+              <button type="button" id="button-bulk-qty-update" class="btn btn-primary" disabled>{{ button_bulk_update }}</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col col-lg-9 col-md-12">
+        <div class="card">
+          <div class="card-header"><i class="fa-solid fa-list"></i> {{ text_list }}</div>
+          <div class="card-body">
+            <div id="product-alert"></div>
+            <div id="product">{{ list }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script type="text/javascript"><!--
+$('#product').on('click', 'thead a, .pagination a', function(e) {
+    e.preventDefault();
+
+    $('#product').load(this.href);
+});
+
+$('#button-filter').on('click', function() {
+    loadProductList(buildProductFilterUrl());
+});
+
+function buildProductFilterUrl(options) {
+    options = options || {};
+    var url = '';
+
+    var filter_name = $('#input-name').val();
+
+    if (filter_name) {
+        url += '&filter_name=' + encodeURIComponent(filter_name);
+    }
+
+    if (!options.filterModels) {
+        var filter_model = $('#input-model').val();
+
+        if (filter_model) {
+            url += '&filter_model=' + encodeURIComponent(filter_model);
+        }
+    }
+
+    if (options.filterModels) {
+        url += '&filter_models=' + encodeURIComponent(options.filterModels);
+    }
+
+    if (options.quantityEdit) {
+        url += '&quantity_edit=1';
+    }
+
+    var filter_category_id = $('#input-category-id').val();
+
+    if (filter_category_id) {
+        url += '&filter_category_id=' + filter_category_id;
+    }
+
+    var filter_manufacturer_id = $('#input-manufacturer-id').val();
+
+    if (filter_manufacturer_id) {
+        url += '&filter_manufacturer_id=' + filter_manufacturer_id;
+    }
+
+    var filter_price_from = $('#input-price-from').val();
+
+    if (filter_price_from) {
+        url += '&filter_price_from=' + encodeURIComponent(filter_price_from);
+    }
+
+    var filter_price_to = $('#input-price-to').val();
+
+    if (filter_price_to) {
+        url += '&filter_price_to=' + encodeURIComponent(filter_price_to);
+    }
+
+    var filter_quantity_from = $('#input-quantity-from').val();
+
+    if (filter_quantity_from) {
+        url += '&filter_quantity_from=' + filter_quantity_from;
+    }
+
+    var filter_quantity_to = $('#input-quantity-to').val();
+
+    if (filter_quantity_to) {
+        url += '&filter_quantity_to=' + filter_quantity_to;
+    }
+
+    var filter_status = $('#input-status').val();
+
+    if (filter_status !== '') {
+        url += '&filter_status=' + filter_status;
+    }
+
+    return url;
+}
+
+function loadProductList(url) {
+    window.history.pushState({}, null, 'index.php?route=catalog/product&user_token={{ user_token }}' + url);
+    $('#product').load('index.php?route=catalog/product.list&user_token={{ user_token }}' + url, function() {
+        if (typeof syncBulkQtyUpdate === 'function') {
+            syncBulkQtyUpdate();
+        }
+    });
+}
+
+$('#input-name').autocomplete({
+    'source': function(request, response) {
+        $.ajax({
+            url: 'index.php?route=catalog/product.autocomplete&user_token={{ user_token }}&filter_name=' + encodeURIComponent(request),
+            dataType: 'json',
+            success: function(json) {
+                response($.map(json, function(item) {
+                    return {
+                        label: item['name'],
+                        value: item['product_id']
+                    }
+                }));
+            }
+        });
+    },
+    'select': function(item) {
+        $('#input-name').val(decodeHTMLEntities(item['label']));
+    }
+});
+
+$('#input-model').autocomplete({
+    'source': function(request, response) {
+        $.ajax({
+            url: 'index.php?route=catalog/product.autocomplete&user_token={{ user_token }}&filter_model=' + encodeURIComponent(request),
+            dataType: 'json',
+            success: function(json) {
+                response($.map(json, function(item) {
+                    return {
+                        label: item['model'],
+                        value: item['product_id']
+                    }
+                }));
+            }
+        });
+    },
+    'select': function(item) {
+        $('#input-model').val(decodeHTMLEntities(item['label']));
+    }
+});
+
+$('#input-category').autocomplete({
+    'source': function(request, response) {
+        $.ajax({
+            url: 'index.php?route=catalog/category.autocomplete&user_token={{ user_token }}&filter_name=' + encodeURIComponent(request),
+            dataType: 'json',
+            success: function(json) {
+                json.unshift({
+                    name: '{{ text_none }}',
+                    category_id: '',
+                });
+
+                response($.map(json, function(item) {
+                    return {
+                        label: item['name'],
+                        value: item['category_id']
+                    }
+                }));
+            }
+        });
+    },
+    'select': function(item) {
+        if (item['value']) {
+            $('#input-category').val(decodeHTMLEntities(item['label']));
+            $('#input-category-id').val(item['value']);
+        } else {
+            $('#input-category').val('');
+            $('#input-category-id').val('');
+        }
+    }
+});
+
+$('#input-manufacturer').autocomplete({
+    'source': function(request, response) {
+        $.ajax({
+            url: 'index.php?route=catalog/manufacturer.autocomplete&user_token={{ user_token }}&filter_name=' + encodeURIComponent(request),
+            dataType: 'json',
+            success: function(json) {
+                json.unshift({
+                    name: '{{ text_none }}',
+                    category_id: '',
+                });
+
+                response($.map(json, function(item) {
+                    return {
+                        label: item['name'],
+                        value: item['manufacturer_id']
+                    }
+                }));
+            }
+        });
+    },
+    'select': function(item) {
+        if (item['value']) {
+            $('#input-manufacturer').val(decodeHTMLEntities(item['label']));
+            $('#input-manufacturer-id').val(item['value']);
+        } else {
+            $('#input-manufacturer').val('');
+            $('#input-manufacturer-id').val('');
+        }
+    }
+});
+//--></script>
+<style>
+.bulk-model-tags {
+  min-height: 120px;
+  height: auto;
+  cursor: text;
+  align-content: flex-start;
+}
+.bulk-model-tags .bulk-model-entry {
+  min-width: 120px;
+  outline: none;
+  box-shadow: none;
+  background: transparent;
+}
+.bulk-model-tags .bulk-model-pill {
+  font-size: 0.875rem;
+  font-weight: 400;
+  padding: 0.35rem 0.35rem 0.35rem 0.65rem;
+}
+.bulk-model-tags .bulk-model-pill .btn-close {
+  width: 0.45rem;
+  height: 0.45rem;
+  padding: 0;
+  margin-left: 0.35rem;
+  opacity: 0.75;
+}
+.bulk-model-tags .bulk-model-pill .btn-close:hover {
+  opacity: 1;
+}
+</style>
+<script type="text/javascript"><!--
+var bulkModels = [];
+
+function syncBulkModelsInput() {
+    $('#input-bulk-products').val(bulkModels.join(','));
+}
+
+function updateBulkUpdateButton() {
+    var hasModels = bulkModels.length > 0;
+    var hasStatus = $('#input-bulk-status').val() !== '';
+
+    $('#button-bulk-update').prop('disabled', !hasModels || !hasStatus);
+}
+
+function renderBulkModelPills() {
+    $('#bulk-model-tags .bulk-model-pill').remove();
+
+    bulkModels.forEach(function(model) {
+        var $pill = $('<span class="badge rounded-pill bg-primary d-inline-flex align-items-center bulk-model-pill"></span>');
+
+        $pill.attr('data-model', model);
+        $pill.append($('<span></span>').text(model));
+        $pill.append('<button type="button" class="btn-close btn-close-white" aria-label="Remove"></button>');
+
+        $('#input-bulk-products-entry').before($pill);
+    });
+
+    syncBulkModelsInput();
+    updateBulkUpdateButton();
+}
+
+function addBulkModel(model) {
+    model = $.trim(model);
+
+    if (model && bulkModels.indexOf(model) === -1) {
+        bulkModels.push(model);
+        renderBulkModelPills();
+    }
+}
+
+function addBulkModelsFromString(str) {
+    str.split(',').forEach(function(part) {
+        addBulkModel(part);
+    });
+}
+
+function flushBulkModelEntry() {
+    addBulkModel($('#input-bulk-products-entry').val());
+    $('#input-bulk-products-entry').val('');
+}
+
+$('#bulk-model-tags').on('click', function() {
+    $('#input-bulk-products-entry').focus();
+});
+
+$('#input-bulk-products-entry').on('keydown', function(e) {
+    if (e.key === ',' || e.keyCode === 188) {
+        e.preventDefault();
+        addBulkModel($(this).val());
+        $(this).val('');
+    } else if (e.key === 'Enter') {
+        e.preventDefault();
+        addBulkModel($(this).val());
+        $(this).val('');
+    } else if (e.key === 'Backspace' && $(this).val() === '' && bulkModels.length) {
+        bulkModels.pop();
+        renderBulkModelPills();
+    }
+});
+
+$('#input-bulk-products-entry').on('paste', function(e) {
+    var pasted = (e.originalEvent.clipboardData || window.clipboardData).getData('text');
+
+    if (pasted.indexOf(',') !== -1) {
+        e.preventDefault();
+        addBulkModelsFromString(pasted);
+        $(this).val('');
+    }
+});
+
+$('#input-bulk-products-entry').on('blur', function() {
+    flushBulkModelEntry();
+});
+
+$('#bulk-model-tags').on('click', '.bulk-model-pill .btn-close', function(e) {
+    e.stopPropagation();
+
+    var model = $(this).closest('.bulk-model-pill').attr('data-model');
+
+    bulkModels = bulkModels.filter(function(item) {
+        return item !== model;
+    });
+
+    renderBulkModelPills();
+});
+
+$('#button-bulk-filter').on('click', function() {
+    flushBulkModelEntry();
+    $('#product-alert').html('');
+
+    if (bulkModels.length) {
+        loadProductList(buildProductFilterUrl({ filterModels: bulkModels.join(',') }));
+    } else {
+        loadProductList(buildProductFilterUrl());
+    }
+});
+
+updateBulkUpdateButton();
+
+$('#input-bulk-status').on('change', function() {
+    updateBulkUpdateButton();
+});
+
+$('#button-bulk-update').on('click', function() {
+    if (!bulkModels.length || $('#input-bulk-status').val() === '') {
+        return;
+    }
+    var $button = $(this);
+    var $result = $('#product-alert');
+
+    flushBulkModelEntry();
+    $result.html('');
+    $button.prop('disabled', true);
+
+    $.ajax({
+        url: 'index.php?route=catalog/product.bulkUpdateStatus&user_token={{ user_token }}',
+        type: 'POST',
+        dataType: 'json',
+        data: {
+            products: $('#input-bulk-products').val(),
+            status: $('#input-bulk-status').val()
+        },
+        success: function(json) {
+            var html = '';
+
+            if (json['error']) {
+                html += '<div class="alert alert-danger alert-dismissible mb-3"><i class="fa-solid fa-circle-exclamation"></i> ' + json['error'] + ' <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>';
+            }
+
+            if (json['success']) {
+                html += '<div class="alert alert-success alert-dismissible mb-3"><i class="fa-solid fa-circle-check"></i> ' + json['success'] + ' <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>';
+            }
+
+            if (json['not_found'] && json['not_found'].length) {
+                html += '<div class="alert alert-warning alert-dismissible mb-3"><i class="fa-solid fa-triangle-exclamation"></i> {{ text_bulk_not_found }}: ' + json['not_found'].join(', ') + ' <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>';
+            }
+
+            if (html) {
+                $result.html(html);
+
+                $('html, body').animate({
+                    scrollTop: $result.offset().top - 100
+                }, 300);
+            }
+
+            if (json['success']) {
+                var filteredModels = bulkModels.join(',');
+
+                bulkModels = [];
+                renderBulkModelPills();
+                $('#input-bulk-products-entry').val('');
+
+                if (filteredModels) {
+                    loadProductList(buildProductFilterUrl({ filterModels: filteredModels }));
+                } else {
+                    loadProductList(buildProductFilterUrl());
+                }
+            }
+        },
+        error: function() {
+            $result.html('<div class="alert alert-danger mb-3"><i class="fa-solid fa-circle-exclamation"></i> Error updating products.</div>');
+
+            $('html, body').animate({
+                scrollTop: $result.offset().top - 100
+            }, 300);
+        },
+        complete: function() {
+            $button.prop('disabled', false);
+        }
+    });
+});
+
+var bulkQtyModels = [];
+
+function syncBulkQtyModelsInput() {
+    $('#input-bulk-qty-products').val(bulkQtyModels.join(','));
+}
+
+function syncBulkQtyUpdate() {
+    var over = bulkQtyModels.length > 50;
+    var count = $('#product .bulk-qty-input').length;
+    var $alert = $('#alert-bulk-qty-limit');
+
+    if (over) {
+        $alert.removeClass('d-none').text('{{ error_bulk_quantity_limit }}');
+    } else {
+        $alert.addClass('d-none').empty();
+    }
+
+    $('#button-bulk-qty-update').prop('disabled', over || count < 1 || count > 50);
+}
+
+function renderBulkQtyModelPills() {
+    $('#bulk-qty-model-tags .bulk-model-pill').remove();
+
+    bulkQtyModels.forEach(function(model) {
+        var $pill = $('<span class="badge rounded-pill bg-primary d-inline-flex align-items-center bulk-model-pill"></span>');
+
+        $pill.attr('data-model', model);
+        $pill.append($('<span></span>').text(model));
+        $pill.append('<button type="button" class="btn-close btn-close-white" aria-label="Remove"></button>');
+
+        $('#input-bulk-qty-products-entry').before($pill);
+    });
+
+    syncBulkQtyModelsInput();
+    syncBulkQtyUpdate();
+}
+
+function addBulkQtyModel(model) {
+    model = $.trim(model);
+
+    if (model && bulkQtyModels.indexOf(model) === -1) {
+        bulkQtyModels.push(model);
+        renderBulkQtyModelPills();
+    }
+}
+
+function addBulkQtyModelsFromString(str) {
+    str.split(',').forEach(function(part) {
+        addBulkQtyModel(part);
+    });
+}
+
+function flushBulkQtyModelEntry() {
+    addBulkQtyModel($('#input-bulk-qty-products-entry').val());
+    $('#input-bulk-qty-products-entry').val('');
+}
+
+$('#bulk-qty-model-tags').on('click', function() {
+    $('#input-bulk-qty-products-entry').focus();
+});
+
+$('#input-bulk-qty-products-entry').on('keydown', function(e) {
+    if (e.key === ',' || e.keyCode === 188) {
+        e.preventDefault();
+        addBulkQtyModel($(this).val());
+        $(this).val('');
+    } else if (e.key === 'Enter') {
+        e.preventDefault();
+        addBulkQtyModel($(this).val());
+        $(this).val('');
+    } else if (e.key === 'Backspace' && $(this).val() === '' && bulkQtyModels.length) {
+        bulkQtyModels.pop();
+        renderBulkQtyModelPills();
+    }
+});
+
+$('#input-bulk-qty-products-entry').on('paste', function(e) {
+    var pasted = (e.originalEvent.clipboardData || window.clipboardData).getData('text');
+
+    if (pasted.indexOf(',') !== -1) {
+        e.preventDefault();
+        addBulkQtyModelsFromString(pasted);
+        $(this).val('');
+    }
+});
+
+$('#input-bulk-qty-products-entry').on('blur', function() {
+    flushBulkQtyModelEntry();
+});
+
+$('#bulk-qty-model-tags').on('click', '.bulk-model-pill .btn-close', function(e) {
+    e.stopPropagation();
+
+    var model = $(this).closest('.bulk-model-pill').attr('data-model');
+
+    bulkQtyModels = bulkQtyModels.filter(function(item) {
+        return item !== model;
+    });
+
+    renderBulkQtyModelPills();
+});
+
+$('#button-bulk-qty-filter').on('click', function() {
+    flushBulkQtyModelEntry();
+    $('#product-alert').html('');
+
+    if (bulkQtyModels.length > 50) {
+        syncBulkQtyUpdate();
+        return;
+    }
+
+    if (bulkQtyModels.length) {
+        loadProductList(buildProductFilterUrl({ filterModels: bulkQtyModels.join(','), quantityEdit: true }));
+    } else {
+        loadProductList(buildProductFilterUrl());
+    }
+});
+
+syncBulkQtyUpdate();
+
+$('#button-bulk-qty-update').on('click', function() {
+    flushBulkQtyModelEntry();
+
+    if (bulkQtyModels.length > 50) {
+        syncBulkQtyUpdate();
+        return;
+    }
+
+    var quantities = {};
+    var invalid = false;
+
+    $('#product .bulk-qty-input').each(function() {
+        var quantity = $.trim($(this).val());
+
+        if (!/^\d+$/.test(quantity)) {
+            invalid = true;
+            return false;
+        }
+
+        quantities[$(this).attr('data-product-id')] = quantity;
+    });
+
+    var total = Object.keys(quantities).length;
+    var $button = $(this);
+    var $result = $('#product-alert');
+
+    if (!total || invalid || total > 50) {
+        $result.html('<div class="alert alert-danger alert-dismissible mb-3"><i class="fa-solid fa-circle-exclamation"></i> ' + (total > 50 ? '{{ error_bulk_quantity_limit }}' : '{{ error_bulk_quantity }}') + ' <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>');
+        return;
+    }
+
+    $result.html('');
+    $button.prop('disabled', true);
+
+    $.ajax({
+        url: 'index.php?route=catalog/product.bulkUpdateQuantity&user_token={{ user_token }}',
+        type: 'POST',
+        dataType: 'json',
+        data: {
+            quantities: quantities
+        },
+        success: function(json) {
+            var html = '';
+
+            if (json['error']) {
+                html += '<div class="alert alert-danger alert-dismissible mb-3"><i class="fa-solid fa-circle-exclamation"></i> ' + json['error'] + ' <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>';
+            }
+
+            if (json['success']) {
+                html += '<div class="alert alert-success alert-dismissible mb-3"><i class="fa-solid fa-circle-check"></i> ' + json['success'] + ' <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>';
+            }
+
+            if (html) {
+                $result.html(html);
+
+                $('html, body').animate({
+                    scrollTop: $result.offset().top - 100
+                }, 300);
+            }
+
+            if (json['success'] && bulkQtyModels.length && bulkQtyModels.length <= 50) {
+                loadProductList(buildProductFilterUrl({ filterModels: bulkQtyModels.join(','), quantityEdit: true }));
+            }
+        },
+        error: function() {
+            $result.html('<div class="alert alert-danger mb-3"><i class="fa-solid fa-circle-exclamation"></i> Error updating products.</div>');
+
+            $('html, body').animate({
+                scrollTop: $result.offset().top - 100
+            }, 300);
+        },
+        complete: function() {
+            syncBulkQtyUpdate();
+        }
+    });
+});
+//--></script>
+{{ footer }}

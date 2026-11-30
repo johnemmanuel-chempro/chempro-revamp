@@ -1,0 +1,32 @@
+<p>Hi {customer_name},</p>
+
+<p>You have successfully subscribed for the below product. You will get an email notification to this email address as soon as the product is back in stock.</p>
+
+<table align="center" cellpadding="0" cellspacing="0" border="0" style="margin:20px auto;">
+<tbody>
+<tr>
+<td align="center" style="padding-bottom:15px;">
+<a href="{product_link}">{product_image}</a>
+</td>
+</tr>
+<tr>
+<td align="center" style="font-family:Helvetica,Arial,sans-serif;font-size:14px;line-height:22px;text-align:center;">
+<strong><a href="{product_link}" style="color:#{color2};text-decoration:none;">{name}</a></strong><br />
+{selected_option}<br />
+Model: {model}
+</td>
+</tr>
+</tbody>
+</table>
+
+<p>While we get your product back in stock, you can checkout our other amazing products.</p>
+
+<table cellspacing="0" cellpadding="0" border="0" align="center" style="margin:20px auto;">
+<tbody>
+<tr>
+<td align="center" bgcolor="#{color3}" style="background-color:#{color3};padding:8px 30px;border-radius:5px;">
+<a href="{store_url}" style="color:#ffffff;font-size:16px;font-weight:bold;font-family:Helvetica,Arial,sans-serif;text-decoration:none;display:inline-block;" target="_blank">Continue Shopping</a>
+</td>
+</tr>
+</tbody>
+</table>

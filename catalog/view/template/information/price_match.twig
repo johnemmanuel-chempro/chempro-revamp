@@ -1,0 +1,103 @@
+<style>
+
+</style>
+
+{{ header }}
+
+<div class="container">
+  <ul class="breadcrumb position-absolute top-0">
+    {% for breadcrumb in breadcrumbs %}
+    <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+    {% endfor %}
+  </ul>
+</div>
+{{ content_top }}
+
+<div id="information-price-match" class="container">
+  
+  <div class="row pt-4">
+    {{ column_left }}
+    <div id="content" class="col">
+        <div class="row mt-4">
+            <div class="col-12 col-lg-6">
+                <h1 class="text-primary fw-bold pt-0 mt-0">{{ heading_title }}</h1>
+        
+                <h5 class="text-primary fw-bold pt-0 mt-4">Delivering on our promise of fair pricing</h5>
+                <p>If you find the same product at a lower price from another Australian retailer, where the item is in local stock and available through a physical or official online store, we’ll gladly match it.</p>
+                
+                <h5 class="text-primary fw-bold pt-0 mt-0">Which products qualify for a match?</h5>
+                <ul>
+                    <li>Identical in brand, size, and specifications</li>
+                    <li>From an Australian retailer</li>
+                    <li>In stock and ready to purchase from the other retailer</li>
+                </ul>
+
+                <h5 class="text-primary fw-bold pt-0 mt-0">What are the exclusions and limitations?</h5>
+                <ul>
+                    <li>Limited to 10 units per customer</li>
+                    <li>Cannot be made after the product has been purchased</li>
+                    <li>Cannot be combined with other offers or coupon codes</li>
+                    <li>Excludes outdated pricing or items no longer in stock at the time of request</li>
+                </ul>
+
+                <p>*Prices and availability of our products are subject to change without notice. </p>
+            </div>
+
+            <div class="col-12 col-lg-6 mt-3 mt-lg-2">
+                <div class="text-center overflow-hidden rounded-3">
+                    <img src="{{ price_match_image }}" alt="{{ heading_title }}" height="501" width="751" class="img-fluid rounded-4">
+                </div>
+            </div>
+        </div>
+        {{ content_bottom }}
+    </div>
+  </div>
+
+  <div class="mt-5 mt-lg-4 price-match-procedure">
+    <h4 class="text-primary fw-bold p-0 mt-0">How can I request a price match?</h4>
+    <div class="row mt-4">
+        <div class="col-12 col-lg-6 mt-3 mt-lg-1">
+            <div class="d-flex align-items-center">
+                <div class="procedure_icon_outer">
+                    <img src="{{ procedure.0.image }}" alt="{{ procedure.0.title }}" height="65" width="65" class="img-fluid rounded-4">
+                </div>
+                <div>
+                    <p class="text-primary fw-bold m-0">{{ procedure.0.title }}</p>
+                    <p class="p-0 m-0">{{ procedure.0.description }}</p>
+                </div>
+            </div>
+            <div class="d-flex align-items-center mt-3">
+                <div class="procedure_icon_outer">
+                    <img src="{{ procedure.1.image }}" alt="{{ procedure.1.title }}" height="65" width="65" class="img-fluid rounded-4">
+                </div>
+                <div>
+                    <p class="text-primary fw-bold m-0">{{ procedure.1.title }}</p>
+                    <p class="p-0 m-0">{{ procedure.1.description }}</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-lg-6 mt-3 mt-lg-1">
+            <div class="d-flex align-items-center">
+                <div class="procedure_icon_outer">
+                    <img src="{{ procedure.2.image }}" alt="{{ procedure.2.title }}" height="65" width="65" class="img-fluid rounded-4">
+                </div>
+                <div>
+                    <p class="text-primary fw-bold m-0">{{ procedure.2.title }}</p>
+                    <p class="p-0 m-0">{{ procedure.2.description }}</p>
+                </div>
+            </div>
+            <div class="d-flex align-items-center mt-3">
+                <div class="procedure_icon_outer">
+                    <img src="{{ procedure.3.image }}" alt="{{ procedure.3.title }}" height="65" width="65" class="img-fluid rounded-4">
+                </div>
+                <div>
+                    <p class="text-primary fw-bold m-0">{{ procedure.3.title }}</p>
+                    <p class="p-0 m-0">{{ procedure.3.description }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+  </div>
+</div>
+{{ footer }}

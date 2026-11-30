@@ -1,0 +1,483 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="float-end">
+        <button type="submit" form="form-promotion-manager" formaction="{{ save }}" data-bs-toggle="tooltip" title="{{ button_save }}" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i></button>
+        <a href="{{ back }}" data-bs-toggle="tooltip" title="{{ button_back }}" class="btn btn-light"><i class="fa-solid fa-reply"></i></a>
+      </div>
+      <h1>{{ heading_title }}</h1>
+      <ol class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+          <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+        {% endfor %}
+      </ol>
+    </div>
+  </div>
+  <div class="container-fluid">
+    <div class="card">
+      <div class="card-header"><i class="fa-solid fa-pencil"></i> {{ text_form }}</div>
+      <div class="card-body">
+        <form id="form-promotion-manager" action="{{ save }}" method="post" data-oc-toggle="ajax">
+          <ul class="nav nav-tabs">
+            <li class="nav-item"><a href="#tab-general" data-bs-toggle="tab" class="nav-link active">{{ tab_general }}</a></li>
+            <li class="nav-item"><a href="#tab-products" data-bs-toggle="tab" class="nav-link">{{ tab_products }}</a></li>
+            <li class="nav-item"><a href="#tab-brands" data-bs-toggle="tab" class="nav-link">{{ tab_brands }}</a></li>
+            <li class="nav-item"><a href="#tab-category" data-bs-toggle="tab" class="nav-link">{{ tab_category }}</a></li>
+            <li class="nav-item"><a href="#tab-total" data-bs-toggle="tab" class="nav-link">{{ tab_total }}</a></li>
+            <li class="nav-item"><a href="#tab-exclude" data-bs-toggle="tab" class="nav-link">{{ tab_exclude }}</a></li>
+            <li class="nav-item"><a href="#tab-banners" data-bs-toggle="tab" class="nav-link">{{ tab_banners }}</a></li>
+          </ul>
+          <div class="tab-content">
+            <div id="tab-general" class="tab-pane active">
+              <div class="row mb-3 required">
+                <label for="input-name" class="col-sm-2 col-form-label">{{ entry_name }}</label>
+                <div class="col-sm-10">
+                  <input type="text" name="name" value="{{ name }}" placeholder="{{ entry_name }}" id="input-name" class="form-control"/>
+                  <div id="error-name" class="invalid-feedback"></div>
+                </div>
+              </div>
+              <div class="row mb-3">
+                <label for="input-description" class="col-sm-2 col-form-label">{{ entry_description }}</label>
+                <div class="col-sm-10">
+                  <div class="form-control h-100 p-0 border-0 rounded-0">
+                    <textarea name="description" placeholder="{{ entry_description }}" id="input-description" data-oc-toggle="ckeditor" data-lang="{{ ckeditor }}" class="w-100 position-relative">{{ description }}</textarea>
+                  </div>
+                </div>
+              </div>
+              <div class="row mb-3">
+                <label for="input-seo-url" class="col-sm-2 col-form-label">{{ entry_seo_url }}</label>
+                <div class="col-sm-10">
+                  <input type="text" name="seo_url" value="{{ seo_url }}" placeholder="{{ entry_seo_url }}" id="input-seo-url" class="form-control"/>
+                  <div id="error-seo-url" class="invalid-feedback"></div>
+                  <div class="form-text">{{ help_seo_url }}</div>
+                </div>
+              </div>
+              <div class="row mb-3">
+                <label class="col-sm-2 col-form-label">{{ entry_freebie }}</label>
+                <div class="col-sm-10">
+                  <input type="text" name="freebie_product" value="" placeholder="{{ entry_freebie }}" id="input-freebie-product" data-oc-target="autocomplete-freebie" class="form-control" autocomplete="off"/>
+                  <ul id="autocomplete-freebie" class="dropdown-menu"></ul>
+                  <div class="form-control p-0" style="height: 150px; overflow: auto;">
+                    <table id="promotion-freebie" class="table m-0">
+                      <tbody>
+                        {% for item in promotion_freebies %}
+                          <tr id="freebie-row-{{ item.product_id }}">
+                            <td>{{ item.name }}<input type="hidden" name="promotion_freebie[]" value="{{ item.product_id }}"/></td>
+                            <td class="text-end"><button type="button" class="btn btn-danger btn-sm"><i class="fa-solid fa-minus-circle"></i></button></td>
+                          </tr>
+                        {% endfor %}
+                      </tbody>
+                    </table>
+                  </div>
+                  <div class="form-text">{{ help_freebie }}</div>
+                </div>
+              </div>
+              <div class="row mb-3 required">
+                <label for="input-date-start" class="col-sm-2 col-form-label">{{ entry_date_start }}</label>
+                <div class="col-sm-10">
+                  <input type="date" name="date_start" value="{{ date_start }}" id="input-date-start" class="form-control"/>
+                  <div id="error-date-start" class="invalid-feedback"></div>
+                </div>
+              </div>
+              <div class="row mb-3 required">
+                <label for="input-date-end" class="col-sm-2 col-form-label">{{ entry_date_end }}</label>
+                <div class="col-sm-10">
+                  <input type="date" name="date_end" value="{{ date_end }}" id="input-date-end" class="form-control"/>
+                  <div id="error-date-end" class="invalid-feedback"></div>
+                </div>
+              </div>
+              <div class="row mb-3">
+                <label for="input-sort-order" class="col-sm-2 col-form-label">{{ entry_sort_order }}</label>
+                <div class="col-sm-10">
+                  <input type="number" name="sort_order" value="{{ sort_order }}" min="0" step="1" id="input-sort-order" class="form-control" style="max-width: 10rem;"/>
+                  <div class="form-text">{{ help_sort_order }}</div>
+                </div>
+              </div>
+              <div class="row mb-3">
+                <label for="input-status" class="col-sm-2 col-form-label">{{ entry_status }}</label>
+                <div class="col-sm-10">
+                  <select name="status" id="input-status" class="form-select">
+                    <option value="1"{% if status %} selected{% endif %}>{{ text_enabled }}</option>
+                    <option value="0"{% if not status %} selected{% endif %}>{{ text_disabled }}</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+            <div id="tab-products" class="tab-pane">
+              <div class="row mb-3">
+                <label class="col-sm-2 col-form-label">{{ entry_prerequisite }}</label>
+                <div class="col-sm-10">
+                  <input type="text" name="prerequisite_product" value="" placeholder="{{ entry_prerequisite }}" id="input-prerequisite-product" data-oc-target="autocomplete-prerequisite" class="form-control" autocomplete="off"/>
+                  <ul id="autocomplete-prerequisite" class="dropdown-menu"></ul>
+                  <div class="form-control p-0" style="height: 150px; overflow: auto;">
+                    <table id="promotion-prerequisite" class="table table-sm table-hover m-0 align-middle">
+                      <thead class="table-light">
+                        <tr>
+                          <th class="ps-2">Product</th>
+                          <th class="text-center" style="width: 90px;">Qty</th>
+                          <th class="text-end pe-2" style="width: 44px;"></th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {% for item in promotion_prerequisites %}
+                          <tr id="prerequisite-row-{{ item.product_id }}">
+                            <td class="ps-2 py-1"><span class="text-break">{{ item.name }}</span><input type="hidden" name="promotion_prerequisite[{{ loop.index0 }}][product_id]" value="{{ item.product_id }}"/></td>
+                            <td class="px-2 py-1"><input type="number" name="promotion_prerequisite[{{ loop.index0 }}][quantity]" value="{{ item.quantity }}" min="1" class="form-control form-control-sm text-center" style="width: 4rem; min-width: 4rem;"/></td>
+                            <td class="text-end pe-2 py-1"><button type="button" class="btn btn-danger btn-sm py-0 px-1" title="{{ button_delete }}"><i class="fa-solid fa-minus-circle"></i></button></td>
+                          </tr>
+                        {% endfor %}
+                      </tbody>
+                    </table>
+                  </div>
+                  <div class="form-text">{{ help_prerequisite }}</div>
+                </div>
+              </div>
+              <div class="row mb-3">
+                <label class="col-sm-2 col-form-label">{{ entry_any }}</label>
+                <div class="col-sm-10">
+                  <div class="input-group">
+                    <div id="input-prerequisite-any" class="form-check form-switch form-switch-lg">
+                      <input type="hidden" name="prerequisite_any" value="0">
+                      <input type="checkbox" name="prerequisite_any" value="1" id="input-prerequisite-any-check" class="form-check-input"{% if prerequisite_any %} checked{% endif %}>
+                    </div>
+                  </div>
+                  <div class="form-text">{{ help_any }}</div>
+                </div>
+              </div>
+              <div class="row mb-3">
+                <label for="input-prerequisite-any-qty" class="col-sm-2 col-form-label">{{ entry_prerequisite_any_qty }}</label>
+                <div class="col-sm-10">
+                  <input type="number" name="prerequisite_any_qty" value="{{ prerequisite_any_qty }}" id="input-prerequisite-any-qty" class="form-control" min="0" style="max-width: 6rem;"/>
+                  <div class="form-text">{{ help_prerequisite_any_qty }}</div>
+                </div>
+              </div>
+            </div>
+            <div id="tab-brands" class="tab-pane">
+              <div class="row mb-3">
+                <label class="col-sm-2 col-form-label">{{ entry_brands }}</label>
+                <div class="col-sm-10">
+                  <input type="text" name="brand_product" value="" placeholder="{{ entry_brands }}" id="input-brand-product" data-oc-target="autocomplete-brand" class="form-control" autocomplete="off"/>
+                  <ul id="autocomplete-brand" class="dropdown-menu"></ul>
+                  <div class="form-control p-0" style="height: 150px; overflow: auto;">
+                    <table id="promotion-manufacturer" class="table table-sm table-hover m-0">
+                      <tbody>
+                        {% for item in promotion_manufacturers %}
+                          <tr id="manufacturer-row-{{ item.manufacturer_id }}">
+                            <td class="ps-2">{{ item.name }}<input type="hidden" name="promotion_manufacturer[]" value="{{ item.manufacturer_id }}"/></td>
+                            <td class="text-end pe-2"><button type="button" class="btn btn-danger btn-sm py-0 px-1" title="{{ button_delete }}"><i class="fa-solid fa-minus-circle"></i></button></td>
+                          </tr>
+                        {% endfor %}
+                      </tbody>
+                    </table>
+                  </div>
+                  <div class="form-text">{{ help_brands }}</div>
+                </div>
+              </div>
+              <div class="row mb-3">
+                <label for="input-brand-any-qty" class="col-sm-2 col-form-label">{{ entry_brand_any_qty }}</label>
+                <div class="col-sm-10">
+                  <input type="number" name="brand_any_qty" value="{{ brand_any_qty }}" id="input-brand-any-qty" class="form-control" min="0" style="max-width: 6rem;"/>
+                  <div class="form-text">{{ help_brand_any_qty }}</div>
+                </div>
+              </div>
+            </div>
+            <div id="tab-category" class="tab-pane">
+              <div class="row mb-3">
+                <label class="col-sm-2 col-form-label">{{ entry_category }}</label>
+                <div class="col-sm-10">
+                  <input type="text" name="category_product" value="" placeholder="{{ entry_category }}" id="input-category-product" data-oc-target="autocomplete-category" class="form-control" autocomplete="off"/>
+                  <ul id="autocomplete-category" class="dropdown-menu"></ul>
+                  <div class="form-control p-0" style="height: 150px; overflow: auto;">
+                    <table id="promotion-category" class="table table-sm table-hover m-0">
+                      <tbody>
+                        {% for item in promotion_categories %}
+                          <tr id="category-row-{{ item.category_id }}">
+                            <td class="ps-2">{{ item.name }}<input type="hidden" name="promotion_category[]" value="{{ item.category_id }}"/></td>
+                            <td class="text-end pe-2"><button type="button" class="btn btn-danger btn-sm py-0 px-1" title="{{ button_delete }}"><i class="fa-solid fa-minus-circle"></i></button></td>
+                          </tr>
+                        {% endfor %}
+                      </tbody>
+                    </table>
+                  </div>
+                  <div class="form-text">{{ help_category }}</div>
+                </div>
+              </div>
+              <div class="row mb-3">
+                <label for="input-category-any-qty" class="col-sm-2 col-form-label">{{ entry_category_any_qty }}</label>
+                <div class="col-sm-10">
+                  <input type="number" name="category_any_qty" value="{{ category_any_qty }}" id="input-category-any-qty" class="form-control" min="0" style="max-width: 6rem;"/>
+                  <div class="form-text">{{ help_category_any_qty }}</div>
+                </div>
+              </div>
+            </div>
+            <div id="tab-total" class="tab-pane">
+              <div class="row mb-3">
+                <label for="input-minimum-total" class="col-sm-2 col-form-label">{{ entry_minimum_total }}</label>
+                <div class="col-sm-10">
+                  <input type="number" name="minimum_total" value="{{ minimum_total }}" id="input-minimum-total" class="form-control" min="0" step="0.01" style="max-width: 10rem;"/>
+                  <div id="error-minimum-total" class="invalid-feedback"></div>
+                  <div class="form-text">{{ help_minimum_total }}</div>
+                </div>
+              </div>
+            </div>
+            <div id="tab-exclude" class="tab-pane">
+              <div class="row mb-3">
+                <label class="col-sm-2 col-form-label">{{ entry_exclude_product }}</label>
+                <div class="col-sm-10">
+                  <input type="text" name="exclude_product" value="" placeholder="{{ entry_exclude_product }}" id="input-exclude-product" data-oc-target="autocomplete-exclude-product" class="form-control" autocomplete="off"/>
+                  <ul id="autocomplete-exclude-product" class="dropdown-menu"></ul>
+                  <div class="form-control p-0" style="height: 150px; overflow: auto;">
+                    <table id="promotion-exclude-product" class="table table-sm table-hover m-0">
+                      <tbody>
+                        {% for item in promotion_exclude_products %}
+                          <tr id="exclude-product-row-{{ item.product_id }}">
+                            <td class="ps-2">{{ item.name }}<input type="hidden" name="promotion_exclude_product[]" value="{{ item.product_id }}"/></td>
+                            <td class="text-end pe-2"><button type="button" class="btn btn-danger btn-sm py-0 px-1" title="{{ button_delete }}"><i class="fa-solid fa-minus-circle"></i></button></td>
+                          </tr>
+                        {% endfor %}
+                      </tbody>
+                    </table>
+                  </div>
+                  <div class="form-text">{{ help_exclude_product }}</div>
+                </div>
+              </div>
+              <div class="row mb-3">
+                <label class="col-sm-2 col-form-label">{{ entry_exclude_category }}</label>
+                <div class="col-sm-10">
+                  <input type="text" name="exclude_category" value="" placeholder="{{ entry_exclude_category }}" id="input-exclude-category" data-oc-target="autocomplete-exclude-category" class="form-control" autocomplete="off"/>
+                  <ul id="autocomplete-exclude-category" class="dropdown-menu"></ul>
+                  <div class="form-control p-0" style="height: 150px; overflow: auto;">
+                    <table id="promotion-exclude-category" class="table table-sm table-hover m-0">
+                      <tbody>
+                        {% for item in promotion_exclude_categories %}
+                          <tr id="exclude-category-row-{{ item.category_id }}">
+                            <td class="ps-2">{{ item.name }}<input type="hidden" name="promotion_exclude_category[]" value="{{ item.category_id }}"/></td>
+                            <td class="text-end pe-2"><button type="button" class="btn btn-danger btn-sm py-0 px-1" title="{{ button_delete }}"><i class="fa-solid fa-minus-circle"></i></button></td>
+                          </tr>
+                        {% endfor %}
+                      </tbody>
+                    </table>
+                  </div>
+                  <div class="form-text">{{ help_exclude_category }}</div>
+                </div>
+              </div>
+            </div>
+            <div id="tab-banners" class="tab-pane">
+              <div class="row mb-3">
+                <label class="col-sm-2 col-form-label">{{ entry_thumb_banner }}</label>
+                <div class="col-sm-10">
+                  <div class="border rounded d-block" style="max-width: 300px;">
+                    <img src="{{ preview_thumb_banner }}" alt="" title="" id="thumb-thumb-banner" data-oc-placeholder="{{ placeholder }}" class="img-fluid"/>
+                    <input type="hidden" name="thumb_banner" value="{{ thumb_banner }}" id="input-thumb-banner"/>
+                    <div class="d-grid">
+                      <button type="button" data-oc-toggle="image" data-oc-target="#input-thumb-banner" data-oc-thumb="#thumb-thumb-banner" class="btn btn-primary rounded-0"><i class="fa-solid fa-pencil"></i> {{ button_edit }}</button>
+                      <button type="button" data-oc-toggle="clear" data-oc-target="#input-thumb-banner" data-oc-thumb="#thumb-thumb-banner" class="btn btn-warning rounded-0"><i class="fa-regular fa-trash-can"></i> {{ button_clear }}</button>
+                    </div>
+                  </div>
+                  <div class="form-text">{{ help_thumb_banner }}</div>
+                </div>
+              </div>
+              <div class="row mb-3">
+                <label class="col-sm-2 col-form-label">{{ entry_landing_banner_web }}</label>
+                <div class="col-sm-10">
+                  <div class="border rounded d-block" style="max-width: 300px;">
+                    <img src="{{ preview_landing_banner_web }}" alt="" title="" id="thumb-landing-banner-web" data-oc-placeholder="{{ placeholder }}" class="img-fluid"/>
+                    <input type="hidden" name="landing_banner_web" value="{{ landing_banner_web }}" id="input-landing-banner-web"/>
+                    <div class="d-grid">
+                      <button type="button" data-oc-toggle="image" data-oc-target="#input-landing-banner-web" data-oc-thumb="#thumb-landing-banner-web" class="btn btn-primary rounded-0"><i class="fa-solid fa-pencil"></i> {{ button_edit }}</button>
+                      <button type="button" data-oc-toggle="clear" data-oc-target="#input-landing-banner-web" data-oc-thumb="#thumb-landing-banner-web" class="btn btn-warning rounded-0"><i class="fa-regular fa-trash-can"></i> {{ button_clear }}</button>
+                    </div>
+                  </div>
+                  <div class="form-text">{{ help_landing_banner_web }}</div>
+                </div>
+              </div>
+              <div class="row mb-3">
+                <label class="col-sm-2 col-form-label">{{ entry_landing_banner_mobile }}</label>
+                <div class="col-sm-10">
+                  <div class="border rounded d-block" style="max-width: 300px;">
+                    <img src="{{ preview_landing_banner_mobile }}" alt="" title="" id="thumb-landing-banner-mobile" data-oc-placeholder="{{ placeholder }}" class="img-fluid"/>
+                    <input type="hidden" name="landing_banner_mobile" value="{{ landing_banner_mobile }}" id="input-landing-banner-mobile"/>
+                    <div class="d-grid">
+                      <button type="button" data-oc-toggle="image" data-oc-target="#input-landing-banner-mobile" data-oc-thumb="#thumb-landing-banner-mobile" class="btn btn-primary rounded-0"><i class="fa-solid fa-pencil"></i> {{ button_edit }}</button>
+                      <button type="button" data-oc-toggle="clear" data-oc-target="#input-landing-banner-mobile" data-oc-thumb="#thumb-landing-banner-mobile" class="btn btn-warning rounded-0"><i class="fa-regular fa-trash-can"></i> {{ button_clear }}</button>
+                    </div>
+                  </div>
+                  <div class="form-text">{{ help_landing_banner_mobile }}</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <input type="hidden" name="promotion_id" value="{{ promotion_id }}" id="input-promotion-id"/>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+<script type="text/javascript"><!--
+var prerequisite_row = {{ promotion_prerequisites|length }};
+var freebie_row = 0;
+
+$('#input-prerequisite-product').autocomplete({
+  'source': function(request, response) {
+    $.ajax({
+      url: 'index.php?route=catalog/product.autocomplete&user_token={{ user_token }}&filter_name=' + encodeURIComponent(request),
+      dataType: 'json',
+      success: function(json) {
+        response($.map(json, function(item) {
+          return { label: item['name'], value: item['product_id'] };
+        }));
+      }
+    });
+  },
+  'select': function(item) {
+    $('#input-prerequisite-product').val('');
+    if ($('#prerequisite-row-' + item['value']).length) return;
+    var row = '<tr id="prerequisite-row-' + item['value'] + '">';
+    row += '<td class="ps-2 py-1"><span class="text-break">' + item['label'] + '</span><input type="hidden" name="promotion_prerequisite[' + prerequisite_row + '][product_id]" value="' + item['value'] + '"/></td>';
+    row += '<td class="px-2 py-1"><input type="number" name="promotion_prerequisite[' + prerequisite_row + '][quantity]" value="1" min="1" class="form-control form-control-sm text-center" style="width: 4rem; min-width: 4rem;"/></td>';
+    row += '<td class="text-end pe-2 py-1"><button type="button" class="btn btn-outline-danger btn-sm py-0 px-1" title="{{ button_delete }}"><i class="fa-solid fa-minus-circle"></i></button></td></tr>';
+    $('#promotion-prerequisite tbody').append(row);
+    prerequisite_row++;
+  }
+});
+
+$('#promotion-prerequisite').on('click', '.btn', function() {
+  $(this).closest('tr').remove();
+});
+
+$('#input-freebie-product').autocomplete({
+  'source': function(request, response) {
+    $.ajax({
+      url: 'index.php?route=catalog/product.autocomplete&user_token={{ user_token }}&filter_name=' + encodeURIComponent(request) + '&filter_freebie=1',
+      dataType: 'json',
+      success: function(json) {
+        response($.map(json, function(item) {
+          return { label: item['name'], value: item['product_id'] };
+        }));
+      }
+    });
+  },
+  'select': function(item) {
+    $('#input-freebie-product').val('');
+    if ($('#freebie-row-' + item['value']).length) return;
+    var row = '<tr id="freebie-row-' + item['value'] + '">';
+    row += '<td>' + item['label'] + '<input type="hidden" name="promotion_freebie[]" value="' + item['value'] + '"/></td>';
+    row += '<td class="text-end"><button type="button" class="btn btn-danger btn-sm"><i class="fa-solid fa-minus-circle"></i></button></td></tr>';
+    $('#promotion-freebie tbody').append(row);
+  }
+});
+
+$('#promotion-freebie').on('click', '.btn', function() {
+  $(this).closest('tr').remove();
+});
+
+$('#input-brand-product').autocomplete({
+  'source': function(request, response) {
+    $.ajax({
+      url: 'index.php?route=catalog/manufacturer.autocomplete&user_token={{ user_token }}&filter_name=' + encodeURIComponent(request),
+      dataType: 'json',
+      success: function(json) {
+        response($.map(json, function(item) {
+          return { label: item['name'], value: item['manufacturer_id'] };
+        }));
+      }
+    });
+  },
+  'select': function(item) {
+    $('#input-brand-product').val('');
+    if ($('#manufacturer-row-' + item['value']).length) return;
+    var row = '<tr id="manufacturer-row-' + item['value'] + '">';
+    row += '<td class="ps-2">' + item['label'] + '<input type="hidden" name="promotion_manufacturer[]" value="' + item['value'] + '"/></td>';
+    row += '<td class="text-end pe-2"><button type="button" class="btn btn-danger btn-sm py-0 px-1" title="{{ button_delete }}"><i class="fa-solid fa-minus-circle"></i></button></td></tr>';
+    $('#promotion-manufacturer tbody').append(row);
+  }
+});
+
+$('#promotion-manufacturer').on('click', '.btn', function() {
+  $(this).closest('tr').remove();
+});
+
+$('#input-category-product').autocomplete({
+  'source': function(request, response) {
+    $.ajax({
+      url: 'index.php?route=catalog/category.autocomplete&user_token={{ user_token }}&filter_name=' + encodeURIComponent(request),
+      dataType: 'json',
+      success: function(json) {
+        response($.map(json, function(item) {
+          return { label: item['name'], value: item['category_id'] };
+        }));
+      }
+    });
+  },
+  'select': function(item) {
+    $('#input-category-product').val('');
+    if ($('#category-row-' + item['value']).length) return;
+    var row = '<tr id="category-row-' + item['value'] + '">';
+    row += '<td class="ps-2">' + item['label'] + '<input type="hidden" name="promotion_category[]" value="' + item['value'] + '"/></td>';
+    row += '<td class="text-end pe-2"><button type="button" class="btn btn-danger btn-sm py-0 px-1" title="{{ button_delete }}"><i class="fa-solid fa-minus-circle"></i></button></td></tr>';
+    $('#promotion-category tbody').append(row);
+  }
+});
+
+$('#promotion-category').on('click', '.btn', function() {
+  $(this).closest('tr').remove();
+});
+
+$('#input-exclude-product').autocomplete({
+  'source': function(request, response) {
+    $.ajax({
+      url: 'index.php?route=catalog/product.autocomplete&user_token={{ user_token }}&filter_name=' + encodeURIComponent(request),
+      dataType: 'json',
+      success: function(json) {
+        response($.map(json, function(item) {
+          return { label: item['name'], value: item['product_id'] };
+        }));
+      }
+    });
+  },
+  'select': function(item) {
+    $('#input-exclude-product').val('');
+    if ($('#exclude-product-row-' + item['value']).length) return;
+    var row = '<tr id="exclude-product-row-' + item['value'] + '">';
+    row += '<td class="ps-2">' + item['label'] + '<input type="hidden" name="promotion_exclude_product[]" value="' + item['value'] + '"/></td>';
+    row += '<td class="text-end pe-2"><button type="button" class="btn btn-danger btn-sm py-0 px-1" title="{{ button_delete }}"><i class="fa-solid fa-minus-circle"></i></button></td></tr>';
+    $('#promotion-exclude-product tbody').append(row);
+  }
+});
+
+$('#promotion-exclude-product').on('click', '.btn', function() {
+  $(this).closest('tr').remove();
+});
+
+$('#input-exclude-category').autocomplete({
+  'source': function(request, response) {
+    $.ajax({
+      url: 'index.php?route=catalog/category.autocomplete&user_token={{ user_token }}&filter_name=' + encodeURIComponent(request),
+      dataType: 'json',
+      success: function(json) {
+        response($.map(json, function(item) {
+          return { label: item['name'], value: item['category_id'] };
+        }));
+      }
+    });
+  },
+  'select': function(item) {
+    $('#input-exclude-category').val('');
+    if ($('#exclude-category-row-' + item['value']).length) return;
+    var row = '<tr id="exclude-category-row-' + item['value'] + '">';
+    row += '<td class="ps-2">' + item['label'] + '<input type="hidden" name="promotion_exclude_category[]" value="' + item['value'] + '"/></td>';
+    row += '<td class="text-end pe-2"><button type="button" class="btn btn-danger btn-sm py-0 px-1" title="{{ button_delete }}"><i class="fa-solid fa-minus-circle"></i></button></td></tr>';
+    $('#promotion-exclude-category tbody').append(row);
+  }
+});
+
+$('#promotion-exclude-category').on('click', '.btn', function() {
+  $(this).closest('tr').remove();
+});
+
+$('textarea[data-oc-toggle=\'ckeditor\']').ckeditor({
+  language: '{{ ckeditor }}'
+});
+//--></script>
+{{ footer }}

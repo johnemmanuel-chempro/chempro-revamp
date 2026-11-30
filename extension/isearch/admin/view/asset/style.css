@@ -1,0 +1,114 @@
+/* OpenCart 4 - adjustment */
+.iSenseLabs .page-header h1 {
+	color: #333;
+}
+.iSenseLabs .page-header h1 span {
+	font-size: .8em;
+	color: #777;
+}
+
+.iSenseLabs .nav-tabs li {
+	margin-left: 5px;
+}
+.iSenseLabs .nav-tabs li a {
+	font-size: 14px;
+	margin-left: 5px;
+	padding-left: 20px;
+	padding-right: 20px;
+}
+.iSenseLabs .tab-content .nav-tabs li a {
+	font-size: 13.4px;
+}
+.iSenseLabs .nav-tabs li.nav-item a.active {
+	color: #333;
+	font-weight: 500;
+}
+.iSenseLabs .nav-link:hover,
+.iSenseLabs .nav-item:hover {
+	cursor: pointer;
+}
+
+.iSenseLabs .form-control::placeholder {
+	color: #999;
+	opacity: 1;
+}
+.iSenseLabs .btn-light {
+	background: #fff;
+	border-color: #ccc;
+}
+.iSenseLabs .btn-light:hover {
+	background: #f3f4f5;
+}
+
+.iSenseLabs .form-section {
+	color: #333;
+	font-size: 22px;
+	margin-top: 30px;
+}
+.iSenseLabs .required {
+	color: #d00;
+	font-size: 13px;
+}
+.iSenseLabs .help {
+	color: #777;
+	font-size: 12.4px;
+	line-height: 17px;
+}
+.iSenseLabs input + .help,
+.iSenseLabs select + .help {
+	margin-top: 4px;
+}
+.iSenseLabs label {
+	display: block;
+	text-align: left;
+}
+.iSenseLabs label + .help {
+	margin-top: -6px;
+}
+.iSenseLabs pre {
+	padding: 10px;
+	word-break: break-all;
+	word-wrap: break-word;
+	color: #333;
+	background-color: #f5f5f5;
+	border: 1px solid #ccc;
+	border-radius: 3px;
+}
+
+.iSenseLabs .isl-support .thumbnail {
+	margin: 15px 0;
+	padding: 5px;
+	background: #fff;
+	border: 1px solid #ddd;
+	border-radius: 3px;
+	text-align: center;
+}
+.iSenseLabs .isl-support .thumbnail img {
+	width: 100%;
+}
+
+.iSenseLabs .exclude-category,
+.iSenseLabs .exclude-product {
+	padding: 5px 10px;
+	line-height: 2em;
+	border-bottom: 1px solid #ddd;
+}
+.iSenseLabs .exclude-category:hover,
+.iSenseLabs .exclude-product:hover {
+	background: #eee;
+}
+.iSenseLabs .exclude-category .btn,
+.iSenseLabs .exclude-product .btn {
+	float: right;
+}
+
+label.col-form-label span.cache-sensitive:after {
+	font-family: FontAwesome;
+	color: #f3a638;
+	content: "\f071";
+	margin-left: 4px;
+}
+
+label.col-form-label.cache-sensitive-label {
+	color: #f3a638;
+}

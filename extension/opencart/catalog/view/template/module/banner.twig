@@ -1,0 +1,24 @@
+{% if banners|length == 1 %} {% for banner in banners %} <div class="page-banner" style="aspect-ratio: {{ width|default(1920) }} / {{ height|default(350) }};">
+  <picture class="d-flex justify-content-center">
+    <source media="(max-width: 575.98px)" srcset="{{ banner.image_mobile }}">
+    <img src="{{ banner.image }}" alt="{{ banner.alt }}" class="banner-fluid" fetchpriority="high" width="{{ width|default(1920) }}" height="{{ height|default(350) }}">
+  </picture>
+</div> {% endfor %} {% else %} <div id="swiper-banner-{{ module }}" class="swiper" style="aspect-ratio: {{ width|default(1920) }} / {{ height|default(350) }};">
+  <div class="swiper-wrapper"> {% set banner_row = 0 %} {% for carousel in banners|batch(items) %} <div class="swiper-slide{% if banner_row == 0 %} active{% endif %}">
+      <div class="row justify-content-center"> {% for banner in carousel %} <div class="col-{{ (12 / items)|round }} text-center"> {% if banner.link %} <a href="{{ banner.link }}">
+            <picture>
+              <source media="(max-width: 575.98px)" srcset="{{ banner.image_mobile }}">
+              <img src="{{ banner.image }}" alt="{{ banner.alt }}" class="banner-fluid"{% if banner_row == 0 %} fetchpriority="high"{% else %} {% endif %} width="{{ width|default(1920) }}" height="{{ height|default(350) }}">
+            </picture>
+          </a> {% else %} <picture>
+            <source media="(max-width: 575.98px)" srcset="{{ banner.image_mobile }}">
+            <img src="{{ banner.image }}" alt="{{ banner.alt }}" class="banner-fluid"{% if banner_row == 0 %} fetchpriority="high"{% else %} {% endif %} width="{{ width|default(1920) }}" height="{{ height|default(350) }}">
+          </picture> {% endif %} </div> {% endfor %} </div>
+    </div> {% set banner_row = banner_row + 1 %} {% endfor %} </div> {% if controls and banners|batch(items)|length > 1 %}
+{% if indicators %} <div id="swiper-custom-{{ module }}" class="swiper-pagination"><span class="control-btn"></span></div> {% endif %} {% endif %}
+</div> {% endif %} 
+
+
+<script>
+
+</script>

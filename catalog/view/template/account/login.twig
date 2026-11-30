@@ -1,0 +1,106 @@
+{{ header }}
+<div id="account-login" class="container">
+  <ul class="breadcrumb d-none">
+    {% for breadcrumb in breadcrumbs %}
+      <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+    {% endfor %}
+  </ul>
+  <div class="row">
+
+    <div id="content" class="col pt-5">
+      {{ content_top }}
+      <div class="row justify-content-center align-items-center">
+        <!--<div class="col mb-3">
+          <div class="border rounded p-3 d-flex flex-column h-100">
+            <h2>{{ text_new_customer }}</h2>
+            <p><strong>{{ text_register }}</strong></p>
+            <p>{{ text_register_account }}</p>
+            <div class="text-end">
+              <a href="{{ register }}" class="btn btn-primary">{{ button_continue }}</a>
+            </div>
+          </div>
+        </div>-->
+        <div class="col-12 col-lg-6 col-md-6 col-sm-12 mb-3 mx-auto ">
+          <div class="border rounded-3 border-2 p-4 d-flex flex-column h-100 bg-white">
+            <form id="form-login" action="{{ login }}" method="post" data-oc-toggle="ajax">
+              <h2 class="fw-bold cdarkblue">{{ text_returning_customer }}</h2>
+              <p><strong>{{ text_i_am_returning_customer }}</strong></p>
+              <div class="mb-3">
+                <!--<label for="input-email" class="col-form-label">{{ entry_email }}</label>-->
+                <input type="email" name="email" value="{{ email }}" placeholder="{{ entry_email }}" id="input-email" class="form-control"/>
+              </div>
+              <div class="mb-3 position-relative login-password-field">
+                <!--<label for="input-password" class="col-form-label">{{ entry_password }}</label>-->
+                <input type="password" name="password" value="{{ password }}" placeholder="{{ entry_password }}" id="input-password" class="form-control" autocomplete="current-password"/>
+                <button type="button" class="login-password-toggle" id="button-password-toggle" aria-label="{{ text_show_password }}" data-label-show="{{ text_show_password }}" data-label-hide="{{ text_hide_password }}">
+                  <i class="fa-solid fa-eye" id="icon-password-toggle" aria-hidden="true"></i>
+                </button>
+              </div>
+              {% if redirect %}
+                <input type="hidden" name="redirect" value="{{ redirect }}"/>
+              {% endif %}
+              <div class="text-end">
+                <button type="submit" class="btn btn-primary d-block w-100">{{ button_login }}</button>
+
+              </div>
+              <div class="text-end mt-2">
+              <a href="{{ register }}" class="btn fw-bold btn-view-cart d-block w-100">Create An Account</a>
+            </div>
+            <div class="text-center mt-2">
+              <a href="{{ forgotten }}">Forgot Password?</a>
+            </div>
+            
+            </form>
+          </div>
+        </div>
+      </div>
+      {{ content_bottom }}
+    </div>
+    {{ column_right }}
+  </div>
+</div>
+{% if success %} 
+  <script>
+    Swal.fire({
+      title: 'Success',
+      text: '{{ success }}',
+      icon: 'success'
+    });
+  </script>
+{% endif %}
+
+{% if error_warning %}
+  <script>
+    Swal.fire({
+      title: 'Warning',
+      text: '{{ error_warning }}',
+      icon: 'warning'
+    });
+  </script>
+{% endif %}
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  var input = document.getElementById('input-password');
+  var button = document.getElementById('button-password-toggle');
+  var icon = document.getElementById('icon-password-toggle');
+  if (!input || !button || !icon) {
+    return;
+  }
+  button.addEventListener('click', function () {
+    if (input.type === 'password') {
+      input.type = 'text';
+      icon.classList.remove('fa-eye');
+      icon.classList.add('fa-eye-slash');
+      button.setAttribute('aria-label', button.getAttribute('data-label-hide') || '');
+    } else {
+      input.type = 'password';
+      icon.classList.remove('fa-eye-slash');
+      icon.classList.add('fa-eye');
+      button.setAttribute('aria-label', button.getAttribute('data-label-show') || '');
+    }
+  });
+});
+</script>
+
+{{ footer }}

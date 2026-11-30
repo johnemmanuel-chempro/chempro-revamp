@@ -1,0 +1,108 @@
+{{ header }}
+{% if gtm_view_item_list is defined and gtm_view_item_list %}
+<script>
+window.dataLayer = window.dataLayer || [];
+window.dataLayer.push({{ gtm_view_item_list|json_encode|raw }});
+</script>
+{% endif %}
+{% if banner_web or banner_mobile %}
+  <div class="page-banner" style="aspect-ratio: {{ banner_web_width|default(1920) }} / {{ banner_web_height|default(350) }};">
+    <picture class="d-flex justify-content-center">
+      <source media="(max-width: 575.98px)" srcset="{{ banner_mobile }}">
+      <img src="{{ banner_web }}" alt="{{ heading_title }}" class="banner-fluid" width="{{ banner_web_width|default(1920) }}" height="{{ banner_web_height|default(350) }}"{% if banner_web %} fetchpriority="high"{% endif %}>
+    </picture>
+  </div>
+{% endif %}
+<div id="product-manufacturer" class="container">
+  <ul class="breadcrumb{% if banner_web or banner_mobile %} position-absolute top-0{% endif %}">
+    {% for breadcrumb in breadcrumbs %}
+      <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+    {% endfor %}
+  </ul>
+  <div class="row{% if banner_web or banner_mobile %} pt-4{% endif %}">{{ column_left }}
+    <div id="content" class="col">{{ content_top }}
+      <h1>{{ heading_title }}</h1>
+      {% if description %}
+        <div class="row">
+          <div class="col-12">
+            {{ description }}
+          </div>
+        </div>
+      {% endif %}
+      {% if products or search %}
+        <div id="display-control" class="row">
+          <div class="col-lg-8 col-12">
+            <div class="input-group mb-3">
+              <input type="text" id="input-search" class="form-control" placeholder="Search products" value="{{ search }}">
+              <button class="btn btn-primary" type="button" id="button-search" aria-label="{{ button_search }}"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i></button>
+            </div>
+          </div>
+          {% if products %}
+          <div class="col-lg-2 col-6">
+            <div class="input-group mb-3">
+              <label for="input-sort" class="input-group-text">{{ text_sort }}</label>
+              <select id="input-sort" class="form-select" onchange="location = this.value;">
+                {% for sorts in sorts %}
+                  <option value="{{ sorts.href }}"{% if sorts.value == '%s-%s'|format(sort, order) %} selected{% endif %}>{{ sorts.text }}</option>
+                {% endfor %}
+              </select>
+            </div>
+          </div>
+          <div class="col-lg-2 col-6">
+            <div class="input-group mb-3">
+              <label for="input-limit" class="input-group-text">{{ text_limit }}</label>
+              <select id="input-limit" class="form-select" onchange="location = this.value;">
+                {% for limits in limits %}
+                  <option value="{{ limits.href }}"{% if limits.value == limit %} selected{% endif %}>{{ limits.text }}</option>
+                {% endfor %}
+              </select>
+            </div>
+          </div>
+          {% endif %}
+        </div>
+      {% endif %}
+
+      {% if products %}
+        <div id="product-list" class="row row-cols-2 row-cols-sm-2 row-cols-md-3 row-cols-lg-5 mt-2">
+          {% for product in products %}
+            <div class="col mb-3">{{ product }}</div>
+          {% endfor %}
+        </div>
+        <div class="row">
+          <div class="col-12 mx-auto">{{ pagination }}</div>
+          <!-- <div class="col-sm-6 text-end">{{ results }}</div> -->
+        </div>
+      {% endif %}
+
+      {% if not products %}
+        {% if search %}
+          <p>No products found matching "{{ search }}". Try a different search term.</p>
+        {% else %}
+          <p>{{ text_no_results }}</p>
+          <div class="text-end"><a href="{{ continue }}" class="btn btn-primary">{{ button_continue }}</a></div>
+        {% endif %}
+      {% endif %}
+      {{ content_bottom }}</div>
+    {{ column_right }}</div>
+</div>
+
+<script type="text/javascript"><!--
+$('#button-search').on('click', function() {
+    var url = '{{ search_url|raw }}';
+    var search = $('#input-search').val().trim();
+
+    if (search) {
+        url += (url.indexOf('?') !== -1 ? '&' : '?') + 'manufacturer_product_search=' + encodeURIComponent(search);
+    }
+
+    location = url;
+});
+
+$('#input-search').on('keydown', function(e) {
+    if (e.keyCode == 13) {
+        $('#button-search').trigger('click');
+    }
+});
+//--></script>
+
+{{ footer }}

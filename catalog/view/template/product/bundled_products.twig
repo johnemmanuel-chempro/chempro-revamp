@@ -1,0 +1,61 @@
+{% if products %}
+<div class="bundled-products-box mt-3">
+  {% for product in products %}
+    <div class="bundled-products-item{% if loop.index > 2 %} bundled-products-item-hidden{% endif %}">
+      <div class="bundled-products-top">
+        <a href="{{ product.href }}" class="bundled-products-thumb-link">
+          <img src="{{ product.thumb }}" alt="{{ product.name }}" class="bundled-products-thumb" loading="lazy"/>
+        </a>
+
+        <div class="bundled-products-details">
+          <a href="{{ product.href }}" class="bundled-products-name">{{ product.name }}</a>
+          {% if product.subtitle %}
+            <div class="bundled-products-meta">{{ product.subtitle }}</div>
+          {% endif %}
+          {% if product.saved_price %}
+            <div class="bundled-products-save">
+              <div class="save-badge">
+                <span class="save-label">{{ text_save }}</span>
+                <span class="save-amount">{{ product.saved_price }}</span>
+              </div>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="bundled-products-bottom">
+        <div class="bundled-products-pricing">
+          {% if product.special %}
+            <span class="price-new">{{ product.special }}</span>
+          {% elseif product.price %}
+            <span class="price-new">{{ product.price }}</span>
+          {% endif %}
+          {% if product.retail_price %}
+            <span class="rrp-price">RRP <span class="text-decoration-line-through">{{ product.retail_price }}</span></span>
+          {% endif %}
+        </div>
+        <a href="{{ product.href }}" class="btn bundled-products-view-btn">{{ text_view_bundle }}</a>
+      </div>
+    </div>
+  {% endfor %}
+
+  {% if products|length > 2 %}
+    <button type="button" class="bundled-products-view-more-btn" data-expanded="false" data-text-more="{{ text_view_more }}" data-text-less="{{ text_view_less }}">{{ text_view_more }}</button>
+  {% endif %}
+</div>
+<script>
+document.querySelectorAll('.bundled-products-view-more-btn').forEach(function(btn) {
+  btn.addEventListener('click', function() {
+    var box = btn.closest('.bundled-products-box');
+    var expanded = btn.getAttribute('data-expanded') === 'true';
+
+    box.querySelectorAll('.bundled-products-item-hidden').forEach(function(item) {
+      item.classList.toggle('is-visible', !expanded);
+    });
+
+    btn.setAttribute('data-expanded', expanded ? 'false' : 'true');
+    btn.textContent = expanded ? btn.getAttribute('data-text-more') : btn.getAttribute('data-text-less');
+  });
+});
+</script>
+{% endif %}

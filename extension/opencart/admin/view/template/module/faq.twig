@@ -1,0 +1,454 @@
+{{ header }}{{ column_left }}
+
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="float-end">
+        <button type="submit" form="form-faq" data-bs-toggle="tooltip" title="{{ button_save }}" class="btn btn-primary">
+          <i class="fa-solid fa-floppy-disk"></i>
+        </button>
+        <a href="{{ back }}" data-bs-toggle="tooltip" title="{{ button_back }}" class="btn btn-light">
+          <i class="fa-solid fa-reply"></i>
+        </a>
+      </div>
+      <h1>{{ heading_title }}</h1>
+      <ol class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+          <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+        {% endfor %}
+      </ol>
+    </div>
+  </div>
+
+  <div class="container-fluid">
+
+    {% if error_warning %}
+      <div class="alert alert-danger alert-dismissible">
+        <i class="fa-solid fa-circle-exclamation"></i> {{ error_warning }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+      </div>
+    {% endif %}
+
+    <div class="card">
+      <div class="card-header">
+        <i class="fa-solid fa-circle-question"></i> {{ text_edit }}
+      </div>
+
+      <div class="card-body">
+        <form id="form-faq" action="{{ save }}" method="post" data-oc-toggle="ajax">
+          <input type="hidden" name="module_id" value="{{ module_id }}">
+
+          <ul class="nav nav-tabs mb-3">
+            <li class="nav-item">
+              <a class="nav-link active" data-bs-toggle="tab" href="#tab-general">{{ tab_general }}</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" data-bs-toggle="tab" href="#tab-faq">{{ tab_faq }}</a>
+            </li>
+          </ul>
+
+          <div class="tab-content">
+            {# ---------------- GENERAL ---------------- #}
+            <div class="tab-pane fade show active" id="tab-general">
+
+              <div class="row mb-3">
+                <label class="col-sm-2 col-form-label">{{ entry_status }}</label>
+                <div class="col-sm-10">
+                  <select name="status" id="input-status" class="form-select">
+                    <option value="1" {{ status ? 'selected' : '' }}>{{ text_enabled }}</option>
+                    <option value="0" {{ not status ? 'selected' : '' }}>{{ text_disabled }}</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="row mb-3">
+                <label class="col-sm-2 col-form-label">{{ entry_title }}</label>
+                <div class="col-sm-10">
+                  <input type="text"
+                         name="module_title"
+                         value="{{ module_title ?? '' }}"
+                         placeholder="{{ entry_title }}"
+                         class="form-control">
+                </div>
+              </div>
+
+            </div>
+
+            {# ---------------- FAQ DATA ---------------- #}
+            <div class="tab-pane fade" id="tab-faq">
+
+              <div class="d-flex justify-content-between align-items-center mb-3">
+                <div>
+                  <h4 class="mb-0">{{ text_faq_structure }}</h4>
+                  <small class="text-muted">{{ help_faq_structure }}</small>
+                </div>
+                <button type="button" class="btn btn-success" id="btn-add-main">
+                  <i class="fa-solid fa-plus"></i> {{ button_add_main_category }}
+                </button>
+              </div>
+
+              {# Accordion only applies to MAIN categories #}
+              {% set admin_outer_id = 'admin-faq-main-accordion' %}
+              <div class="accordion" id="{{ admin_outer_id }}">
+                <div id="main-category-wrap">
+
+                  {% set main_row = 0 %}
+                  {% for main in faqs %}
+                    {% set main_collapse_id = 'admin-main-collapse-' ~ main_row %}
+
+                    <div class="accordion-item main-category" data-main-row="{{ main_row }}">
+                      <h2 class="accordion-header" id="{{ main_collapse_id }}-heading">
+                        <div class="d-flex justify-content-between align-items-center w-100">
+
+                          <button type="button"
+                                  class="accordion-button collapsed py-2"
+                                  data-bs-toggle="collapse"
+                                  data-bs-target="#{{ main_collapse_id }}"
+                                  aria-expanded="false"
+                                  aria-controls="{{ main_collapse_id }}">
+                            <span class="badge bg-primary me-2">{{ text_main_category }}</span>
+                            <strong class="main-title-preview">
+                              {{ (main.title ?? '') ?: text_untitled }}
+                            </strong>
+                          </button>
+
+                          <div class="d-flex align-items-center gap-2 pe-2">
+                            <div class="input-group input-group-sm" style="width: 160px;">
+                              <span class="input-group-text">{{ entry_sort_order }}</span>
+                              <input type="number"
+                                     name="faqs[{{ main_row }}][sort_order]"
+                                     value="{{ main.sort_order ?? 0 }}"
+                                     class="form-control">
+                            </div>
+
+                            <button type="button" class="btn btn-outline-danger btn-sm btn-remove-main">
+                              <i class="fa-solid fa-trash"></i> {{ button_remove }}
+                            </button>
+                          </div>
+
+                        </div>
+                      </h2>
+
+                      <div id="{{ main_collapse_id }}"
+                           class="accordion-collapse collapse"
+                           aria-labelledby="{{ main_collapse_id }}-heading"
+                           data-bs-parent="#{{ admin_outer_id }}">
+                        <div class="accordion-body">
+
+                          {# Main category title #}
+                          <div class="mb-3">
+                            <label class="form-label">{{ entry_main_category_title }}</label>
+                            <input type="text"
+                                   class="form-control input-main-title"
+                                   name="faqs[{{ main_row }}][title]"
+                                   value="{{ main.title ?? '' }}"
+                                   placeholder="{{ entry_main_category_title }}">
+                          </div>
+
+                          <hr>
+
+                          <div class="d-flex justify-content-between align-items-center mb-2">
+                            <h5 class="mb-0">{{ text_sub_categories }}</h5>
+                            <button type="button" class="btn btn-primary btn-sm btn-add-item">
+                              <i class="fa-solid fa-plus"></i> {{ button_add_faq_item }}
+                            </button>
+                          </div>
+
+                          {# Items are NOT collapsible — normal list #}
+                          <div class="faq-items">
+                            {% set item_row = 0 %}
+                            {% for item in (main.items ?? []) %}
+                              <div class="border rounded p-3 mb-3 faq-item" data-item-row="{{ item_row }}">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                  <div class="d-flex align-items-center gap-2">
+                                    <span class="badge bg-secondary">{{ text_faq_item }}</span>
+                                    <strong class="item-question-preview">
+                                      {{ (item.question ?? '') ?: text_no_question }}
+                                    </strong>
+                                  </div>
+
+                                  <div class="d-flex align-items-center gap-2">
+                                    <div class="input-group input-group-sm" style="width: 160px;">
+                                      <span class="input-group-text">{{ entry_sort_order }}</span>
+                                      <input type="number"
+                                             name="faqs[{{ main_row }}][items][{{ item_row }}][sort_order]"
+                                             value="{{ item.sort_order ?? 0 }}"
+                                             class="form-control">
+                                    </div>
+                                    <button type="button" class="btn btn-outline-danger btn-sm btn-remove-item">
+                                      <i class="fa-solid fa-trash"></i> {{ button_remove }}
+                                    </button>
+                                  </div>
+                                </div>
+
+                                <div class="mb-3">
+                                  <label class="form-label">{{ entry_question }}</label>
+                                  <input type="text"
+                                         class="form-control input-item-question"
+                                         name="faqs[{{ main_row }}][items][{{ item_row }}][question]"
+                                         value="{{ item.question ?? '' }}"
+                                         placeholder="{{ entry_question }}">
+                                </div>
+
+                                <div class="mb-2">
+                                  <label class="form-label">{{ entry_answer }}</label>
+                                  <textarea name="faqs[{{ main_row }}][items][{{ item_row }}][answer]" id="faq-answer-{{ main_row }}-{{ item_row }}" placeholder="{{ entry_answer }}" data-oc-toggle="ckeditor" data-lang="{{ ckeditor }}" class="form-control">{{ item.answer ?? '' }}</textarea>
+                                </div>
+                              </div>
+
+                              {% set item_row = item_row + 1 %}
+                            {% endfor %}
+                          </div>
+
+                        </div>
+                      </div>
+                    </div>
+
+                    {% set main_row = main_row + 1 %}
+                  {% endfor %}
+                </div>
+              </div>
+
+              {# Templates for JS cloning #}
+              <template id="tpl-main-category">
+                {% set _main_collapse_id = 'admin-main-collapse-__MAIN_ROW__' %}
+                <div class="accordion-item main-category" data-main-row="__MAIN_ROW__">
+                  <h2 class="accordion-header" id="{{ _main_collapse_id }}-heading">
+                    <div class="d-flex justify-content-between align-items-center w-100">
+
+                      <button type="button"
+                              class="accordion-button collapsed py-2"
+                              data-bs-toggle="collapse"
+                              data-bs-target="#{{ _main_collapse_id }}"
+                              aria-expanded="false"
+                              aria-controls="{{ _main_collapse_id }}">
+                        <span class="badge bg-primary me-2">{{ text_main_category }}</span>
+                        <strong class="main-title-preview">{{ text_untitled }}</strong>
+                      </button>
+
+                      <div class="d-flex align-items-center gap-2 pe-2">
+                        <div class="input-group input-group-sm" style="width: 160px;">
+                          <span class="input-group-text">{{ entry_sort_order }}</span>
+                          <input type="number"
+                                 name="faqs[__MAIN_ROW__][sort_order]"
+                                 value="0"
+                                 class="form-control">
+                        </div>
+
+                        <button type="button" class="btn btn-outline-danger btn-sm btn-remove-main">
+                          <i class="fa-solid fa-trash"></i> {{ button_remove }}
+                        </button>
+                      </div>
+
+                    </div>
+                  </h2>
+
+                  <div id="{{ _main_collapse_id }}"
+                       class="accordion-collapse collapse"
+                       data-bs-parent="#{{ admin_outer_id }}">
+                    <div class="accordion-body">
+
+                      <div class="mb-3">
+                        <label class="form-label">{{ entry_main_category_title }}</label>
+                        <input type="text"
+                               class="form-control input-main-title"
+                               name="faqs[__MAIN_ROW__][title]"
+                               value=""
+                               placeholder="{{ entry_main_category_title }}">
+                      </div>
+
+                      <hr>
+
+                      <div class="d-flex justify-content-between align-items-center mb-2">
+                        <h5 class="mb-0">{{ text_sub_categories }}</h5>
+                        <button type="button" class="btn btn-primary btn-sm btn-add-item">
+                          <i class="fa-solid fa-plus"></i> {{ button_add_faq_item }}
+                        </button>
+                      </div>
+
+                      <div class="faq-items"></div>
+
+                    </div>
+                  </div>
+                </div>
+              </template>
+
+              <template id="tpl-faq-item">
+                <div class="border rounded p-3 mb-3 faq-item" data-item-row="__ITEM_ROW__">
+                  <div class="d-flex justify-content-between align-items-center mb-2">
+                    <div class="d-flex align-items-center gap-2">
+                      <span class="badge bg-secondary">{{ text_faq_item }}</span>
+                      <strong class="item-question-preview">{{ text_no_question }}</strong>
+                    </div>
+
+                    <div class="d-flex align-items-center gap-2">
+                      <div class="input-group input-group-sm" style="width: 160px;">
+                        <span class="input-group-text">{{ entry_sort_order }}</span>
+                        <input type="number"
+                               name="faqs[__MAIN_ROW__][items][__ITEM_ROW__][sort_order]"
+                               value="0"
+                               class="form-control">
+                      </div>
+
+                      <button type="button" class="btn btn-outline-danger btn-sm btn-remove-item">
+                        <i class="fa-solid fa-trash"></i> {{ button_remove }}
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="mb-3">
+                    <label class="form-label">{{ entry_question }}</label>
+                    <input type="text"
+                           class="form-control input-item-question"
+                           name="faqs[__MAIN_ROW__][items][__ITEM_ROW__][question]"
+                           value=""
+                           placeholder="{{ entry_question }}">
+                  </div>
+
+                  <div class="mb-2">
+                    <label class="form-label">{{ entry_answer }}</label>
+                    <textarea 
+                    id="faq-answer-__MAIN_ROW__-__ITEM_ROW__"
+                    class="form-control"
+                              rows="4"
+                              name="faqs[__MAIN_ROW__][items][__ITEM_ROW__][answer]"
+                              placeholder="{{ entry_answer }}"
+                              data-oc-toggle="ckeditor"
+                              data-lang="{{ ckeditor }}"></textarea>
+                  </div>
+                </div>
+              </template>
+
+            </div>
+          </div>
+
+        </form>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script type="text/javascript">
+$(function () {
+  initCkeditor();
+});
+
+function initCkeditor($scope) {
+  $scope = $scope || $(document);
+
+  $scope.find('textarea[data-oc-toggle="ckeditor"]').each(function () {
+    var $ta = $(this);
+
+    if (this.id && window.CKEDITOR && CKEDITOR.instances[this.id]) return;
+
+    $ta.ckeditor({
+      language: '{{ ckeditor }}'
+    });
+  });
+}
+</script>
+
+<script>
+$(function () {
+  var $wrap = $('#main-category-wrap');
+  var tplMain = $('#tpl-main-category').html();
+  var tplItem = $('#tpl-faq-item').html();
+
+  function getNextMainRow() {
+    var max = -1;
+    $wrap.find('.main-category').each(function () {
+      var i = parseInt($(this).data('main-row'), 10);
+      if (!isNaN(i) && i > max) max = i;
+    });
+    return max + 1;
+  }
+
+  function getNextItemRow($main) {
+    var max = -1;
+    $main.find('.faq-item').each(function () {
+      var i = parseInt($(this).data('item-row'), 10);
+      if (!isNaN(i) && i > max) max = i;
+    });
+    return max + 1;
+  }
+
+  function refreshMainPreview($main) {
+    var $title = $main.find('.input-main-title').first();
+    var title = $title.val() ? $.trim($title.val()) : '';
+    $main.find('.main-title-preview').text(title || '{{ text_untitled }}');
+  }
+
+  function refreshItemPreview($item) {
+    var $q = $item.find('.input-item-question').first();
+    var q = $q.val() ? $.trim($q.val()) : '';
+    $item.find('.item-question-preview').text(q || '{{ text_no_question }}');
+  }
+
+  function addMainCategory() {
+    var mainRow = getNextMainRow();
+    var html = tplMain.replaceAll('__MAIN_ROW__', mainRow);
+    var $main = $($.trim(html));
+    $wrap.append($main);
+    refreshMainPreview($main);
+    // new main collapsed by default
+  }
+
+  function addFaqItem($main) {
+    var mainRow = parseInt($main.data('main-row'), 10);
+    var itemRow = getNextItemRow($main);
+
+    var html = tplItem
+      .replaceAll('__MAIN_ROW__', mainRow)
+      .replaceAll('__ITEM_ROW__', itemRow);
+
+    var $item = $($.trim(html));
+    $main.find('.faq-items').append($item);
+    refreshItemPreview($item);
+
+    initCkeditor($item);
+  }
+
+  $('#btn-add-main').on('click', function () {
+    addMainCategory();
+  });
+
+  $wrap.on('click', '.btn-remove-main', function () {
+    $(this).closest('.main-category').remove();
+  });
+
+  $wrap.on('click', '.btn-add-item', function () {
+    addFaqItem($(this).closest('.main-category'));
+  });
+
+  $wrap.on('click', '.btn-remove-item', function () {
+    var $item = $(this).closest('.faq-item');
+
+    $item.find('textarea[data-oc-toggle="ckeditor"]').each(function () {
+      var id = this.id;
+      if (id && window.CKEDITOR && CKEDITOR.instances[id]) {
+        CKEDITOR.instances[id].destroy(true);
+      }
+    });
+
+    $item.remove();
+  });
+
+  $wrap.on('input', '.input-main-title', function () {
+    refreshMainPreview($(this).closest('.main-category'));
+  });
+
+  $wrap.on('input', '.input-item-question', function () {
+    refreshItemPreview($(this).closest('.faq-item'));
+  });
+
+  $wrap.find('.main-category').each(function () {
+    refreshMainPreview($(this));
+  });
+  $wrap.find('.faq-item').each(function () {
+    refreshItemPreview($(this));
+  });
+});
+</script>
+
+{{ footer }}

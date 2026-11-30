@@ -1,0 +1,56 @@
+{% if products %}
+{% if gtm_view_item_list is defined and gtm_view_item_list %}
+<script>
+window.dataLayer = window.dataLayer || [];
+window.dataLayer.push({{ gtm_view_item_list|json_encode|raw }});
+</script>
+{% endif %}
+  <h3 class="cdarkblue">{{ text_related }}</h3>
+<div class="swiper related-product-swiper">
+  <div class="swiper-wrapper">
+    {% for product in products %}
+      <div class="swiper-slide pp-2">
+        {{ product }}
+      </div>
+    {% endfor %}
+  </div>
+
+  <!-- Controls -->
+  <div class="swiper-button-next"></div>
+  <div class="swiper-button-prev"></div>
+</div>
+{% endif %}
+
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  pdLazySwiper('.related-product-swiper', {
+    slidesPerView: 5,
+    spaceBetween: 15,
+    loop: true,
+
+    navigation: {
+      nextEl: '.swiper-button-next',
+      prevEl: '.swiper-button-prev',
+    },
+
+    breakpoints: {
+      0: {
+        slidesPerView: 2
+      },
+      576: {
+        slidesPerView: 2
+      },
+      768: {
+        slidesPerView: 3
+      },
+      992: {
+        slidesPerView: 4
+      },
+      1200: {
+        slidesPerView: 5
+      }
+    }
+  });
+});
+</script>

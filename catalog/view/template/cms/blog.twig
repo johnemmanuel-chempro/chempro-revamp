@@ -1,0 +1,188 @@
+{{ header }}
+{{ content_top }}
+<div id="common-home">
+  <div class="container">
+    <ul class="breadcrumb position-absolute top-0"> 
+      {% for breadcrumb in breadcrumbs %} 
+        <li class="breadcrumb-item">
+          <a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a>
+        </li> 
+      {% endfor %} 
+    </ul>
+  </div>
+</div>
+
+<div class="container">
+  <div class="row pt-5">
+    <div id="content" class="col p-0">
+    <div id="blogs" class="container">
+      <div class="d-block d-md-flex align-items-center justify-content-between mb-3">
+        <h1 class="blog-title m-0 mb-3 mb-md-0 ">Browse Our Health Blog</h1>
+        <form id="tagFilterForm" method="get" action="">
+          <input type="hidden" name="route" value="cms/blog">
+          <div class="multiselect-wrapper " style="min-width: 200px; position: relative;">
+            <div class="multiselect-header" id="multiselectHeader" style="background: #f8f9fa; border: 1px solid #dee2e6; border-radius: 4px; padding: 8px 12px; cursor: pointer; display: flex; justify-content: space-between; align-items: center;">
+              <span id="selectedText">All</span>
+              <svg width="12" height="12" viewBox="0 0 12 12" style="margin-left: auto;">
+                <path d="M2 4l4 4 4-4" stroke="#666" stroke-width="1.5" fill="none"/>
+              </svg>
+            </div>
+            <div class="multiselect-dropdown" id="multiselectDropdown" style="display: none; position: absolute; top: 100%; left: 0; width: 100%; background: white; border: 1px solid #dee2e6; border-top: none; border-radius: 0 0 4px 4px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); z-index: 1000; max-height: 300px; overflow-y: auto;">
+              <div class="multiselect-options">
+                <label class="multiselect-option" style="display: flex; align-items: center; padding: 8px 12px; cursor: pointer; margin: 0; font-weight: normal; border-bottom: 1px solid #e9ecef;">
+                  <input type="checkbox" id="selectAll" style="margin-right: 8px;">
+                  <span class="fw-bold text-primary" >All</span>
+                </label>
+
+                {% if topics is defined and topics|length > 0 %}
+                  <div style="padding: 4px 12px; font-size: 11px; color: #6c757d; font-weight: 600; text-transform: uppercase; background: #f8f9fa; border-top: 1px solid #e9ecef;">Topics</div>
+                  {% for topic in topics %}
+                    <label class="multiselect-option" style="display: flex; align-items: center; padding: 8px 12px; cursor: pointer; margin: 0; font-weight: normal;">
+                      <input type="checkbox" name="topics[]" value="{{ topic.topic_id }}" class="filter-checkbox" style="margin-right: 8px;" {% if topic_selected is defined and topic.topic_id in topic_selected %}checked{% endif %}>
+                      <span class="text-primary" >{{ topic.name }}</span>
+                    </label>
+                  {% endfor %}
+                {% endif %}
+              </div>
+            </div>
+          </div>
+        </form>
+      </div>
+
+        <div class="row articles-row">
+          {% if articles %}
+            {% for article in articles %}
+            
+              <div class="col-md-4 col-sm-6 mb-4"><a href="{{ article.href }}">
+                <div class="card blog-card h-100 d-flex flex-column">
+                  <div class="card-header d-flex align-items-center bg-white border-0 m-0 p-0 px-3 pt-2 pb-1">
+                    <span class="blog-date text-muted fw-bold">
+                      {{ article.date_added ? article.date_added|date('d/m/Y') : '' }}
+                    </span>
+                  </div>
+                
+                  {% if article.image %}
+                    <img src="{{ article.image }}" alt="{{ article.name }}"
+                         class="card-img-top article-image"
+                         style="object-fit:cover; height:200px;" />
+                  {% endif %}
+                
+                  <div class="card-body">
+                    <h5 class="card-title text-primary">{{ article.name }}</h5>
+                    <p class="card-text mt-2">
+                      {{ article.description|slice(0,150) }}{% if article.description|length > 150 %}...{% endif %}
+                    </p>
+                  </div>
+                
+                  <div class="card-footer bg-white border-0 p-0 pb-3 px-3 mt-auto">
+                    <a href="{{ article.href }}" class="btn btn-primary">READ MORE</a>
+                  </div>
+                </div>
+                
+              </div></a>
+              {% if loop.index % 3 == 0 and not loop.last %}
+                </div><div class="row artic
+                les-row">
+              {% endif %}
+            
+            {% endfor %}
+          {% endif %}
+        </div>
+        {% if pagination %}
+          <div class="d-flex justify-content-center my-4">
+            {{ pagination|raw }}
+          </div>
+        {% endif %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const header = document.getElementById('multiselectHeader');
+  const dropdown = document.getElementById('multiselectDropdown');
+  const selectedText = document.getElementById('selectedText');
+  const selectAllCheckbox = document.getElementById('selectAll');
+  const filterCheckboxes = dropdown.querySelectorAll('.filter-checkbox');
+  const form = document.getElementById('tagFilterForm');
+  let submitTimeout;
+
+  // Toggle dropdown
+  header.addEventListener('click', function(e) {
+    e.stopPropagation();
+    dropdown.style.display = dropdown.style.display === 'none' ? 'block' : 'none';
+  });
+
+  // Close dropdown when clicking outside
+  document.addEventListener('click', function(e) {
+    if (!header.contains(e.target) && !dropdown.contains(e.target)) {
+      dropdown.style.display = 'none';
+    }
+  });
+
+  // Update selected text
+  function updateSelectedText() {
+    const selected = Array.from(filterCheckboxes).filter(cb => cb.checked);
+    const selectedAll = selectAllCheckbox.checked;
+    
+    if (selectedAll || selected.length === 0) {
+      selectedText.textContent = 'All';
+    } else if (selected.length === 1) {
+      const checkbox = selected[0];
+      const label = checkbox.closest('label').querySelector('span').textContent.trim();
+      selectedText.textContent = label;
+    } else {
+      selectedText.textContent = selected.length + ' selected';
+    }
+  }
+
+  // Update "Select All" checkbox state
+  function updateSelectAll() {
+    const allChecked = filterCheckboxes.length > 0 && Array.from(filterCheckboxes).every(cb => cb.checked);
+    const noneChecked = Array.from(filterCheckboxes).every(cb => !cb.checked);
+    selectAllCheckbox.checked = allChecked;
+    selectAllCheckbox.indeterminate = !allChecked && !noneChecked;
+  }
+
+  // Handle "Select All" checkbox
+  selectAllCheckbox.addEventListener('change', function(e) {
+    e.stopPropagation();
+    if (selectAllCheckbox.checked) {
+      // Uncheck all filters when "All" is selected
+      filterCheckboxes.forEach(checkbox => {
+        checkbox.checked = false;
+      });
+    } else {
+      // If unchecking "All", don't change other checkboxes
+      // User can manually select what they want
+    }
+    updateSelectedText();
+    submitForm();
+  });
+
+  // Handle individual checkbox changes
+  filterCheckboxes.forEach(checkbox => {
+    checkbox.addEventListener('change', function(e) {
+      e.stopPropagation();
+      updateSelectAll();
+      updateSelectedText();
+      submitForm();
+    });
+  });
+
+  // Submit form with debounce
+  function submitForm() {
+    clearTimeout(submitTimeout);
+    submitTimeout = setTimeout(function() {
+      form.submit();
+    }, 300); // 300ms delay to allow multiple selections
+  }
+
+  // Prevent dropdown from closing when clicking inside
+  dropdown.addEventListener('click', function(e) {
+    e.stopPropagation();
+  });
+
+  // Set initial state
+  updateSelectAll();
+  updateSelectedText();
+});
+</script>
+
+{{ footer }}

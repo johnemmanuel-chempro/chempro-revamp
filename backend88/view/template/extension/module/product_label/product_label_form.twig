@@ -1,0 +1,471 @@
+{{ header }}
+<link type="text/css" href="view/javascript/jquery/spectrum/spectrum.css" rel="stylesheet" media="screen" />
+<script type="text/javascript" src="view/javascript/jquery/spectrum/spectrum.js"></script>
+{{ column_left }}
+
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+
+      <div class="float-end">
+        <button type="submit" form="form-product_label" formaction="{{ save }}" data-bs-toggle="tooltip" title="{{ button_save }}" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i></button>
+        <a href="{{ back }}" data-bs-toggle="tooltip" title="{{ button_back }}" class="btn btn-light"><i class="fa-solid fa-reply"></i></a>
+      </div>
+
+      <h1>{{ heading_title }}</h1>
+      <ol class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+          <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+        {% endfor %}
+      </ol>
+    </div>
+  </div>
+  <div class="container-fluid">
+    <div class="card">
+      <div class="card-header"><i class="fa-solid fa-pencil"></i> {{ text_form }}</div>
+      <div class="card-body">
+        <form id="form-product_label" action="{{ save }}" method="post" data-oc-toggle="ajax">
+          <ul class="nav nav-tabs">
+            <li class="nav-item"><a href="#tab-general" data-bs-toggle="tab" class="nav-link active">{{ tab_general }}</a></li>
+          </ul>
+          <div class="tab-content">
+            <div id="tab-general" class="tab-pane active">
+              <div class="row mb-3 required">
+                <label for="input-label-name" class="col-sm-2 col-form-label">{{ entry_label_name }}</label>
+                <div class="col-sm-10">
+                  <input type="text" name="label_name" value="{{ label_name }}" placeholder="{{ entry_label_name }}" id="input-label-name" class="form-control" />
+                  <div id="error-name" class="invalid-feedback"></div>
+                </div>
+              </div>
+              <div class="row mb-3 required">
+                <label for="input-color" class="col-sm-2 col-form-label">{{ entry_color }}</label>
+                <div class="col-sm-10">
+                  <input type="text" name="color_hex" value="{{ color_hex }}" placeholder="{{ entry_color }}" id="input-color" class="form-control" />
+                  <div class="form-text">{{ help_color }}</div>
+                  <div id="error-color" class="invalid-feedback"></div>
+                </div>
+              </div>
+              <div class="row mb-3">
+                <label for="input-text-color" class="col-sm-2 col-form-label">{{ entry_text_color }}</label>
+                <div class="col-sm-10">
+                  <input type="text" name="text_color" value="{{ text_color }}" placeholder="{{ entry_text_color }}" id="input-text-color" class="form-control" />
+                  <div class="form-text">{{ help_text_color }}</div>
+                </div>
+              </div>
+              <div class="row mb-3">
+                <label for="input-position" class="col-sm-2 col-form-label">{{ entry_position }}</label>
+                <div class="col-sm-10">
+                  <select name="label_position" id="input-position" class="form-select">
+                    <option value="top_right"{% if label_position == 'top_right' %} selected{% endif %}>{{ text_position_top_right }}</option>
+                    <option value="bottom"{% if label_position == 'bottom' %} selected{% endif %}>{{ text_position_bottom }}</option>
+                  </select>
+                  <div class="form-text">{{ help_position }}</div>
+                </div>
+              </div>
+              <div class="row mb-3">
+                <label class="col-sm-2 col-form-label">
+                  <span data-bs-toggle="tooltip" title="{{ help_out_of_stock }}">{{ entry_out_of_stock }}</span>
+                </label>
+                <div class="col-sm-10">
+                  <div class="form-check form-switch form-switch-lg">
+                    <input type="hidden" name="out_of_stock" value="0"/>
+                    <input type="checkbox" name="out_of_stock" value="1" id="input-out-of-stock" class="form-check-input"{% if out_of_stock %} checked{% endif %}/>
+                  </div>
+                </div>
+              </div>
+              <div id="product-label-conditions">
+              <div class="row mb-3">
+                <label class="col-sm-2 col-form-label">{{ entry_product }}</label>
+                <div class="col-sm-10">
+                  <input type="text" name="product" value="" placeholder="{{ entry_product }}" id="input-product" data-oc-target="autocomplete-product" class="form-control" autocomplete="off"/>
+                  <ul id="autocomplete-product" class="dropdown-menu"></ul>
+                  <div class="text-end my-3">
+                    <button type="button" id="button-product-clear" class="btn btn-danger btn-sm">Delete All Items</button>
+                  </div>
+                  <div class="form-control p-0" style="height: 150px; overflow: auto;">
+                    <table id="product_label-product" class="table m-0">
+                      <tbody>
+                        {% for product_label_product in product_label_products %}
+                          <tr id="product_label-product-{{ product_label_product.product_id }}">
+                            <td>{{ product_label_product.name }}<input type="hidden" name="product_label_product[]" value="{{ product_label_product.product_id }}"/></td>
+                            <td class="text-end"><button type="button" class="btn btn-danger btn-sm"><i class="fa-solid fa-minus-circle"></i></button></td>
+                          </tr>
+                        {% endfor %}
+                      </tbody>
+                    </table>
+                  </div>
+                  <div class="form-text">{{ help_product }}</div>
+                </div>
+              </div>
+              <div class="row mb-3">
+                <label class="col-sm-2 col-form-label">{{ entry_category }}</label>
+                <div class="col-sm-10">
+                  <input type="text" name="category" value="" placeholder="{{ entry_category }}" id="input-category" data-oc-target="autocomplete-category" class="form-control" autocomplete="off"/>
+                  <ul id="autocomplete-category" class="dropdown-menu"></ul>
+                  <div class="form-control p-0" style="height: 150px; overflow: auto;">
+                    <table id="product_label-category" class="table m-0">
+                      <tbody>
+                        {% for product_label_category in product_label_categories %}
+                          <tr id="product_label-category-{{ product_label_category.category_id }}">
+                            <td>{{ product_label_category.name }}<input type="hidden" name="product_label_category[]" value="{{ product_label_category.category_id }}"/></td>
+                            <td class="text-end"><button type="button" class="btn btn-danger btn-sm"><i class="fa-solid fa-minus-circle"></i></button></td>
+                          </tr>
+                        {% endfor %}
+                      </tbody>
+                    </table>
+                  </div>
+                  <div class="form-text">{{ help_category }}</div>
+                </div>
+              </div>
+               <div class="row mb-3">
+                <label for="input-exclude" class="col-sm-2 col-form-label">{{ entry_product_exclude }}</label>
+                <div class="col-sm-10">
+                  <input type="text" name="product_exclude" value="" placeholder="{{ entry_product_exclude }}" id="input-exclude" data-oc-target="autocomplete-product" class="form-control" autocomplete="off"/>
+                  <ul id="autocomplete-exclude" class="dropdown-menu"></ul>
+                  <div class="form-control p-0" style="height: 150px; overflow: auto;">
+                    <table id="product_label-exclude" class="table m-0">
+                      <tbody>
+                        {% for label_product_exclude in label_products_exclude %}
+                          <tr id="product_label-exclude-{{ label_product_exclude.product_id }}">
+                            <td>{{ label_product_exclude.name }}<input type="hidden" name="product_label_product_exclude[]" value="{{ label_product_exclude.product_id }}"/></td>
+                            <td class="text-end"><button type="button" class="btn btn-danger btn-sm"><i class="fa-solid fa-minus-circle"></i></button></td>
+                          </tr>
+                        {% endfor %}
+                      </tbody>
+                    </table>
+                  </div>
+                  <div class="form-text">{{ help_product_exclude }}</div>
+                </div>
+              </div>
+
+              <div class="row mb-3">
+                <label class="col-sm-2 col-form-label">{{ entry_validity }}</label>
+                <div class="col-sm-10">
+                  <div class="input-group">
+                    <input type="date" name="date_start" value="{{ date_start }}" id="input-date-start" class="form-control"/>
+                    <div class="input-group-text"> - </div>
+                    <input type="date" name="date_end" value="{{ date_end }}" id="input-date-end" class="form-control"/>
+                  </div>
+                  <div class="form-text">{{ help_validity }}</div>
+                </div>
+                
+              </div>
+              
+              <div class="row mb-3">
+                <label for="input-free-ship" class="col-sm-2 col-form-label">{{ entry_free_ship }}</label>
+                <div class="col-sm-10">
+                  <input type="number" name="free_ship" value="{{ free_ship }}" placeholder="{{ entry_free_ship2 }}" id="input-freeship" class="form-control"/>
+                  <div class="form-text">{{ help_free_ship }}</div>
+                </div>
+              </div>
+              <div class="row mb-3">
+                <label class="col-sm-2 col-form-label">
+                  <span data-bs-toggle="tooltip" title="{{ help_special }}">{{ entry_special }}</span>
+                </label>
+                <div class="col-sm-10">
+                  <div class="form-check form-check-inline">
+                    <input class="form-check-input" type="radio" name="special" value="1" {% if special == 1 %}checked{% endif %}>
+                    <label class="form-check-label">{{ text_yes }}</label>
+                  </div>
+                  <div class="form-check form-check-inline">
+                    <input class="form-check-input" type="radio" name="special" value="0" {% if special == 0 %}checked{% endif %}>
+                    <label class="form-check-label">{{ text_no }}</label>
+                  </div>
+                  <div class="form-check form-check-inline">
+                    <input class="form-check-input" type="radio" name="special" value="2" {% if special == 2 %}checked{% endif %}>
+                    <label class="form-check-label">{{ text_both }}</label>
+                  </div>
+                </div>
+              </div>
+
+              <div class="row mb-3">
+                <label class="col-sm-2 col-form-label"><span data-bs-toggle="tooltip" title="{{ help_attribute }}">{{ entry_dangerous }}</span></label>
+                <div class="col-sm-10">
+                  <div class="form-check form-check-inline">
+                    <input class="form-check-input" type="radio" name="dangerous_good" value="1" {% if dangerous_good == 1 %}checked{% endif %}>
+                    <label class="form-check-label">{{ text_yes }}</label>
+                  </div>
+                  <div class="form-check form-check-inline">
+                    <input class="form-check-input" type="radio" name="dangerous_good" value="0" {% if dangerous_good == 0 %}checked{% endif %}>
+                    <label class="form-check-label">{{ text_no }}</label>
+                  </div>
+                  <div class="form-check form-check-inline">
+                    <input class="form-check-input" type="radio" name="dangerous_good" value="2" {% if dangerous_good == 2 %}checked{% endif %}>
+                    <label class="form-check-label">{{ text_both }}</label>
+                  </div>
+                </div>
+              </div>
+
+              <div class="row mb-3">
+                <label class="col-sm-2 col-form-label"><span data-bs-toggle="tooltip" title="{{ help_attribute }}">{{ entry_practitioner }}</span></label>
+                <div class="col-sm-10">
+                  <div class="form-check form-check-inline">
+                    <input class="form-check-input" type="radio" name="practitioner" value="1" {% if practitioner == 1 %}checked{% endif %}>
+                    <label class="form-check-label">{{ text_yes }}</label>
+                  </div>
+                  <div class="form-check form-check-inline">
+                    <input class="form-check-input" type="radio" name="practitioner" value="0" {% if practitioner == 0 %}checked{% endif %}>
+                    <label class="form-check-label">{{ text_no }}</label>
+                  </div>
+                  <div class="form-check form-check-inline">
+                    <input class="form-check-input" type="radio" name="practitioner" value="2" {% if practitioner == 2 %}checked{% endif %}>
+                    <label class="form-check-label">{{ text_both }}</label>
+                  </div>
+                </div>
+              </div>
+
+              <div class="row mb-3">
+                <label class="col-sm-2 col-form-label"><span data-bs-toggle="tooltip" title="{{ help_attribute }}">{{ entry_compounding }}</span></label>
+                <div class="col-sm-10">
+                  <div class="form-check form-check-inline">
+                    <input class="form-check-input" type="radio" name="compounding" value="1" {% if compounding == 1 %}checked{% endif %}>
+                    <label class="form-check-label">{{ text_yes }}</label>
+                  </div>
+                  <div class="form-check form-check-inline">
+                    <input class="form-check-input" type="radio" name="compounding" value="0" {% if compounding == 0 %}checked{% endif %}>
+                    <label class="form-check-label">{{ text_no }}</label>
+                  </div>
+                  <div class="form-check form-check-inline">
+                    <input class="form-check-input" type="radio" name="compounding" value="2" {% if compounding == 2 %}checked{% endif %}>
+                    <label class="form-check-label">{{ text_both }}</label>
+                  </div>
+                </div>
+              </div>
+
+              <div class="row mb-3">
+                <label class="col-sm-2 col-form-label"><span data-bs-toggle="tooltip" title="{{ help_attribute }}">{{ entry_prescription }}</span></label>
+                <div class="col-sm-10">
+                  <div class="form-check form-check-inline">
+                    <input class="form-check-input" type="radio" name="prescription" value="1" {% if prescription == 1 %}checked{% endif %}>
+                    <label class="form-check-label">{{ text_yes }}</label>
+                  </div>
+                  <div class="form-check form-check-inline">
+                    <input class="form-check-input" type="radio" name="prescription" value="0" {% if prescription == 0 %}checked{% endif %}>
+                    <label class="form-check-label">{{ text_no }}</label>
+                  </div>
+                  <div class="form-check form-check-inline">
+                    <input class="form-check-input" type="radio" name="prescription" value="2" {% if prescription == 2 %}checked{% endif %}>
+                    <label class="form-check-label">{{ text_both }}</label>
+                  </div>
+                </div>
+              </div>
+
+              <div class="row mb-3">
+                <label class="col-sm-2 col-form-label"><span data-bs-toggle="tooltip" title="{{ help_attribute }}">{{ entry_medcan }}</span></label>
+                <div class="col-sm-10">
+                  <div class="form-check form-check-inline">
+                    <input class="form-check-input" type="radio" name="medcan" value="1" {% if medcan == 1 %}checked{% endif %}>
+                    <label class="form-check-label">{{ text_yes }}</label>
+                  </div>
+                  <div class="form-check form-check-inline">
+                    <input class="form-check-input" type="radio" name="medcan" value="0" {% if medcan == 0 %}checked{% endif %}>
+                    <label class="form-check-label">{{ text_no }}</label>
+                  </div>
+                  <div class="form-check form-check-inline">
+                    <input class="form-check-input" type="radio" name="medcan" value="2" {% if medcan == 2 %}checked{% endif %}>
+                    <label class="form-check-label">{{ text_both }}</label>
+                  </div>
+                </div>
+              </div>
+
+              <div class="row mb-3">
+                <label class="col-sm-2 col-form-label"><span data-bs-toggle="tooltip" title="{{ help_attribute }}">{{ entry_fridgeline }}</span></label>
+                <div class="col-sm-10">
+                  <div class="form-check form-check-inline">
+                    <input class="form-check-input" type="radio" name="fridgeline" value="1" {% if fridgeline == 1 %}checked{% endif %}>
+                    <label class="form-check-label">{{ text_yes }}</label>
+                  </div>
+                  <div class="form-check form-check-inline">
+                    <input class="form-check-input" type="radio" name="fridgeline" value="0" {% if fridgeline == 0 %}checked{% endif %}>
+                    <label class="form-check-label">{{ text_no }}</label>
+                  </div>
+                  <div class="form-check form-check-inline">
+                    <input class="form-check-input" type="radio" name="fridgeline" value="2" {% if fridgeline == 2 %}checked{% endif %}>
+                    <label class="form-check-label">{{ text_both }}</label>
+                  </div>
+                </div>
+              </div>
+
+              <div class="row mb-3">
+                <label class="col-sm-2 col-form-label"><span data-bs-toggle="tooltip" title="{{ help_attribute }}">{{ entry_animal_prescription }}</span></label>
+                <div class="col-sm-10">
+                  <div class="form-check form-check-inline">
+                    <input class="form-check-input" type="radio" name="animal_prescription" value="1" {% if animal_prescription == 1 %}checked{% endif %}>
+                    <label class="form-check-label">{{ text_yes }}</label>
+                  </div>
+                  <div class="form-check form-check-inline">
+                    <input class="form-check-input" type="radio" name="animal_prescription" value="0" {% if animal_prescription == 0 %}checked{% endif %}>
+                    <label class="form-check-label">{{ text_no }}</label>
+                  </div>
+                  <div class="form-check form-check-inline">
+                    <input class="form-check-input" type="radio" name="animal_prescription" value="2" {% if animal_prescription == 2 %}checked{% endif %}>
+                    <label class="form-check-label">{{ text_both }}</label>
+                  </div>
+                </div>
+              </div>
+              </div>
+              <div class="row mb-3">
+                <label for="input-sort" class="col-sm-2 col-form-label">{{ entry_sort }}</label>
+                <div class="col-sm-10">
+                  <input type="number" name="sort" value="{{ sort }}" placeholder="{{ entry_sort }}" id="input-sort" class="form-control"/>
+                </div>
+              </div>
+
+              <div class="row mb-3">
+                <label class="col-sm-2 col-form-label">{{ entry_status }}</label>
+                <div class="col-sm-10">
+                  <div class="form-check form-switch form-switch-lg">
+                    <input type="hidden" name="status" value="0"/> <input type="checkbox" name="status" value="1" id="input-status" class="form-check-input"{% if status %} checked{% endif %}/>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <input type="hidden" name="product_label_id" value="{{ product_label_id }}" id="input-product_label-id"/>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+<script type="text/javascript"><!--
+$('#input-product').autocomplete({
+    'source': function(request, response) {
+        $.ajax({
+            url: 'index.php?route=catalog/product.autocomplete&user_token={{ user_token }}&filter_name=' + encodeURIComponent(request),
+            dataType: 'json',
+            success: function(json) {
+                response($.map(json, function(item) {
+                    return {
+                        label: item['name'],
+                        value: item['product_id']
+                    }
+                }));
+            }
+        });
+    },
+    'select': function(item) {
+        $('#input-product').val('');
+
+        $('#product_label-product-' + item['value']).remove();
+
+        html = '<tr id="product_label-product-' + item['value'] + '">';
+        html += '  <td>' + item['label'] + '<input type="hidden" name="product_label_product[]" value="' + item['value'] + '"/></td>';
+        html += '  <td class="text-end"><button type="button" class="btn btn-danger btn-sm"><i class="fa-solid fa-minus-circle"></i></button></td>';
+        html += '</tr>';
+
+        $('#product_label-product tbody').append(html);
+    }
+});
+
+$('#product_label-product').on('click', '.btn', function() {
+    $(this).parent().parent().remove();
+});
+
+$('#button-product-clear').on('click', function() {
+    $('#product_label-product tbody').empty();
+});
+
+// Category
+$('#input-category').autocomplete({
+    'source': function(request, response) {
+        $.ajax({
+            url: 'index.php?route=catalog/category.autocomplete&user_token={{ user_token }}&filter_name=' + encodeURIComponent(request),
+            dataType: 'json',
+            success: function(json) {
+                response($.map(json, function(item) {
+                    return {
+                        label: item['name'],
+                        value: item['category_id']
+                    }
+                }));
+            }
+        });
+    },
+    'select': function(item) {
+        $('#input-category').val('');
+
+        $('#product_label-category-' + item['value']).remove();
+
+        html = '<tr id="product_label-category-' + item['value'] + '">';
+        html += '  <td>' + item['label'] + '<input type="hidden" name="product_label_category[]" value="' + item['value'] + '"/></td>';
+        html += '  <td class="text-end"><button type="button" class="btn btn-danger btn-sm"><i class="fa-solid fa-minus-circle"></i></button></td>';
+        html += '</tr>';
+
+        $('#product_label-category tbody').append(html);
+    }
+});
+
+$('#product_label-category').on('click', '.btn', function() {
+    $(this).parent().parent().remove();
+});
+
+// Exclude
+$('#input-exclude').autocomplete({
+    'source': function(request, response) {
+        $.ajax({
+            url: 'index.php?route=catalog/product.autocomplete&user_token={{ user_token }}&filter_name=' + encodeURIComponent(request),
+            dataType: 'json',
+            success: function(json) {
+                response($.map(json, function(item) {
+                    return {
+                        label: item['name'],
+                        value: item['product_id']
+                    }
+                }));
+            }
+        });
+    },
+    'select': function(item) {
+        $('#input-exclude').val('');
+
+        $('#product_label-exclude-' + item['value']).remove();
+
+        html = '<tr id="product_label-exclude-' + item['value'] + '">';
+        html += '  <td>' + item['label'] + '<input type="hidden" name="product_label_product_exclude[]" value="' + item['value'] + '"/></td>';
+        html += '  <td class="text-end"><button type="button" class="btn btn-danger btn-sm"><i class="fa-solid fa-minus-circle"></i></button></td>';
+        html += '</tr>';
+
+        $('#product_label-exclude tbody').append(html);
+    }
+});
+
+$('#product_label-exclude').on('click', '.btn', function() {
+    $(this).parent().parent().remove();
+});
+
+function initLabelColorPicker(selector) {
+    var $input = $(selector);
+
+    $input.spectrum({
+        showPaletteOnly: false,
+        showPalette: false,
+        preferredFormat: "hex",
+        showAlpha: true,
+        showInitial: true,
+        showInput: true,
+        showSelectionPalette: true,
+        maxSelectionSize: 20,
+        palette: [
+          ['#28a745', '#007bff', '#ffc107', '#dc3545', '#17a2b8'],
+          ['#6f42c1', '#20c997', '#fd7e14', '#343a40', '#f8f9fa']
+        ],
+        color: $input.val()
+    });
+}
+
+initLabelColorPicker('#input-color');
+initLabelColorPicker('#input-text-color');
+
+function toggleProductLabelConditions() {
+    if ($('#input-out-of-stock').is(':checked')) {
+        $('#product-label-conditions').hide();
+    } else {
+        $('#product-label-conditions').show();
+    }
+}
+
+$('#input-out-of-stock').on('change', toggleProductLabelConditions);
+toggleProductLabelConditions();
+
+//--></script>
+{{ footer }}

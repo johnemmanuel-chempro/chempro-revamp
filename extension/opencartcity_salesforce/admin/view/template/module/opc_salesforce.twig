@@ -1,0 +1,205 @@
+{{ header }}{{ column_left }}
+
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="float-end">
+        <a href="https://login.salesforce.com/" data-bs-toggle="tooltip" title="Generate client id and secret" class="btn btn-primary" target="_blank"><i class="fa fa-user"></i></a>
+        {% if connect_button %}
+          <a href="{{ redirect_uri }}" target="_blank" onclick="return !window.open(this.href, '', 'width=500,height=600')" data-bs-toggle="tooltip" title="Generate Tokens" class="btn btn-primary"><i class="fa fa-key"></i></a>
+        {% endif %}
+        <a href="https://www.youtube.com/watch?v=jytTaPGPVfY" target="_blank" data-bs-toggle="tooltip" title="User Guide" class="btn btn-primary"><i class="fa fa-book"></i></a>
+        <button type="submit" form="form-opc_salesforce" data-bs-toggle="tooltip" title="{{ button_save }}" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i></button>
+        <a href="{{ back }}" data-bs-toggle="tooltip" title="{{ button_back }}" class="btn btn-light"><i class="fa-solid fa-reply"></i></a></div>
+      <h1>{{ heading_title }}</h1>
+      <ol class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+          <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+        {% endfor %}
+      </ol>
+    </div>
+  </div>
+  <div class="container-fluid">
+    <div class="card">
+      <div class="card-header"><i class="fa-solid fa-pencil"></i> {{ text_edit }}</div>
+      <div class="card-body">
+        <form id="form-opc_salesforce" action="{{ save }}" method="post" data-oc-toggle="ajax">
+          <div class="row mb-3">
+            <label class="col-sm-2 col-form-label">{{ entry_redirect_uri }}</label>
+            <div class="col-sm-10">
+              <input type="text" class="form-control" value="{{ redirect_uri }}" readonly>
+            </div>
+          </div>
+
+          <div class="row mb-3">
+            <label class="col-sm-2 col-form-label" for="input-status">{{ entry_status }}</label>
+            <div class="col-sm-10">
+              <select name="module_opc_salesforce_status" id="input-status" class="form-select">
+                {% if module_opc_salesforce_status %}
+                <option value="1" selected="selected">{{ text_enabled }}</option>
+                <option value="0">{{ text_disabled }}</option>
+                {% else %}
+                <option value="1">{{ text_enabled }}</option>
+                <option value="0" selected="selected">{{ text_disabled }}</option>
+                {% endif %}
+              </select>
+            </div>
+          </div>
+
+          <div class="row mb-3">
+            <label class="col-sm-2 col-form-label" for="input-pause-sync"><span data-bs-toggle="tooltip" title="{{ help_pause_sync }}">{{ entry_pause_sync }}</span></label>
+            <div class="col-sm-10">
+              <select name="module_opc_salesforce_pause_sync" id="input-pause-sync" class="form-select">
+                {% if module_opc_salesforce_pause_sync %}
+                <option value="1" selected="selected">{{ text_enabled }}</option>
+                <option value="0">{{ text_disabled }}</option>
+                {% else %}
+                <option value="1">{{ text_enabled }}</option>
+                <option value="0" selected="selected">{{ text_disabled }}</option>
+                {% endif %}
+              </select>
+            </div>
+          </div>
+
+          <div class="row mb-3 required">
+            <label class="col-sm-2 col-form-label" for="input-slot"><span data-bs-toggle="tooltip" title="{{ entry_slot_help }}">{{ entry_slot }}</span></label>
+            <div class="col-sm-10">
+              <input type="number" min="5" max="50" class="form-control" placeholder="{{ entry_slot }}" name="module_opc_salesforce_slot" value="{{ module_opc_salesforce_slot }}">
+              <div id="error-slot" class="invalid-feedback"></div>
+            </div>
+          </div>
+
+          <div class="row mb-3 required">
+            <label class="col-sm-2 col-form-label" for="input-domain">{{ entry_domain }}</label>
+            <div class="col-sm-10">
+              <input type="text" class="form-control" placeholder="{{ entry_domain }}" name="module_opc_salesforce_domain" value="{{ module_opc_salesforce_domain }}">
+              {{ text_get_orgid }}
+              <div id="error-domain" class="invalid-feedback"></div>
+            </div>
+          </div>
+
+          <div class="row mb-3 required">
+            <label class="col-sm-2 col-form-label" for="input-client_id">{{ entry_client_id }}</label>
+            <div class="col-sm-10">
+              <input type="password" class="form-control" placeholder="{{ entry_client_id }}" name="module_opc_salesforce_client_id" value="{{ module_opc_salesforce_client_id }}">
+              <div id="error-client-id" class="invalid-feedback"></div>
+            </div>
+          </div>
+
+          <div class="row mb-3 required">
+            <label class="col-sm-2 col-form-label" for="input-client_secret">{{ entry_client_secret }}</label>
+            <div class="col-sm-10">
+              <input type="password" class="form-control" placeholder="{{ entry_client_secret }}" name="module_opc_salesforce_client_secret" value="{{ module_opc_salesforce_client_secret }}">
+              <div id="error-client-secret" class="invalid-feedback"></div>
+            </div>
+          </div>
+
+          <div class="row mb-3 required">
+            <label class="col-sm-2 col-form-label" for="input-access_token">{{ entry_access_token }}</label>
+            <div class="col-sm-10">
+              <input type="password" class="form-control" placeholder="{{ entry_access_token }}" name="module_opc_salesforce_access_token" value="{{ module_opc_salesforce_access_token }}">
+              <div id="error-access-token" class="invalid-feedback"></div>
+            </div>
+          </div>
+
+          <div class="row mb-3">
+            <label class="col-sm-2 col-form-label" for="input-price_book">{{ entry_price_book }}</label>
+            <div class="col-sm-10">
+              <select name="module_opc_salesforce_price_book" id="input-price_book" class="form-select">
+                <option></option>
+                {% if price_books %}
+                  {% for price_book in price_books %}
+                    <option value="{{ price_book['id'] }}" {% if module_opc_salesforce_price_book == price_book['id'] %}selected="selected"{% endif %}>{{ price_book['name']  }}</option>
+                  {% endfor %}
+                {% endif %}
+              </select>
+            </div>
+          </div>
+
+          <div class="row mb-3 required">
+            <label class="col-sm-2 col-form-label" for="input-adjustment">{{ entry_adjustment }}</label>
+            <div class="col-sm-10">
+              <input type="password" class="form-control" placeholder="{{ entry_adjustment }}" name="module_opc_salesforce_adjustment" value="{{ module_opc_salesforce_adjustment }}">
+            </div>
+          </div>
+
+          <div class="row mb-3">
+            <label class="col-sm-2 col-form-label" for="input-exclude-customer-emails"><span data-bs-toggle="tooltip" title="{{ help_exclude_customer_emails }}">{{ entry_exclude_customer_emails }}</span></label>
+            <div class="col-sm-10">
+              <input type="text" name="module_opc_salesforce_exclude_customer_emails" placeholder="{{ entry_exclude_customer_emails }}" id="input-exclude-customer-emails" value="{{ module_opc_salesforce_exclude_customer_emails }}" class="form-control">
+              <small>Separate emails with commas</small>
+            </div>
+          </div>
+
+          <div class="row mb-3 required">
+            <label class="col-sm-2 col-form-label" for="input-order_date">{{ entry_order_date }}</label>
+            <div class="col-sm-10 input-group date" style="width: 83%;">
+              <input type="text" class="form-control" placeholder="{{ entry_order_date }}" name="module_opc_salesforce_date" value="{{ module_opc_salesforce_date }}" data-date-format="YYYY-MM-DD">
+              <div class="input-group-text"><i class="fa-regular fa-calendar"></i></div>
+            </div>
+          </div>
+
+          <div class="row mb-3">
+            <label class="col-sm-2 col-form-label" for="input-abandoned-minutes"><span data-bs-toggle="tooltip" title="{{ help_abandoned_minutes }}">{{ entry_abandoned_minutes }}</span></label>
+            <div class="col-sm-10">
+              <input type="number" min="1" class="form-control" placeholder="30" name="module_opc_salesforce_abandoned_minutes" id="input-abandoned-minutes" value="{{ module_opc_salesforce_abandoned_minutes }}">
+            </div>
+          </div>
+
+          <div class="row mb-3">
+            <label class="col-sm-2 col-form-label" for="input-abandoned-date"><span data-bs-toggle="tooltip" title="{{ help_abandoned_date }}">{{ entry_abandoned_date }}</span></label>
+            <div class="col-sm-10 input-group date" style="width: 83%;">
+              <input type="text" class="form-control" placeholder="{{ entry_abandoned_date }}" name="module_opc_salesforce_abandoned_date" id="input-abandoned-date" value="{{ module_opc_salesforce_abandoned_date }}" data-date-format="YYYY-MM-DD">
+              <div class="input-group-text"><i class="fa-regular fa-calendar"></i></div>
+            </div>
+          </div>
+
+          <div class="row mb-3">
+            <label class="col-sm-2 col-form-label" for="input-process-status"><span data-bs-toggle="tooltip" title="{{ help_order_status }}">{{ entry_order_status }}</span></label>
+            <div class="col-sm-10">
+              <div class="form-control" style="height: 150px; overflow: auto;">
+                {% for order_status in order_statuses %}
+                <div class="checkbox">
+                  <label>
+                    {% if module_opc_salesforce_order_status is defined and module_opc_salesforce_order_status is iterable and order_status['order_status_id'] in module_opc_salesforce_order_status %}
+                    <input type="checkbox" name="module_opc_salesforce_order_status[]" value="{{ order_status['order_status_id'] }}" checked="checked" />
+                    {{ order_status['name'] }}
+                    {% else %}
+                    <input type="checkbox" name="module_opc_salesforce_order_status[]" value="{{ order_status['order_status_id'] }}" />
+                    {{ order_status['name'] }}
+                    {% endif %}
+                  </label>
+                </div>
+                {% endfor %}
+              </div>
+              <a onclick="$(this).parent().find(':checkbox').prop('checked', true);">{{ text_select_all }}</a> / <a onclick="$(this).parent().find(':checkbox').prop('checked', false);">{{ text_unselect_all }}</a>
+            </div>
+          </div>
+
+          <div class="row mb-3">
+            <label class="col-sm-2 col-form-label" for="input-activated-status"><span data-bs-toggle="tooltip" title="{{ help_order_status_activated }}">{{ entry_order_status_activated }}</span></label>
+            <div class="col-sm-10">
+              <div class="form-control" style="height: 150px; overflow: auto;">
+                {% for order_status in order_statuses %}
+                <div class="checkbox">
+                  <label>
+                    {% if module_opc_salesforce_order_status_activated is defined and module_opc_salesforce_order_status_activated is iterable and order_status['order_status_id'] in module_opc_salesforce_order_status_activated %}
+                    <input type="checkbox" name="module_opc_salesforce_order_status_activated[]" value="{{ order_status['order_status_id'] }}" checked="checked" />
+                    {{ order_status['name'] }}
+                    {% else %}
+                    <input type="checkbox" name="module_opc_salesforce_order_status_activated[]" value="{{ order_status['order_status_id'] }}" />
+                    {{ order_status['name'] }}
+                    {% endif %}
+                  </label>
+                </div>
+                {% endfor %}
+              </div>
+              <a onclick="$(this).parent().find(':checkbox').prop('checked', true);">{{ text_select_all }}</a> / <a onclick="$(this).parent().find(':checkbox').prop('checked', false);">{{ text_unselect_all }}</a>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{{ footer }}

@@ -1,0 +1,46 @@
+<div class="bg-white pt-5 pb-5">
+<div class="container">
+<h3 class="fw-bold mb-3">{{ module_title }}</h3>
+<div class="swiper exclusive-product-swiper">
+  <div class="swiper-wrapper">
+    {% for product in products %}
+      <div class="swiper-slide">
+        <div class="pp-2">
+          {{ product }}
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+
+  <!-- Optional controls -->
+  <div class="swiper-button-next"></div>
+  <div class="swiper-button-prev"></div>
+  <div class="swiper-pagination"></div>
+</div>
+</div>
+</div>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  pdLazySwiper('.exclusive-product-swiper', {
+    slidesPerView: 1,
+    spaceBetween: 15,
+    loop: false,
+    autoHeight: false,
+
+
+    navigation: {
+      nextEl: '.swiper-button-next',
+      prevEl: '.swiper-button-prev',
+    },
+
+    breakpoints: {
+      0: { slidesPerView: 2 },
+      576: { slidesPerView: 2 },
+      768: { slidesPerView: 3 },
+      1200: { slidesPerView: 5 }
+    },
+    preventClicks: false,
+    preventClicksPropagation: false,
+  });
+});
+</script>

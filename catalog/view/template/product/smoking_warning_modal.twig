@@ -1,0 +1,56 @@
+<script>
+    window.swalWarningPopupsQueue = window.swalWarningPopupsQueue || [];
+    window.swalWarningPopupsQueue.push(async function () {
+      var smokingWarningCategoryKey = '{{ smoking_warning_category_key }}';
+      var smokingWarningStorageKey = 'smoking_warning_accepted_' + smokingWarningCategoryKey;
+  
+      if (!smokingWarningCategoryKey) return true;
+      if (sessionStorage.getItem(smokingWarningStorageKey) === 'true') return true;
+  
+      const swal = Swal.mixin({
+        customClass: { confirmButton: "swal-smoking-warning-modal-button btn btn-primary" },
+        buttonsStyling: false
+      });
+
+      var smokingWarningIcon = '{{ smoking_warning_icon }}';
+  
+      await swal.fire({
+        html: `
+        <div class="" id="swal-smoking-warning-modal">
+          <div class="text-start d-flex align-items-center">
+            <img src="${smokingWarningIcon}" alt="" class="img-fluid" style="width: 75px; height: 75px;">
+            <p class="fs-2 fw-bold text-primary mb-0" aria-hidden="true"><strong> Embrace a Smoke-Free Life </strong></p>
+          </div>
+          <div class="mb-3 fs-6" style="text-align: justify;">
+            <p class="p-0 m-0">
+                You are now entering our Smoking Cessation category. This section contains products designed to assist with nicotine replacement therapies (NRT), intended for therapeutic use as part of a structured quit-smoking program.
+            </p> 
+            <br>
+            <p class="p-0 m-0">
+              These include  <span class="text-primary fw-bold"> patches, gums, lozenges, and sprays, </span>  which work by delivering controlled amounts of nicotine without the harmful chemicals found in cigarettes. You can be assured that these products comply with Australian regulatory standards and are commonly recommended as part of a structured quit-smoking plan.    
+            </p>
+            <br>
+            <p class="p-0 m-0">
+                <span class="text-primary fw-bold">Important Regulatory Notice: </span>
+                While nicotine vapes may aid cessation, we recommend working toward eliminating all vaping use. Most nicotine vapes are unapproved by the TGA for safety, quality, or efficacy. For professional consultation, you can visit <strong><a href="https://quithub.com.au/" target="_blank"> quithub.com.au </a></strong> for a telehealth assessment.
+            </p>
+            <br>
+            <p class="p-0 m-0">
+                Pharmacy Direct is here to support you towards a smoke-free life. You can also contact other free services such as Quitline (13 78 48) or visit <strong><a target="_blank" href="https://www.quit.org.au/"> Quit.org.au. </a></strong> for additional assistance.
+            </p>
+          </div>    
+        </div>
+        `,
+        width: '800px',
+        padding: '24px',
+        didOpen: (popup) => {
+          popup.setAttribute('aria-label', 'Embrace a Smoke-Free Life');
+          popup.removeAttribute('aria-labelledby');
+        },
+      });
+  
+      sessionStorage.setItem(smokingWarningStorageKey, 'true');
+      return true;
+    });
+  </script>
+  

@@ -1,0 +1,247 @@
+<div id="review" class="mt-5">{{ list }}</div>
+
+<script>
+  $(document).on('click', '#button-write-review', function() {
+    let html = `
+        <form id="form-review" >
+          <h2 class="mb-2 text-primary text-start ">{{ text_write }}</h2>
+          <div class="mt-3">
+            {% if review_guest %}
+            <div class="row mb-3">
+              <div class="col-6 required">
+                <input type="text" name="author" value="{{ customer }}" id="input-author" class="form-control" placeholder="{{ entry_author }}"/>
+                <div id="error-author" class="invalid-feedback"></div>
+              </div>
+              <div class="col-6 required">
+
+                <div class="d-flex align-items-center gap-2">
+                  <span class="small">{{ entry_bad }}</span>
+
+                  <div id="input-rating" class="rating-stars">
+                    {% for i in 5..1 %}
+                      <input type="radio" id="rating-{{ i }}" name="rating" value="{{ i }}">
+                      <label for="rating-{{ i }}" title="{{ i }}">
+                        <i class="fa fa-star"></i>
+                      </label>
+                    {% endfor %}
+                  </div>
+
+                  <span class="small">{{ entry_good }}</span>
+                </div>
+
+                <div id="error-rating" class="invalid-feedback"></div>
+              </div>
+            </div>
+            <div class="mb-3 required">
+              <textarea name="text" rows="5" id="input-text" class="form-control" placeholder="{{ entry_review }}"></textarea>
+              <div id="error-text" class="invalid-feedback"></div>
+              <div class="invalid-feedback">{{ text_note }}</div>
+            </div>
+            
+            {{ captcha }}
+            <div class="text-end">
+              <button type="submit" id="button-review" class="btn btn-primary">SUBMIT</button>
+              <button type="button" id="button-close-review" class="btn btn-secondary">CLOSE</button>
+            </div>
+          {% else %}
+            {{ text_login }}
+          {% endif %}
+          </div>
+        </form>
+    `;
+
+    Swal.fire({
+      html: html,
+      confirmButtonColor: "#229ac8",
+      showConfirmButton: false,
+      width: 700,
+      padding: '24px',
+      didOpen: function() {
+        $('#button-close-review').on('click', function() {
+          Swal.close();
+        });
+      }
+    });
+  });
+
+
+  
+</script>
+
+
+<script type="text/javascript">
+$('#review').on('click', '.pagination a', function(e) {
+    e.preventDefault();
+
+    $('#review').load(this.href, function() {
+        // Reinitialize Swiper after AJAX load
+        initReviewSwiper();
+    });
+});
+
+// Forms
+$(document).on('submit', '#form-review', function(e) {
+    e.preventDefault();
+
+    var element = this;
+
+    $.ajax({
+        url: 'index.php?route=product/review.write&language={{ language }}&review_token={{ review_token }}&product_id={{ product_id }}',
+        type: 'post',
+        data: $('#form-review').serialize(),
+        dataType: 'json',
+        cache: false,
+        contentType: 'application/x-www-form-urlencoded',
+        processData: false,
+        beforeSend: function() {
+            $('#button-review').button('loading');
+        },
+        complete: function() {
+            $('#button-review').button('reset');
+        },
+        success: function(json) {
+            $('.alert-dismissible').remove();
+            $('#form-review').find('.is-invalid').removeClass('is-invalid');
+            $('#form-review').find('.invalid-feedback').removeClass('d-block');
+
+            let warning_errors = [];
+            let errors = [];
+            if (json['error']) {
+                if (json['error']['warning']) {
+                    // $('#alert').prepend('<div class="alert alert-danger alert-dismissible"><i class="fa-solid fa-circle-exclamation"></i> ' + json['error']['warning'] + ' <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>');
+                    warning_errors.push(json['error']['warning']);
+                }
+
+                for (key in json['error']) {
+                    $('#input-' + key.replaceAll('_', '-')).addClass('is-invalid').find('.form-control, .form-select, .form-check-input, .form-check-label').addClass('is-invalid');
+                    $('#error-' + key.replaceAll('_', '-')).html(json['error'][key]).addClass('d-block');
+                    errors.push(json['error'][key]);
+                }
+            }
+
+            if (warning_errors.length > 0) {
+                const escapeHtml = (str) => $('<div>').text(str).html();
+
+                const errorHtml = `
+                  <ul class="text-start mb-0">
+                    ${warning_errors.map(e => `<li>${escapeHtml(e)}</li>`).join('')}
+                  </ul>
+                `;
+
+                Swal.showValidationMessage(errorHtml);
+                return;
+            }
+
+            if (errors.length > 0) {
+              const escapeHtml = (str) => $('<div>').text(str).html();
+
+              const errorHtml = `
+                <ul class="text-start mb-0">
+                  ${errors.map(e => `<li>${escapeHtml(e)}</li>`).join('')}
+                </ul>
+              `;
+
+              Swal.showValidationMessage(errorHtml);
+              return;
+            }
+
+            if (json['success']) {
+                // $('#alert').prepend('<div class="alert alert-success alert-dismissible"><i class="fa-solid fa-circle-exclamation"></i> ' + json['success'] + ' <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>');
+                Swal.close();
+                Swal.fire({
+                    html: json['success'],
+                    confirmButtonColor: "#229ac8",
+                    icon: "success"
+                });
+                $('#input-text').val('');
+                $('#input-rating input[type=\'radio\']').prop('checked', false);
+            }
+        },
+        error: function(xhr, ajaxOptions, thrownError) {
+            console.log(thrownError + "\r\n" + xhr.statusText + "\r\n" + xhr.responseText);
+        }
+    });
+});
+
+/*
+function initReviewSwiper() {
+  setTimeout(function() {
+      const reviewSwiperEl = document.querySelector('.review-swiper');
+      if (reviewSwiperEl && typeof Swiper !== 'undefined') {
+          if (reviewSwiperEl.swiper) {
+              reviewSwiperEl.swiper.destroy(true, true);
+          }
+          const count = reviewSwiperEl.querySelectorAll('.swiper-slide').length;
+          if (count > 1) {
+              const nextBtn = reviewSwiperEl.querySelector('.swiper-button-next');
+              const prevBtn = reviewSwiperEl.querySelector('.swiper-button-prev');
+              const paginationEl = reviewSwiperEl.querySelector('.swiper-pagination');
+              new Swiper(reviewSwiperEl, {
+                  slidesPerView: 1,
+                  spaceBetween: 15,
+                  loop: false,
+                  observer: true,
+                  observeParents: true,
+                  watchOverflow: false,
+                  navigation: {
+                      nextEl: nextBtn,
+                      prevEl: prevBtn,
+                      disabledClass: 'swiper-button-disabled',
+                  },
+                  pagination: {
+                      el: paginationEl,
+                      clickable: true,
+                  },
+                  breakpoints: {
+                      576: { 
+                          slidesPerView: 2,
+                          spaceBetween: 15
+                      },
+                      768: { 
+                          slidesPerView: 3,
+                          spaceBetween: 15
+                      } 
+                  }
+              });
+          }
+      }
+  }, 100);
+}
+
+// Initialize on page load
+$(document).ready(function() {
+    initReviewSwiper();
+});*/
+
+document.addEventListener('DOMContentLoaded', function () {
+  pdLazySwiper('.review-swiper', {
+    slidesPerView: 2,
+    spaceBetween: 15,
+    loop: false,
+
+    pagination: {
+      el: '.swiper-pagination',
+      clickable: false,
+    },
+
+    navigation: {
+      nextEl: '.swiper-button-next',
+      prevEl: '.swiper-button-prev',
+    },
+
+    breakpoints: {
+      576: {
+        slidesPerView: 2,
+      },
+      768: {
+        slidesPerView: 2,
+      },
+      1200: {
+        slidesPerView: 2,
+      }
+    }
+  });
+});
+</script>
+
+

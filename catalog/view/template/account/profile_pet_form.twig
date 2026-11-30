@@ -1,0 +1,63 @@
+
+<div class="row required">
+    <div class="col-sm-12 mb-3">
+        <input type="text" name="pet_name" value="{{ pet_name }}" placeholder="Pet Name" id="input-pet-name" class="form-control"/>
+        <div id="error-pet-name" class="invalid-feedback"></div>
+    </div>
+
+    <div class="col-sm-12 mb-3">
+        <input type="text" name="pet_animal_type" value="{{ pet_animal_type }}" placeholder="Animal Type" id="input-pet-animal-type" class="form-control"/>
+        <div id="error-pet-animal-type" class="invalid-feedback"></div>
+    </div>
+
+    <div class="col-sm-12 mb-3">
+        <div class="form-floating">
+            <select name='gender' class="form-select" id="input-gender" />
+                <option value="" selected="selected" disabled>{{ text_select }}</option>
+                <option value="Male" {% if gender == "Male" %} selected {% endif %}>Male</option>
+                <option value="Female" {% if gender == "Female" %} selected {% endif %}>Female</option>
+                <option value="Other" {% if gender == "Other" %} selected {% endif %}>Other</option>
+            </select>
+            <label for="input-gender">Gender (optional)</label>
+        </div>
+        <div id="error-gender" class="invalid-feedback"></div>
+    </div>
+</div>
+
+<!-- <div class="row mb-3 required">
+    <div class="col-sm-6">
+        <input type="text" name="pet_breed" value="{{ pet_breed }}" placeholder="Species / Breed" id="input-pet-breed" class="form-control"/>
+        <div id="error-pet-breed" class="invalid-feedback"></div>
+    </div>
+
+    <div class="col-sm-6">
+        <input type="text" name="pet_age" value="{{ pet_age }}" placeholder="Estimated Pet Age (optional)" id="input-pet-age" class="form-control"/>
+        <div id="error-pet-age" class="invalid-feedback"></div>
+    </div>
+</div> -->
+
+
+<div class="col-sm-12">
+    <div class="row mb-3">
+       
+        <!-- <div class="col-sm-6">
+            <input type="number" name="pet_weight" value="{{ pet_weight }}" placeholder="Pet Weight (optional)" id="input-pet-weight" class="form-control"/>
+            <div id="error-pet-weight" class="invalid-feedback"></div>
+        </div> -->
+    </div>
+</div>
+  
+<!-- <div class="row mb-3 required">
+    <div class="col-sm-6">
+        <input type="text" name="postcode" value="{{ postcode }}" placeholder="Postcode (optional)" id="input-postcode" class="form-control"/>
+        <div id="error-postcode" class="invalid-feedback"></div>
+    </div>
+
+    <div class="col-sm-6">
+        <select name="zone_id" id="input-zone" class="form-select">
+            {% for zone in zones %}
+            <option value="{{ zone.zone_id }}"{% if zone.zone_id == zone_id %} selected{% endif %}>{{ zone.name }}</option>
+            {% endfor %}
+        </select>
+    </div>
+</div> -->

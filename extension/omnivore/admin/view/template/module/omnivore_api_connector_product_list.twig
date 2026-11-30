@@ -1,0 +1,153 @@
+<form id="form-product" method="post" data-oc-toggle="ajax" data-oc-load="{{ action }}" data-oc-target="#product">
+  <div class="table-responsive">
+    <table class="table table-bordered table-hover">
+      <thead>
+        <tr>
+          <th class="text-center" style="width: 1px;"><input type="checkbox" class="form-check-input omnivore-master-select-checkbox" aria-label="Select active products on this page"/></th>
+          <th class="text-center ">{{ column_omnivore_product_id }}</th>
+          <th class="text-center" style="width: 10%;">{{ column_image }}</th>
+          <th><a href="{{ sort_name }}"{% if sort == 'pd.name' %} class="{{ order|lower }}"{% endif %}>{{ column_name }}</a></th>
+          <th class="text-end">
+            {{ column_omnivore_price }}
+            {% if can_edit_omnivore_price %}
+              <span class="d-inline-block text-muted small fw-normal ms-1" title="{{ text_hint_omnivore_price_edit }}"><i class="fa-solid fa-pencil fa-sm me-1" aria-hidden="true"></i>{{ text_omnivore_price_column_hint }}</span>
+            {% endif %}
+          </th>
+          <th class="text-end">
+            <a href="{{ sort_quantity }}"{% if sort == 'p.omnivore_quantity' %} class="{{ order|lower }}"{% endif %}>{{ column_omnivore_quantity }}</a>
+            {% if can_edit_omnivore_price %}
+              <span class="d-inline-block text-muted small fw-normal ms-1" title="{{ text_hint_omnivore_quantity_edit }}"><i class="fa-solid fa-pencil fa-sm me-1" aria-hidden="true"></i>{{ text_omnivore_quantity_column_hint }}</span>
+            {% endif %}
+          </th>
+          <th class="text-center">
+            {{ column_omnivore_status }}
+            {% if can_edit_omnivore_price %}
+              <span class="d-inline-block text-muted small fw-normal ms-1" title="{{ text_hint_omnivore_status_edit }}"><i class="fa-solid fa-pencil fa-sm me-1" aria-hidden="true"></i>{{ text_omnivore_status_column_hint }}</span>
+            {% endif %}
+          </th>
+          <th class="text-center">
+            {{ column_omnivore_synced }}
+            <span class="d-inline-block text-muted ms-1" data-bs-toggle="tooltip" data-bs-placement="top" title="{{ text_hint_omnivore_synced_column }}" aria-label="{{ text_hint_omnivore_synced_column }}">
+              <i class="fa-solid fa-circle-info fa-sm" aria-hidden="true"></i>
+            </span>
+          </th>
+          <th class="text-end">{{ column_action }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% if products %}
+          {% for product in products %}
+            {% set omnivore_status_norm = (product.omnivore_listing_status|default('')|trim|lower) %}
+            {% set omnivore_status_is_removed = (product.omnivore_status is defined and product.omnivore_status == 2) or omnivore_status_norm == 'removed' or omnivore_status_norm == 'deleted' %}
+            {% set omnivore_grid_can_edit = can_edit_omnivore_price and product.omnivore_grid_editable|default(false) %}
+            <tr data-product-status="{{ product.status }}"{% if not product.variant %} class="table-warning"{% endif %}>
+              <td class="text-center"><input type="checkbox" name="selected[]" value="{{ product.product_id }}" class="form-check-input"{% if selected is defined and product.product_id in selected %} checked="checked"{% endif %}/></td>
+              <td class="text-center text-nowrap">{% if product.omnivore_product_id is defined and product.omnivore_product_id > 0 %}<span>{{ product.omnivore_product_id }}</span>{% else %}<span class="text-muted">—</span>{% endif %}</td>
+              <td class="text-center"><img src="{{ product.image }}" alt="{{ product.name }}" class="img-thumbnail"/></td>
+              <td>{{ product.name }}<br><div style="display: flex; align-items: center;">{% if product.status == 1 %}
+                 <small class="badge bg-success"><i class="fa-solid fa-check"></i> Active</small>
+                {% elseif product.status == 2 %}
+                  <small class="badge bg-secondary"><i class="fa-solid fa-ban"></i> Discontinued</small>
+                {% else %}
+                  <small class="badge bg-danger"><i class="fa-solid fa-xmark"></i> Inactive</small>
+                {% endif %} <span style="margin-left: 5px;">{{ product.model }}</span></div>
+              </td>
+              <td class="text-end omnivore-grid-price-cell" data-product-id="{{ product.product_id }}">
+                {% if product.omnivore_product_id is defined and product.omnivore_product_id > 0 %}
+                  {% if omnivore_grid_can_edit %}
+                    <div class="d-inline-flex align-items-center justify-content-end gap-1 omnivore-grid-price-view">
+                      <span class="omnivore-grid-price-display" data-omnivore-price-value="{{ product.omnivore_price_edit }}">{% if product.omnivore_price_html %}{{ product.omnivore_price_formatted|raw }}{% else %}{{ product.omnivore_price_formatted }}{% endif %}</span>
+                      <button type="button" class="btn btn-sm btn-outline-secondary omnivore-grid-price-edit-btn py-0 px-1" title="{{ text_hint_omnivore_price_edit }}" data-bs-toggle="tooltip" data-bs-placement="top" aria-label="{{ button_edit_omnivore_price }}">
+                        <i class="fa-solid fa-pen fa-sm" aria-hidden="true"></i>
+                      </button>
+                    </div>
+                  {% else %}
+                    {% if product.omnivore_price_html %}{{ product.omnivore_price_formatted|raw }}{% else %}{{ product.omnivore_price_formatted }}{% endif %}
+                  {% endif %}
+                {% else %}
+                  <span class="text-muted">—</span>
+                {% endif %}
+              </td>
+              <td class="text-end omnivore-grid-quantity-cell" data-product-id="{{ product.product_id }}">
+                {% if product.omnivore_product_id is defined and product.omnivore_product_id > 0 %}
+                  {% if omnivore_grid_can_edit %}
+                    <div class="d-inline-flex align-items-center justify-content-end gap-1 omnivore-grid-quantity-view">
+                      <span class="badge omnivore-grid-quantity-display {{ product.omnivore_quantity_badge_class|default('bg-warning') }}" data-omnivore-quantity-value="{{ product.omnivore_quantity_edit|default(0) }}">{{ product.omnivore_quantity_edit|default(0) }}</span>
+                      <button type="button" class="btn btn-sm btn-outline-secondary omnivore-grid-quantity-edit-btn py-0 px-1" title="{{ text_hint_omnivore_quantity_edit }}" data-bs-toggle="tooltip" data-bs-placement="top" aria-label="{{ button_edit_omnivore_quantity }}">
+                        <i class="fa-solid fa-pen fa-sm" aria-hidden="true"></i>
+                      </button>
+                    </div>
+                  {% else %}
+                    {% set omnivore_qty = product.omnivore_quantity|default(0) %}
+                    <span class="badge {{ product.omnivore_quantity_badge_class|default('bg-warning') }}">{{ omnivore_qty }}</span>
+                  {% endif %}
+                {% else %}
+                  <span class="text-muted">—</span>
+                {% endif %}
+              </td>
+              <td class="text-center omnivore-grid-status-cell omnivore-listing-status-cell" data-product-id="{{ product.product_id }}">
+                {% if product.omnivore_product_id is defined and product.omnivore_product_id > 0 %}
+                  {% if omnivore_grid_can_edit %}
+                    <div class="d-inline-flex align-items-center justify-content-center gap-1 omnivore-grid-status-view">
+                      {% if product.omnivore_status_label %}
+                        <span class="badge omnivore-grid-status-display {{ product.omnivore_status_badge_class|default('bg-light text-muted border') }}" data-omnivore-status-value="{{ product.omnivore_status_edit|default('') }}">{{ product.omnivore_status_label }}</span>
+                      {% else %}
+                        <span class="badge omnivore-grid-status-display {{ product.omnivore_status_badge_class|default('bg-light text-muted border') }} text-muted" data-omnivore-status-value="">{{ text_omnivore_status_none }}</span>
+                      {% endif %}
+                      <button type="button" class="btn btn-sm btn-outline-secondary omnivore-grid-status-edit-btn py-0 px-1" title="{{ text_hint_omnivore_status_edit }}" data-bs-toggle="tooltip" data-bs-placement="top" aria-label="{{ button_edit_omnivore_status }}">
+                        <i class="fa-solid fa-pen fa-sm" aria-hidden="true"></i>
+                      </button>
+                    </div>
+                  {% else %}
+                    {% if product.omnivore_status_label %}
+                      <span class="badge {{ product.omnivore_status_badge_class|default('bg-light text-muted border') }}">{{ product.omnivore_status_label }}</span>
+                    {% elseif product.omnivore_listing_status %}
+                      {{ product.omnivore_listing_status }}
+                    {% else %}
+                      <span class="text-muted">—</span>
+                    {% endif %}
+                  {% endif %}
+                {% else %}
+                  <span class="text-muted">—</span>
+                {% endif %}
+              </td>
+              <td class="text-center omnivore-grid-synced-cell" data-product-id="{{ product.product_id }}">
+                {% if product.omnivore_product_id is defined and product.omnivore_product_id > 0 and not omnivore_status_is_removed %}
+                  {% if product.omnivore_synced_label %}
+                    <span class="badge omnivore-grid-synced-display {{ product.omnivore_synced_badge_class|default('bg-success') }}">{{ product.omnivore_synced_label }}</span>
+                  {% else %}
+                    <span class="text-muted">—</span>
+                  {% endif %}
+                {% else %}
+                  <span class="text-muted">—</span>
+                {% endif %}
+              </td>
+              <td class="text-end">
+                <div class="btn-group flex-wrap justify-content-end gap-1">
+                  {% if (product.omnivore_listing_status is empty and (product.omnivore_product_id is not defined or product.omnivore_product_id < 1) and (product.omnivore_status is not defined or product.omnivore_status is empty or product.omnivore_status is null)) or omnivore_status_is_removed %}
+                    <button type="button" class="btn btn-sm btn-success omnivore-import-btn" data-product-id="{{ product.product_id }}" data-bs-toggle="tooltip" data-bs-placement="top" title="{{ button_import_omnivore }}" aria-label="{{ button_import_omnivore }}"><i class="fa-solid fa-upload" aria-hidden="true"></i></button>
+                  {% endif %}
+                  {% if product.omnivore_product_id is defined and product.omnivore_product_id > 0 and not omnivore_status_is_removed %}
+                    <button type="button" class="btn btn-sm btn-warning omnivore-refresh-status-btn{% if product.omnivore_synced is same as(true) %} d-none{% endif %}" data-product-id="{{ product.product_id }}" data-bs-toggle="tooltip" data-bs-placement="top" title="{{ button_refresh_omnivore_status }}" aria-label="{{ button_refresh_omnivore_status }}"><i class="fa-solid fa-arrows-rotate" aria-hidden="true"></i></button>
+                  {% endif %}
+                  {% if product.variant %}
+                    <a href="{{ product.edit }}" data-bs-toggle="tooltip" title="{{ button_edit }}" class="btn btn-primary btn-sm"><i class="fa-solid fa-pencil"></i></a>
+                  {% else %}
+                    <a href="{{ product.edit }}" data-bs-toggle="tooltip" title="{{ button_edit }}" class="btn btn-warning btn-sm"><i class="fa-solid fa-pencil"></i></a>
+                  {% endif %}
+                </div></td>
+            </tr>
+          {% endfor %}
+        {% else %}
+          <tr>
+            <td class="text-center" colspan="9">{{ text_no_results }}</td>
+          </tr>
+        {% endif %}
+      </tbody>
+    </table>
+  </div>
+  <div class="row">
+    <div class="col-sm-6 text-start">{{ pagination }}</div>
+    <div class="col-sm-6 text-end">{{ results }}</div>
+  </div>
+</form>

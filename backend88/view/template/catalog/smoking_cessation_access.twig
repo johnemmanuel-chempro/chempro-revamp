@@ -1,0 +1,235 @@
+{{ header }}{{ column_left }}
+<div id="content">
+
+
+  <div class="page-header">
+    <div class="container-fluid">
+      <!--<div class="float-end">
+        <button type="button" data-bs-toggle="tooltip" title="{{ button_filter }}" onclick="$('#filter-product-access').toggleClass('d-none');" class="btn btn-light d-lg-none"><i class="fa-solid fa-filter"></i></button>
+        <a href="{{ add }}" data-bs-toggle="tooltip" title="{{ button_add }}" class="btn btn-primary"><i class="fa-solid fa-plus"></i></a>
+        <button type="submit" data-oc-toggle="ajax" form="form-product-access" formaction="{{ button_copy }}"  data-bs-toggle="tooltip" title="{{ button_copy }}" onclick="return confirm('{{ text_confirm }}');" class="btn btn-secondary"><i class="fa-regular fa-file"></i></button>
+        <button type="submit" data-oc-toggle="ajax" form="form-product-access" formaction="{{ delete }}"  data-bs-toggle="tooltip" title="{{ button_delete }}" onclick="return confirm('{{ text_confirm }}');" class="btn btn-danger"><i class="fa-regular fa-trash-can"></i></button>
+      </div>-->
+      <h1>{{ heading_title }}</h1>
+      <div class="w-100">
+        <ol class="breadcrumb p-0">
+          {% for breadcrumb in breadcrumbs %}
+            <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+          {% endfor %}
+        </ol>
+    </div>
+  </div>
+  <div class="container-fluid">
+    <div class="row">
+      <div id="filter-product-access" class="col-lg-3 col-md-12 order-lg-last d-none d-lg-block mb-3">
+        <div class="card">
+          <div class="card-header"><i class="fa-solid fa-filter"></i> {{ text_filter }}</div>
+          <div class="card-body">
+            <form id="form-filter">
+              <div class="mb-3">
+                <label class="form-label">{{ entry_customer }}</label>
+                <input type="text" name="filter_customer" value="{{ filter_customer }}" placeholder="{{ entry_customer }}" id="input-customer" data-oc-target="autocomplete-customer" class="form-control" autocomplete="off"/>
+                <ul id="autocomplete-customer" class="dropdown-menu"></ul>
+              </div>
+              <div class="mb-3">
+                <label class="form-label">Email Address</label> <input type="text" name="filter_email" value="{{ filter_email }}" placeholder="{{ entry_email }}" id="input-email" data-oc-target="autocomplete-email" class="form-control" autocomplete="off"/>
+                <ul id="autocomplete-email" class="dropdown-menu"></ul>
+              </div>
+              <div class="mb-3">
+                <label for="input-status" class="form-label">{{ entry_pending }}</label>
+                <select name="filter_status" id="input-status" class="form-select">
+                  <option value="">{{ text_all_statuses }}</option>
+                  <option value="-1" {{ filter_status == '-1' ? 'selected' }}>{{ text_pending }}</option>
+                  <option value="0" {{ filter_status == '0' ? 'selected' }}>{{ text_revoked }}</option>
+                  <option value="1" {{ filter_status == '1' ? 'selected' }}>{{ text_approved }}</option>
+                </select>
+              </div>
+              <div class="text-end">
+                <button type="button" id="button-filter" class="btn btn-light"><i class="fa-solid fa-filter"></i> {{ button_filter }}</button>
+                <button type="reset" data-bs-toggle="tooltip" title="{{ button_reset }}" class="btn btn-outline-secondary"><i class="fa-solid fa-filter-circle-xmark"></i></button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-9 col-md-12">
+        <div class="card">
+          <div class="card-header">
+            <div class="d-flex align-items-center justify-content-between"><h5 class="mb-0"><i class="fa fa-users me-2 text-primary"></i>{{ text_list }}</h5></div>
+          </div>
+          <div id="order" class="card-body">{{ list }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="modal fade" id="confirm-delete" tabindex="-1" aria-labelledby="confirmDeleteLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+
+      <div class="modal-header">
+        <h5 class="modal-title" id="confirmDeleteLabel">Confirm Deletion of Access</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+
+      <div class="modal-body">
+        Are you completely sure you wish to <strong class="text-danger">Delete</strong> this access request?
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+        <a class="btn btn-success btn-ok">Yes</a>
+      </div>
+
+    </div>
+  </div>
+</div>
+<div class="modal fade" id="confirm-approve" tabindex="-1" aria-labelledby="confirmApproveLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+
+      <div class="modal-header">
+        <h5 class="modal-title" id="confirmApproveLabel">Confirm Approval</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+
+      <div class="modal-body">
+        <p>
+          Are you completely sure you wish to
+          <strong class="text-success">Approve</strong> this smoking cessation access request?
+        </p>
+        <p class="mb-0">
+          <strong>Please Note:</strong> This will notify the customer via email (where available).
+        </p>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+        <a class="btn btn-success btn-ok">Yes</a>
+      </div>
+
+    </div>
+  </div>
+</div>
+<div class="modal fade" id="confirm-revoke" tabindex="-1" aria-labelledby="confirmRevokeLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+
+      <div class="modal-header">
+        <h5 class="modal-title" id="confirmRevokeLabel">Confirm Denial</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+
+      <div class="modal-body">
+        <p>
+          Are you completely sure you wish to
+          <strong class="text-warning">Deny</strong> this smoking cessation access request?
+        </p>
+        <p class="mb-0">
+          <strong>Please Note:</strong> This will notify the customer via email (where available)
+          and delete the access request.
+        </p>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+        <a class="btn btn-success btn-ok">Yes</a>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+
+<script type="text/javascript"><!--
+$('#order').on('click', 'thead a, .pagination a', function(e) {
+    e.preventDefault();
+
+    $('#order').load(this.href);
+});
+
+
+$('#confirm-delete').on('show.bs.modal', function(e) {
+  $(this).find('.btn-ok').attr('href', $(e.relatedTarget).data('href'));
+});
+$('#confirm-approve').on('show.bs.modal', function(e) {
+  $(this).find('.btn-ok').attr('href', $(e.relatedTarget).data('href'));
+});
+$('#confirm-revoke').on('show.bs.modal', function(e) {
+  $(this).find('.btn-ok').attr('href', $(e.relatedTarget).data('href'));
+});
+
+$('#button-filter').on('click', function() {
+    url = '';
+
+    var filter_order_id = $('#input-order-id').val();
+
+    if (filter_order_id) {
+        url += '&filter_order_id=' + filter_order_id;
+    }
+
+    var filter_email = $('#input-email').val();
+
+    if (filter_email) {
+        url += '&filter_email=' + encodeURIComponent(filter_email);
+    }
+
+    var filter_customer = $('#input-customer').val();
+
+    if (filter_customer) {
+        url += '&filter_customer=' + encodeURIComponent(filter_customer);
+    }
+
+    var filter_status = $('#input-status').val();
+
+    if (filter_status) {
+        url += '&filter_status=' + encodeURIComponent(filter_status);
+    }
+  
+
+    window.history.pushState({}, null, 'index.php?route=catalog/smoking_cessation_access&user_token={{ user_token }}' + url);
+
+    $('#order').load('index.php?route=catalog/smoking_cessation_access.list&user_token={{ user_token }}' + url);
+});
+
+$('#input-email').autocomplete({
+    'source': function(request, response) {
+        $.ajax({
+            url: 'index.php?route=customer/customer.autocomplete&user_token={{ user_token }}&filter_email=' + encodeURIComponent(request),
+            dataType: 'json',
+            success: function(json) {
+                response($.map(json, function(item) {
+                    return {
+                        label: item['email'],
+                        value: item['customer_id']
+                    }
+                }));
+            }
+        });
+    },
+    'select': function(item) {
+        $('#input-email').val(decodeHTMLEntities(item['label']));
+    }
+});
+
+$('#input-customer').autocomplete({
+    'source': function(request, response) {
+        $.ajax({
+            url: 'index.php?route=customer/customer.autocomplete&user_token={{ user_token }}&filter_name=' + encodeURIComponent(request),
+            dataType: 'json',
+            success: function(json) {
+                response($.map(json, function(item) {
+                    return {
+                        label: item['name'],
+                        value: item['customer_id']
+                    }
+                }));
+            }
+        });
+    },
+    'select': function(item) {
+        $('#input-customer').val(decodeHTMLEntities(item['label']));
+    }
+});
+//--></script>
+{{ footer }}

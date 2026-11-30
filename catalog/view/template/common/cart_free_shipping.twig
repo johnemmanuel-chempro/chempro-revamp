@@ -1,0 +1,14 @@
+<div class="free-shipping-indicator">
+    <div class="free-shipping-bar-area">
+        <div class="free-shipping-text">
+            {{ text }}
+        </div>
+        {% if freed is empty %}
+        <div class="free-shipping-group">
+            <div class="free-shipping-progress {{ freed }}">
+                <div class="free-shipping-progress-bar" style='width: {{ percentage }}%;'></div><i style='margin-left: calc({{ percentage }}% - 40px) ;' class="sprite sprite-car"></i>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div> 

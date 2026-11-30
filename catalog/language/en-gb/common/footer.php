@@ -1,0 +1,31 @@
+<?php
+// Text
+$_['text_information']  = 'Information';
+$_['text_blog']         = 'Blog';
+$_['text_service']      = 'Customer Service';
+$_['text_extra']        = 'Extras';
+$_['text_contact']      = 'Contact Us';
+$_['text_return']       = 'Returns';
+$_['text_sitemap']      = 'Site Map';
+$_['text_gdpr']         = 'GDPR';
+$_['text_manufacturer'] = 'Brands';
+$_['text_affiliate']    = 'Affiliate';
+$_['text_special']      = 'Specials';
+$_['text_account']      = 'My Account';
+$_['text_order']        = 'Order History';
+$_['text_wishlist']     = 'Wish List';
+$_['text_newsletter']   = 'Newsletter';
+$_['text_powered']      = '%s &copy; %s';
+$_['entry_subscribe_email'] = 'Email';
+$_['entry_subscribe_firstname'] = 'First name';
+$_['entry_subscribe_lastname'] = 'Last name';
+$_['entry_subscribe_contact_number'] = 'Contact number';
+$_['text_subscribe_cta']    = 'Subscribe';
+$_['text_subscribe_modal_title'] = 'Complete your newsletter subscription';
+$_['text_subscribe_modal_confirm'] = 'Subscribe';
+$_['text_subscribe_success'] = 'Thank you! You are subscribed to our newsletter.';
+$_['text_subscribe_already'] = 'This email is already subscribed to our newsletter.';
+$_['error_subscribe_email']   = 'Please enter a valid email address.';
+$_['error_subscribe_firstname'] = 'Please enter your first name.';
+$_['error_subscribe_lastname'] = 'Please enter your last name.';
+$_['error_subscribe_unavailable'] = 'Newsletter signup is temporarily unavailable. Please try again later.';

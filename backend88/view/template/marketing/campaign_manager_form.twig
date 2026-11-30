@@ -1,0 +1,243 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="float-end">
+        <button type="submit" form="form-campaign" formaction="{{ save }}" data-bs-toggle="tooltip" title="{{ button_save }}" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i></button>
+        <a href="{{ back }}" data-bs-toggle="tooltip" title="{{ button_back }}" class="btn btn-light"><i class="fa-solid fa-reply"></i></a>
+      </div>
+      <h1>{{ heading_title }}</h1>
+      <ol class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+          <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+        {% endfor %}
+      </ol>
+    </div>
+  </div>
+  <div class="container-fluid">
+    <div class="card">
+      <div class="card-header"><i class="fa-solid fa-pencil"></i> {{ text_form }}</div>
+      <div class="card-body">
+        <form id="form-campaign" action="{{ save }}" method="post" data-oc-toggle="ajax">
+          <ul class="nav nav-tabs">
+            <li class="nav-item"><a href="#tab-general" data-bs-toggle="tab" class="nav-link active">{{ tab_general }}</a></li>
+            <li class="nav-item"><a href="#tab-banner" data-bs-toggle="tab" class="nav-link">{{ tab_banner }}</a></li>
+          </ul>
+          <div class="tab-content">
+            <div id="tab-general" class="tab-pane active">
+              <div class="row mb-3 required">
+                <label for="input-title" class="col-sm-2 col-form-label">{{ entry_title }}</label>
+                <div class="col-sm-10">
+                  <input type="text" name="title" value="{{ title }}" placeholder="{{ entry_title }}" id="input-title" class="form-control"/>
+                  <div id="error-title" class="invalid-feedback"></div>
+                </div>
+              </div>
+              <div class="row mb-3">
+                <label for="input-menu-name" class="col-sm-2 col-form-label">{{ entry_menu_name }}</label>
+                <div class="col-sm-10">
+                  <input type="text" name="menu_name" value="{{ menu_name }}" placeholder="Campaign" id="input-menu-name" class="form-control" maxlength="128"/>
+                  <div id="error-menu-name" class="invalid-feedback"></div>
+                  <div class="form-text">{{ help_menu_name }}</div>
+                </div>
+              </div>
+              <div class="row mb-3">
+                <label for="input-description" class="col-sm-2 col-form-label">{{ entry_description }}</label>
+                <div class="col-sm-10">
+                  <div class="form-control h-100 p-0 border-0 rounded-0">
+                    <textarea name="description" placeholder="{{ entry_description }}" id="input-description" data-oc-toggle="ckeditor" data-lang="{{ ckeditor }}" class="w-100 position-relative">{{ description }}</textarea>
+                  </div>
+                </div>
+              </div>
+              <div class="row mb-3">
+                <label class="col-sm-2 col-form-label">{{ entry_category }}</label>
+                <div class="col-sm-10">
+                  <input type="text" name="category" value="" placeholder="{{ entry_category }}" id="input-category" data-oc-target="autocomplete-campaign-category" class="form-control" autocomplete="off"/>
+                  <ul id="autocomplete-campaign-category" class="dropdown-menu"></ul>
+                  <div class="form-control p-0" style="height: 200px; overflow: auto;">
+                    <table id="campaign-category" class="table table-sm m-0 mb-0">
+                      <thead>
+                        <tr>
+                          <th>{{ entry_category }}</th>
+                          <th style="width: 120px;">{{ entry_sort_order }}</th>
+                          <th class="text-end" style="width: 1px;"></th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {% set category_row = 0 %}
+                        {% for row in campaign_category_rows %}
+                          <tr id="campaign-category-{{ row.category_id }}">
+                            <td>{{ row.name }}<input type="hidden" name="campaign_category_row[{{ category_row }}][category_id]" value="{{ row.category_id }}"/></td>
+                            <td><input type="text" name="campaign_category_row[{{ category_row }}][sort_order]" value="{{ row.sort_order }}" class="form-control form-control-sm"/></td>
+                            <td class="text-end"><button type="button" class="btn btn-danger btn-sm"><i class="fa-solid fa-minus-circle"></i></button></td>
+                          </tr>
+                          {% set category_row = category_row + 1 %}
+                        {% endfor %}
+                      </tbody>
+                    </table>
+                  </div>
+                  <div class="form-text">{{ help_category }}</div>
+                </div>
+              </div>
+              <div class="row mb-3">
+                <label class="col-sm-2 col-form-label">{{ entry_brand }}</label>
+                <div class="col-sm-10">
+                  <input type="text" name="manufacturer" value="" placeholder="{{ entry_brand }}" id="input-manufacturer" data-oc-target="autocomplete-campaign-manufacturer" class="form-control" autocomplete="off"/>
+                  <ul id="autocomplete-campaign-manufacturer" class="dropdown-menu"></ul>
+                  <div class="form-control p-0" style="height: 200px; overflow: auto;">
+                    <table id="campaign-manufacturer" class="table table-sm m-0 mb-0">
+                      <thead>
+                        <tr>
+                          <th>{{ entry_brand }}</th>
+                          <th style="width: 120px;">{{ entry_sort_order }}</th>
+                          <th class="text-end" style="width: 1px;"></th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {% set manufacturer_row = 0 %}
+                        {% for row in campaign_manufacturer_rows %}
+                          <tr id="campaign-manufacturer-{{ row.manufacturer_id }}">
+                            <td>{{ row.name }}<input type="hidden" name="campaign_manufacturer_row[{{ manufacturer_row }}][manufacturer_id]" value="{{ row.manufacturer_id }}"/></td>
+                            <td><input type="text" name="campaign_manufacturer_row[{{ manufacturer_row }}][sort_order]" value="{{ row.sort_order }}" class="form-control form-control-sm"/></td>
+                            <td class="text-end"><button type="button" class="btn btn-danger btn-sm"><i class="fa-solid fa-minus-circle"></i></button></td>
+                          </tr>
+                          {% set manufacturer_row = manufacturer_row + 1 %}
+                        {% endfor %}
+                      </tbody>
+                    </table>
+                  </div>
+                  <div class="form-text">{{ help_brand }}</div>
+                </div>
+              </div>
+              <div class="row mb-3">
+                <label class="col-sm-2 col-form-label">{{ entry_date_range }}</label>
+                <div class="col-sm-10">
+                  <div class="input-group">
+                    <span class="input-group-text">{{ entry_date_start }}</span>
+                    <input type="date" name="date_start" value="{{ date_start }}" id="input-date-start" class="form-control"/>
+                    <span class="input-group-text">{{ entry_date_end }}</span>
+                    <input type="date" name="date_end" value="{{ date_end }}" id="input-date-end" class="form-control"/>
+                  </div>
+                </div>
+              </div>
+              <div class="row mb-3">
+                <label class="col-sm-2 col-form-label">{{ entry_status }}</label>
+                <div class="col-sm-10">
+                  <div class="form-check form-switch form-switch-lg">
+                    <input type="hidden" name="status" value="0"/>
+                    <input type="checkbox" name="status" value="1" id="input-status" class="form-check-input"{% if status %} checked{% endif %}/>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div id="tab-banner" class="tab-pane">
+              <fieldset class="mb-4">
+                <legend>{{ entry_landing_banner_web }}</legend>
+                <div class="border rounded d-inline-block" style="max-width: 400px;">
+                  <img src="{{ landing_banner_web_thumb }}" alt="" title="" id="thumb-landing-banner-web" data-oc-placeholder="{{ placeholder }}" class="img-fluid"/>
+                  <input type="hidden" name="landing_banner_web" value="{{ landing_banner_web }}" id="input-landing-banner-web"/>
+                  <div class="d-grid">
+                    <button type="button" data-oc-toggle="image" data-oc-target="#input-landing-banner-web" data-oc-thumb="#thumb-landing-banner-web" class="btn btn-primary rounded-0"><i class="fa-solid fa-pencil"></i> {{ button_edit }}</button>
+                    <button type="button" data-oc-toggle="clear" data-oc-target="#input-landing-banner-web" data-oc-thumb="#thumb-landing-banner-web" class="btn btn-warning rounded-0"><i class="fa-regular fa-trash-can"></i> {{ button_clear }}</button>
+                  </div>
+                </div>
+              </fieldset>
+              <fieldset>
+                <legend>{{ entry_landing_banner_mobile }}</legend>
+                <div class="border rounded d-inline-block" style="max-width: 400px;">
+                  <img src="{{ landing_banner_mobile_thumb }}" alt="" title="" id="thumb-landing-banner-mobile" data-oc-placeholder="{{ placeholder }}" class="img-fluid"/>
+                  <input type="hidden" name="landing_banner_mobile" value="{{ landing_banner_mobile }}" id="input-landing-banner-mobile"/>
+                  <div class="d-grid">
+                    <button type="button" data-oc-toggle="image" data-oc-target="#input-landing-banner-mobile" data-oc-thumb="#thumb-landing-banner-mobile" class="btn btn-primary rounded-0"><i class="fa-solid fa-pencil"></i> {{ button_edit }}</button>
+                    <button type="button" data-oc-toggle="clear" data-oc-target="#input-landing-banner-mobile" data-oc-thumb="#thumb-landing-banner-mobile" class="btn btn-warning rounded-0"><i class="fa-regular fa-trash-can"></i> {{ button_clear }}</button>
+                  </div>
+                </div>
+              </fieldset>
+            </div>
+          </div>
+          <input type="hidden" name="campaign_id" value="{{ campaign_id }}" id="input-campaign-id"/>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+<script type="text/javascript"><!--
+var category_row = {{ campaign_category_rows|length }};
+var manufacturer_row = {{ campaign_manufacturer_rows|length }};
+
+$('#input-category').autocomplete({
+    'source': function(request, response) {
+        $.ajax({
+            url: 'index.php?route=catalog/category.autocomplete&user_token={{ user_token }}&filter_name=' + encodeURIComponent(request),
+            dataType: 'json',
+            success: function(json) {
+                response($.map(json, function(item) {
+                    return {
+                        label: item['name'],
+                        value: item['category_id']
+                    }
+                }));
+            }
+        });
+    },
+    'select': function(item) {
+        $('#input-category').val('');
+
+        $('#campaign-category-' + item['value']).remove();
+
+        html = '<tr id="campaign-category-' + item['value'] + '">';
+        html += '  <td>' + item['label'] + '<input type="hidden" name="campaign_category_row[' + category_row + '][category_id]" value="' + item['value'] + '"/></td>';
+        html += '  <td><input type="text" name="campaign_category_row[' + category_row + '][sort_order]" value="0" class="form-control form-control-sm"/></td>';
+        html += '  <td class="text-end"><button type="button" class="btn btn-danger btn-sm"><i class="fa-solid fa-minus-circle"></i></button></td>';
+        html += '</tr>';
+
+        $('#campaign-category tbody').append(html);
+
+        category_row++;
+    }
+});
+
+$('#campaign-category').on('click', '.btn', function() {
+    $(this).closest('tr').remove();
+});
+
+$('#input-manufacturer').autocomplete({
+    'source': function(request, response) {
+        $.ajax({
+            url: 'index.php?route=catalog/manufacturer.autocomplete&user_token={{ user_token }}&filter_name=' + encodeURIComponent(request),
+            dataType: 'json',
+            success: function(json) {
+                response($.map(json, function(item) {
+                    return {
+                        label: item['name'],
+                        value: item['manufacturer_id']
+                    }
+                }));
+            }
+        });
+    },
+    'select': function(item) {
+        $('#input-manufacturer').val('');
+
+        $('#campaign-manufacturer-' + item['value']).remove();
+
+        html = '<tr id="campaign-manufacturer-' + item['value'] + '">';
+        html += '  <td>' + item['label'] + '<input type="hidden" name="campaign_manufacturer_row[' + manufacturer_row + '][manufacturer_id]" value="' + item['value'] + '"/></td>';
+        html += '  <td><input type="text" name="campaign_manufacturer_row[' + manufacturer_row + '][sort_order]" value="0" class="form-control form-control-sm"/></td>';
+        html += '  <td class="text-end"><button type="button" class="btn btn-danger btn-sm"><i class="fa-solid fa-minus-circle"></i></button></td>';
+        html += '</tr>';
+
+        $('#campaign-manufacturer tbody').append(html);
+
+        manufacturer_row++;
+    }
+});
+
+$('#campaign-manufacturer').on('click', '.btn', function() {
+    $(this).closest('tr').remove();
+});
+
+$('textarea[data-oc-toggle=\'ckeditor\']').ckeditor({
+    language: '{{ ckeditor|escape('js') }}'
+});
+//--></script>
+{{ footer }}

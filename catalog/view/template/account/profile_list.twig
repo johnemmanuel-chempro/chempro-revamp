@@ -1,0 +1,87 @@
+<style>
+.page-title.text-primary {
+  color:#035090 !important;
+}
+</style>
+
+{{ header }}
+<div id="account-profile" class="container">
+  <ul class="breadcrumb">
+    {% for breadcrumb in breadcrumbs %}
+    <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+    {% endfor %}
+  </ul>
+  {% if success %}
+  <div class="alert alert-success alert-dismissible"><i class="fa fa-check-circle"></i> {{ success }}</div><br>
+  {% endif %}
+  <div class="row">{{ column_left }}
+    {% if column_left and column_right %}
+    {% set class = 'col-sm-6' %}
+    {% elseif column_left or column_right %}
+    {% set class = 'col-sm-9' %}
+    {% else %}
+    {% set class = 'col-sm-12' %}
+    {% endif %}
+    <div id="content" class="{{ class }}">
+      <h1 class="account-title-blue">{{ text_profile }}</h1>
+	    {{ content_top }}
+      {% if profiles|length > 0 %}
+      <div class="table-responsive">
+        <table class="table table-bordered table-hover">
+          <thead>
+            <tr>
+              {% if profile_type == 'patient' %}
+              <th class="text-left fs-6">Name</th>
+              <th class="text-left fs-6">Date of Birth</th>
+              <th class="text-left fs-6">Gender</th>
+              <th class="text-left fs-6">Address</th>
+              <th class="text-right fs-6">Actions</th>
+              {% else %}
+              {# profile_type == 'pet' #}
+              <th class="text-left fs-6">Name</th>
+              <th class="text-left fs-6">Gender</th>
+              <th class="text-left fs-6">Animal Type</th>
+              <th class="text-right fs-6">Actions</th>
+              {% endif %}
+            </tr>
+          </thead>
+          {% for result in profiles %}
+          <tbody>
+            <tr>
+              {% if profile_type == 'patient' %}
+              <td class="text-left fs-6">{{ result.name }}</td>
+              <td class="text-left fs-6">{{ result.date_of_birth }}</td>
+              <td class="text-left fs-6">{{ result.gender }}</td>
+              <td class="text-left fs-6">{{ result.address }}</td>
+              {% else %}
+              <td class="text-left text-capitalize fs-6">{{ result.pet_name }}</td>
+              <td class="text-left text-capitalize fs-6">{{ result.gender ? result.gender : '-' }}</td>
+              <td class="text-left text-capitalize fs-6">{{ result.pet_animal_type }}</td>
+              {% endif %}
+              <td class="text-right patient-profile-actions">
+                <a href="{{ result.update }}" data-toggle="tooltip" title="Edit" class="btn btn-sm btn-primary"><i class="fa fa-pencil"></i></a>
+                <a href="{{ result.delete }}" data-toggle="tooltip" title="Remove" class="btn btn-sm btn-danger"><i class="fa fa-times"></i></a>
+              </td>
+            </tr>
+          </tbody>
+          {% endfor %}
+        </table>
+      </div>
+      {% else %}
+      <p>{{ text_profile_empty }}</p>
+      {% endif %}
+      <br>
+      <div class="d-flex justify-content-between">
+        <div class="me-auto">
+          <a href="{{ back }}" class="btn btn-light">{{ button_back }}</a>
+        </div>
+        <div class="ms-auto">
+          <a href="{{ add }}" class="btn btn-primary">{{ button_new_profile }}</a>
+        </div>
+      </div>
+      {{ content_bottom }}
+    </div>
+    {{ column_right }}
+  </div>
+</div>
+{{ footer }}

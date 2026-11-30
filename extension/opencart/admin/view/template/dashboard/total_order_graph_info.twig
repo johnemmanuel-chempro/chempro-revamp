@@ -1,0 +1,181 @@
+<div class="card mb-3">
+  <div class="card-header">
+    <div class="float-end"><a href="#" class="dropdown-toggle" data-bs-toggle="dropdown"><i class="fa-regular fa-calendar"></i> <i class="fa-solid fa-caret-down"></i></a>
+      <div id="range-total-order-graph" class="dropdown-menu dropdown-menu-end">
+        <a href="day" class="dropdown-item">{{ text_day }}</a>
+        <a href="week" class="dropdown-item active">{{ text_week }}</a>
+        <a href="last_week" class="dropdown-item">{{ text_last_week }}</a>
+        <a href="month" class="dropdown-item">{{ text_month }}</a>
+        <a href="year" class="dropdown-item">{{ text_year }}</a>
+      </div>
+    </div>
+    <i class="fa-solid fa-chart-column"></i> {{ heading_title }}
+  </div>
+  <div class="card-body">
+    <p class="small text-muted mb-2" id="chart-total-order-graph-period" aria-live="polite"></p>
+    <div id="chart-total-order-graph" style="width: 100%; height: 260px;"></div>
+  </div>
+</div>
+
+<script type="text/javascript" src="view/javascript/jquery/flot/jquery.flot.js"></script>
+<script type="text/javascript" src="view/javascript/jquery/flot/jquery.flot.resize.min.js"></script>
+<script type="text/javascript"><!--
+$('#range-total-order-graph a').on('click', function(e) {
+    e.preventDefault();
+
+    $(this).parent().find('a').removeClass('active');
+
+    $(this).addClass('active');
+
+    $.ajax({
+        type: 'get',
+        url: 'index.php?route=extension/opencart/dashboard/total_order_graph.chart&user_token={{ user_token }}&range=' + $(this).attr('href'),
+        dataType: 'json',
+        success: function(json) {
+            if (typeof json['order'] == 'undefined') {
+                return false;
+            }
+
+            var periodEl = $('#chart-total-order-graph-period');
+
+            if (typeof json['period_filter'] !== 'undefined' && json['period_filter'] !== '' && typeof json['period_dates'] !== 'undefined' && json['period_dates'] !== '') {
+                periodEl.text(json['period_filter'] + ' · ' + json['period_dates']);
+            } else {
+                periodEl.text('');
+            }
+
+            function formatWithCommas(v, dp) {
+                var n = parseFloat(v);
+                if (isNaN(n)) {
+                    n = 0;
+                }
+                var neg = n < 0;
+                n = Math.abs(n);
+                var fixed = n.toFixed(dp);
+                var parts = fixed.split('.');
+                parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+                return (neg ? '-' : '') + parts.join('.');
+            }
+
+            var option = {
+                shadowSize: 0,
+                colors: ['#1065D2'],
+                bars: {
+                    show: true,
+                    fill: true,
+                    lineWidth: 1,
+                    align: 'center'
+                },
+                grid: {
+                    backgroundColor: '#FFFFFF',
+                    hoverable: true
+                },
+                points: {
+                    show: false
+                },
+                xaxis: {
+                    show: true,
+                    ticks: json['xaxis'],
+                    tickLength: 0
+                },
+                yaxis: {
+                    min: 0,
+                    tickDecimals: 0,
+                    tickFormatter: function(val) {
+                        return formatWithCommas(val, 0);
+                    }
+                },
+                hooks: {
+                    draw: [function(plot, ctx) {
+                        var series = plot.getData()[0];
+
+                        if (!series || !series.data || !series.data.length) {
+                            return;
+                        }
+
+                        var bw = (series.bars && series.bars.barWidth != null) ? series.bars.barWidth : 1;
+                        var align = (series.bars && series.bars.align) ? series.bars.align : 'left';
+
+                        ctx.save();
+                        ctx.font = '11px sans-serif';
+                        ctx.fillStyle = '#333';
+                        ctx.textAlign = 'center';
+                        ctx.textBaseline = 'bottom';
+
+                        $.each(series.data, function(i, item) {
+                            var y = item[1];
+
+                            if (y === null || y === undefined || isNaN(y)) {
+                                return;
+                            }
+
+                            var v = parseFloat(y);
+
+                            if (v === 0) {
+                                return;
+                            }
+
+                            var x = item[0];
+                            var x0;
+                            var x1;
+
+                            if (align === 'center') {
+                                x0 = x - bw / 2;
+                                x1 = x + bw / 2;
+                            } else if (align === 'right') {
+                                x0 = x - bw;
+                                x1 = x;
+                            } else {
+                                x0 = x;
+                                x1 = x + bw;
+                            }
+
+                            var pLeft = plot.pointOffset({x: x0, y: 0});
+                            var pRight = plot.pointOffset({x: x1, y: 0});
+                            var labelX = (pLeft.left + pRight.left) / 2;
+                            var posTop = plot.pointOffset({x: x, y: v});
+
+                            var label = formatWithCommas(Math.round(v), 0);
+
+                            ctx.fillText(label, labelX, posTop.top - 4);
+                        });
+
+                        ctx.restore();
+                    }]
+                }
+            }
+
+            $.plot('#chart-total-order-graph', [json['order']], option);
+
+            $('#chart-total-order-graph').bind('plothover', function(event, pos, item) {
+                $('.tooltip').remove();
+
+                if (item) {
+                    var element = document.querySelector("#chart-total-order-graph");
+                    var rect = element.getBoundingClientRect();
+                    var elementTop = rect.top + window.scrollY;
+                    var elementLeft = rect.left + window.scrollX;
+
+                    $('<div id="tooltip-total-order-graph" class="tooltip top show"><div class="tooltip-arrow"></div><div class="tooltip-inner">' + formatWithCommas(Math.round(item.datapoint[1]), 0) + '</div></div>').prependTo('#chart-total-order-graph');
+
+                    $('#tooltip-total-order-graph').css({
+                        position: 'absolute',
+                        top: (elementTop - item.pageY) + 50,
+                        left: (item.pageX - elementLeft),
+                        pointer: 'cursor'
+                    }).fadeIn('slow');
+
+                    $('#chart-total-order-graph').css('cursor', 'pointer');
+                } else {
+                    $('#chart-total-order-graph').css('cursor', 'auto');
+                }
+            });
+        },
+        error: function(xhr, ajaxOptions, thrownError) {
+            console.log(thrownError + "\r\n" + xhr.statusText + "\r\n" + xhr.responseText);
+        }
+    });
+});
+
+$('#range-total-order-graph a.active').trigger('click');
+//--></script>

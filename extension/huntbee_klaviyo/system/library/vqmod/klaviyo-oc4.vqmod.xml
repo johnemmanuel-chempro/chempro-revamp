@@ -1,0 +1,237 @@
+<?xml version="1.0" encoding="utf-8"?>
+<modification>
+    <id>Klaviyo</id>
+	<version>3.0.0</version>
+	<vqmver required="true">2.6.6</vqmver>
+	<author>HuntBee OpenCart Services</author>
+	<link>https://www.huntbee.com/</link>
+	<info>Klaviyo integration</info>
+
+	<file path="catalog/controller/product/product.php">
+		<operation>
+            <search><![CDATA[$results = $this->model_catalog_product->getSubscriptions($product_id);]]></search>
+            <add position="before"><![CDATA[
+				// HUNTBEE KLAVIYO Viewed Product WEB TRACKING 
+				$this->load->model('extension/huntbee_klaviyo/analytics/klaviyo');
+				
+				if ($this->config->get('analytics_klaviyo_enable_tracking')) {
+				    $klaviyo_product_title      = html_entity_decode($product_info['name']);
+				    $klaviyo_product_id         = (int)$this->request->get['product_id'];
+				    $klaviyo_product_image_url  = $data['popup'];
+				    $klaviyo_product_url        = $this->url->link('product/product', 'product_id=' . (int)$klaviyo_product_id);
+				    $klaviyo_product_brand      = !empty($product_info['manufacturer']) ? html_entity_decode($product_info['manufacturer']) : '';
+				    $klaviyo_product_price      = $this->tax->calculate((float)$product_info['price'], $product_info['tax_class_id'], $this->config->get('config_tax'));
+					$klaviyo_product_price      = number_format($klaviyo_product_price, 2, '.', '');
+				    $klaviyo_product_category   = $this->model_extension_huntbee_klaviyo_analytics_klaviyo->getProductCategoryNames($klaviyo_product_id);
+				    
+				    $item = array(
+        				'ProductName' 			=> $klaviyo_product_title,
+        				'ProductID' 			=> $klaviyo_product_id,
+        				'Categories'			=> $klaviyo_product_category,
+        				'ImageURL' 				=> $klaviyo_product_image_url,
+        				'URL' 					=> $klaviyo_product_url,
+        				'Brand' 				=> $klaviyo_product_brand,
+        				'Price' 				=> $klaviyo_product_price
+        			);
+				    
+				    $trackViewedItem = array(
+        				'Title' 		=> $klaviyo_product_title,
+        				'ItemId' 		=> $klaviyo_product_id,
+        				'Categories'	=> $klaviyo_product_category,
+        				'ImageUrl' 		=> $klaviyo_product_image_url,
+        				'Url' 			=> $klaviyo_product_url,
+        				'Metadata'      => array(
+				                            'Brand' => $klaviyo_product_brand,
+				                            'Price' => $klaviyo_product_price
+				                            )
+        			);
+				    
+				    //$data['klaviyo_product_category'] = json_encode($klaviyo_product_category);
+				    
+				    $code = '';
+				    $code .= '<script type="text/javascript">';
+			        $code .= ' klaviyo.push(["track", "Viewed Product", '.json_encode($item).' ]);';
+			        $code .= 'klaviyo.push(["trackViewedItem", '.json_encode($trackViewedItem).' ]);';
+			        $code .= '</script>';
+			        
+				    $data['klaviyo_tracking'] = $code;
+				}else{
+				    $data['klaviyo_tracking'] = false;
+				}
+				
+				]]>
+            </add>
+            </operation>
+		</file>
+		
+		<file path="catalog/controller/product/category.php">
+			<operation>
+                <search><![CDATA[$this->response->setOutput($this->load->view('product/category', $data));]]></search>
+                <add position="before"><![CDATA[
+				// HUNTBEE KLAVIYO Viewed Product WEB TRACKING 
+				$this->load->model('extension/huntbee_klaviyo/analytics/klaviyo');
+				
+				if ($this->config->get('analytics_klaviyo_enable_tracking')) {
+				    $klaviyo_category_title      = html_entity_decode($category_info['name']); 
+				    $klaviyo_category_id         = (int)$category_info['category_id'];
+				    $klaviyo_category_image_url  = (isset($data['thumb']))? $data['thumb'] : '';
+				    $klaviyo_category_url        = $this->url->link('product/category', 'path=' . (int)$klaviyo_category_id);
+				   
+				    
+				    $item = array(
+        				'CategoryName' 			=> $klaviyo_category_title,
+        				'CategoryID' 			=> $klaviyo_category_id,
+        				'ImageURL' 				=> $klaviyo_category_image_url,
+        				'URL' 					=> $klaviyo_category_url
+        			);
+				    
+				    $code = '';
+				    $code .= '<script type="text/javascript">';
+			        $code .= 'klaviyo.push(["track", "Viewed Category", '.json_encode($item).' ]);';
+			        
+			        $code .= '</script>';
+			        
+				    $data['klaviyo_tracking'] = $code;
+				}else{
+				    $data['klaviyo_tracking'] = false;
+				}
+				
+				]]>
+                </add>
+            </operation>
+		</file>
+		
+		<file path="catalog/view/template/product/category.twig">
+			<operation>
+                <search><![CDATA[{{ footer }}]]></search>
+                <add position="before"><![CDATA[
+    				<!-- HUNTBEE KLAVIYO : Viewed Category WEB TRACKING -->
+    				{% if (klaviyo_tracking is defined) %} 
+    					{{ klaviyo_tracking }} 
+    				{% endif %}
+					]]>
+                </add>
+            </operation>
+		</file>		
+		
+		<file path="catalog/view/template/product/product.twig">
+			<operation>
+                <search><![CDATA[{{ footer }}]]></search>
+                <add position="before"><![CDATA[
+				<!-- HUNTBEE KLAVIYO Viewed Product WEB TRACKING -->
+				{% if (klaviyo_tracking is defined) %} 
+					{{ klaviyo_tracking }} 
+				{% endif %} 
+				
+			    <!-- HUNTBEE KLAVIYO ADDED TO CART TRACKING -->
+				<script type="text/javascript">
+			    function klaviyoAddedtoCart(){
+			        var quantity = $('input[name="quantity"]').val();
+			        varklaviyo = klaviyo || [];
+			        $.ajax({
+            		    url: 'index.php?route=module/klaviyo/added_to_cart&product_id={{ product_id }}&quantity='+quantity,
+            	    	type: 'post',
+            		    dataType: 'json',
+            		    success: function(json) {
+            		        if (json['klaviyo_addtocart_items']) {
+                		        console.log(json['klaviyo_addtocart_items']);
+                		        klaviyo.push(["track", "Added to Cart", json['klaviyo_addtocart_items']]);
+                		    }
+            		    }
+                    });
+			    }
+				</script>
+				]]>
+                </add>
+            </operation>
+            
+            <operation>
+                <search><![CDATA[$('#header-cart').load('index.php?route=common/cart.info');]]></search>
+                <add position="before"><![CDATA[klaviyoAddedtoCart();]]></add>
+            </operation>
+		</file>
+		
+		<!-- started checkout -->
+		<file path="catalog/view/template/checkout/checkout.twig">
+			<operation>
+                <search><![CDATA[{{ footer }}]]></search>
+                <add position="before"><![CDATA[
+    				<!-- HUNTBEE KLAVIYO : Started Checkout -->
+    				<script type="text/javascript">
+				    $.ajax({
+						url: 'index.php?route=module/klaviyo/started_checkout',
+						type: 'post',
+						dataType: 'json',
+						success: function(json) {
+								console.log(json['started_checkout']);
+								klaviyo.push(["track", "Started Checkout", json['started_checkout']]);
+						}
+					});
+    				</script>
+					]]>
+                </add>
+            </operation>
+		</file>
+		
+		<!-- Searched Site --> 
+		
+		<file path="catalog/controller/product/search.php">
+			<operation>
+                <search><![CDATA[$this->response->setOutput($this->load->view('product/search', $data));]]></search>
+                <add position="before"><![CDATA[
+				// HUNTBEE KLAVIYO SEARCH SITE TRACKING 
+
+				if ($this->config->get('analytics_klaviyo_enable_tracking') and $search != '') {
+				    $this->load->model('extension/huntbee_klaviyo/analytics/klaviyo');
+
+				    $item = array(
+        				'SearchTerm' 			=> $search,
+        				'ReturnedResults' 		=> (isset($product_total))? $product_total : 0
+        			);
+				    
+				    $code = '';
+				    $code .= '<script type="text/javascript">';
+			        $code .= ' klaviyo.push(["track", "Searched Site", '.json_encode($item).' ]);';
+			        $code .= '</script>';
+			        
+				    $data['klaviyo_tracking'] = $code;
+				}else{
+				    $data['klaviyo_tracking'] = false;
+				}
+				
+				]]>
+                </add>
+            </operation>
+		</file>
+		
+		<file path="catalog/view/template/product/search.twig">
+			<operation>
+                <search><![CDATA[{{ footer }}]]></search>
+                <add position="before"><![CDATA[
+    				<!-- HUNTBEE KLAVIYO : Search WEB TRACKING -->
+    				{% if (klaviyo_tracking is defined) %} 
+    					{{ klaviyo_tracking }} 
+    				{% endif %}
+					]]>
+                </add>
+            </operation>
+		</file>
+		
+		<!-- placed order -->
+		
+		<file path="catalog/controller/checkout/success.php">
+        <operation>
+            <search><![CDATA[$this->cart->clear();]]></search>
+            <add position="after"><![CDATA[
+                //KLAVIYO PLACED ORDER
+				if (isset($this->session->data['order_id'])) {
+					$order_id = $this->session->data['order_id'];
+					if ($this->config->get('analytics_klaviyo_enable_tracking')) {
+					    $this->load->model('extension/huntbee_klaviyo/analytics/klaviyo');
+					    $this->model_extension_huntbee_klaviyo_analytics_klaviyo->placed_order($order_id);
+					}
+				}
+			]]></add>
+        </operation>
+    </file>
+</modification>

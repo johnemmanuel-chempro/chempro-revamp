@@ -1,0 +1,81 @@
+<div class="pt-5 pb-5">
+  <div class="container my-4">
+    <h3 class="fw-bold mb-3">{{ module_title }}</h3>
+    {% if banners|length == 1 %} 
+      {% for banner in banners %}
+        <div class="page-banner">
+          <picture class="d-flex justify-content-center">
+              <source media="(max-width: 575.98px)" srcset="{{ banner.image_mobile }}">
+              <img src="{{ banner.image }}" alt="{{ banner.alt }}" class="img-fluid">
+          </picture>
+        </div> 
+      {% endfor %} 
+    {% else %}
+      <div id="swiper-subcategory-{{ module }}" class="swiper">
+        <div class="swiper-wrapper">
+          {% for banner in banners %}
+            <div class="swiper-slide text-center">
+              <a href="{{ banner.link }}">
+                <div class="d-flex align-items-center gap-3 px-4 py-3 rounded-3 banner-subcon-item">
+                  <picture class="flex-shrink-0">
+                    <source media="(max-width: 575.98px)" height="58" width="58" srcset="{{ banner.image_mobile }}">
+                    <img src="{{ banner.image }}" height="58" width="58" alt="{{ banner.alt }}" class="img-fluid banner-subcon-icon">
+                  </picture>
+                  <span class="fw-semibold banner-subcon-title">{{ banner.title }}</span>
+                </div>
+              </a>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+<script>
+ $(document).ready(function() {
+    pdLazySwiper('#swiper-subcategory-{{ module }}', {
+      slidesPerView: 6,
+      loop: true,
+      slidesPerView: 6,
+      autoHeight: false,
+    spaceBetween: 20,
+      effect: '{{ effect|escape('js') }}', //fade //flip
+      grabCursor: true, // Shows grab cursor on desktop
+      simulateTouch: true, // Enables mouse dragging
+      allowTouchMove: true, // Enables touch dragging
+      navigation: {
+        nextEl: '.swiper-button-next-subcat',
+        prevEl: '.swiper-button-prev-subcat',
+      },
+      autoplay:{
+            delay: {{ interval|escape('js') }},
+            disableOnInteraction: false,
+      },
+      pagination: {
+        el: '.swiper-pagination-subcat',
+        clickable: true,
+      },
+       breakpoints: {
+      0: {
+        slidesPerView: 2
+      },
+      576: {
+        slidesPerView: 2
+      },
+      768: {
+        slidesPerView: 3
+      },
+      992: {
+        slidesPerView: 4
+      },
+      1199: {
+        slidesPerView: 5
+      },
+      1400: {
+        slidesPerView: 6
+      }
+    }
+  });
+ });
+</script>

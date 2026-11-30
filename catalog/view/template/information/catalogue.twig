@@ -1,0 +1,254 @@
+{{ header }}
+<div class="relative">
+  {{ content_top }}
+  <div class="banner-breadcrumb">
+    <div class="container">
+      <ul class="breadcrumb"> {% for breadcrumb in breadcrumbs %} <li class="breadcrumb-item">
+          <a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a>
+        </li> {% endfor %} </ul>
+    </div>
+  </div>
+</div> 
+<div id="information-catalogue" class="container">
+  <div class="row">
+    <main id="content" class="col-12">
+      
+      <h1 class="mb-3">{{ heading_title }}</h1>
+
+      {{ description }}
+
+      {# DFLIP Styles #}
+      <link rel="stylesheet" href="catalog/view/javascript/dflip/css/themify-icons.min.css">
+      <link rel="stylesheet" href="catalog/view/javascript/dflip/css/dflip.min.css">
+
+      {% if catalogue_html %}
+        <div
+          id="catalogue_book"
+          class="_df_book my-4"
+          webgl="false"
+          source="{{ catalogue_html }}">
+        </div>
+      {% else %}
+      <div class="coming-soon-div d-block d-lg-flex text-center justify-content-center align-items-center">
+        <img
+          src="catalog/view/image/catalogue_not_available.png"
+          class="img-fluid my-4"
+          alt="Catalogue not available">
+        <h2 class="coming-soon">COMING SOON</h2>
+        <div class="text-justify">
+         <h5 class="fw-bold text-lg-start">Our latest catalogue is currently being prepared and will be available soon. We release a new catalogue on the second Wednesday of each month. Please check back shortly, or return to our homepage to continue shopping.</h5>
+        <div class="pt-3 text-lg-end"><a href="{{ continue }}" class="btn btn-primary"> Back to Home</a></div>
+        </div>
+       </div>
+      {% endif %}
+
+      <script src="catalog/view/javascript/dflip/js/dflip.min.js" defer></script>
+    
+    </main>
+
+  </div>
+</div>
+
+<script>
+        
+        var catalogueLoadProgress = 0;
+        var catalogueProgressTimer = null;
+
+        var option_catalogue_book = {
+          annotationClass: "pdf-link-class",
+          openPage: 0,
+          autoEnableOutline: false,
+          onCreate: function (app) {
+            var updateInfo = app.updateInfo.bind(app);
+
+            app.updateInfo = function (message) {
+              if (!/PDF|Loading/i.test(message || '')) {
+                return updateInfo(message);
+              }
+
+              if (catalogueProgressTimer) {
+                return;
+              }
+
+              catalogueLoadProgress = 1;
+              updateInfo('Loading PDF ' + catalogueLoadProgress + '% ...');
+
+              catalogueProgressTimer = setInterval(function () {
+                if (catalogueLoadProgress >= 95) {
+                  return;
+                }
+
+                catalogueLoadProgress += catalogueLoadProgress < 60 ? 4 : (catalogueLoadProgress < 85 ? 2 : 1);
+                catalogueLoadProgress = Math.min(95, catalogueLoadProgress);
+                updateInfo('Loading PDF ' + catalogueLoadProgress + '% ...');
+              }, 350);
+            };
+          },
+          onReady: function () {
+            if (catalogueProgressTimer) {
+              clearInterval(catalogueProgressTimer);
+              catalogueProgressTimer = null;
+            }
+          }
+        };
+
+        function add2cart(product_id){
+            $.ajax({
+                url: 'index.php?route=checkout/cart.add&language={{ language }}',
+                type: 'post',
+                data: {
+                    product_id: product_id,
+                    quantity: 1
+                },
+                dataType: 'json',
+                beforeSend: function () {
+                    $('#button-cart').prop('disabled', true);
+                },
+                complete: function () {
+                    $('#button-cart').prop('disabled', false);
+                    
+                },
+                success: function (json) {
+                    if (json['success']) {
+                        $('#alrt-message').html(`
+                            <div class="alert alert-success alert-dismissible fade show fs-6" role="alert">
+                                ${json.success}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                            </div>
+                        `);  
+
+                        $('#cart').load('index.php?route=common/cart.info&language={{ language }}');
+                    }
+                }
+            });
+        }
+
+        $('body').on("click",".pdf-link-class a",async function(e){
+            e.preventDefault();
+            var link = jQuery(this);
+            var href = link.attr("href");
+            var url = new URL(href);
+            var product_id = url.searchParams.get('product_id');
+
+            if (!product_id) {
+                return;
+            }
+
+            $.ajax({
+                url: 'index.php?route=information/catalogue.getProductByID',
+                type: 'GET',
+                dataType: 'json',
+                data: { product_id },
+
+                beforeSend() {
+                    console.log('Loading product info...');
+                },
+
+                success(data) {
+                    if (data.error) {
+                        Swal.fire('Error', data.error, 'error');
+                        return;
+                    }
+
+                    Swal.fire({
+                        width: 900,
+                        showConfirmButton: false,
+                        showCloseButton: true,
+                        customClass: { popup: 'p-0' },
+                        html: renderProductModal(data, product_id)
+                    });
+                },
+
+                error(xhr) {
+                    console.error('AJAX Error:', xhr.responseText);
+                }
+            });
+
+        /* ============================
+        HTML RENDER FUNCTIONS
+        ============================ */
+
+        function renderProductModal(data, product_id) {
+            return `
+            <div class="row g-3 p-3">
+                <div class="col-md-6">
+                    <img src="${escapeHtml(data.image)}" class="img-fluid rounded mb-3" alt="${escapeHtml(data.name)}">
+                </div>
+
+                <div class="col-md-6 text-start">
+                 <div class='mt-2' id="alrt-message"></div>
+                    <h4 class="mb-2">${escapeHtml(data.name)}</h4>
+                    <hr>
+
+                    <div class="mb-2">
+                        <span class="price-new">${data.price}</span> <s> ${data.retail_price} </s>
+                    </div>
+
+                    ${renderSavedPrice(data.saved_price)}
+
+                    ${renderRelatedProducts(data.related)}
+
+                    <div class="d-flex gap-2 mt-3">
+                        <a href="${data.href}" target="_blank" class="btn btn-primary flex-fill"> <i class="fa fa-eye"></i> View Product </a>
+                        <button class="btn btn-primary flex-fill" onclick="add2cart(${data.product_id})"> <i class="fa fa-shopping-cart"></i> Add To Cart </button>
+                    </div>
+                   
+                </div>
+            </div>
+            `;
+        }
+
+        
+
+        function renderSavedPrice(saved_price) {
+            if (!saved_price) return '';
+
+            return `
+            <div class="save-badge mt-2">
+                <span class="save-label">SAVE</span>
+                <span class="save-amount">${saved_price}</span>
+            </div>`;
+        }
+
+        function renderRelatedProducts(related) {
+            if (!related || !related.length) return '';
+
+            return `
+            <div class="card mt-3">
+                <div class="card-body overflow-auto" style="max-height:200px">
+                    ${related.map(p => `
+                        <div class="row g-2 align-items-center mb-2">
+                            <div class="col-3">
+                                <img src="${escapeHtml(p.image)}"
+                                    class="img-fluid rounded">
+                            </div>
+                            <div class="col-6">
+                                <small>${escapeHtml(p.name)}</small>
+                            </div>
+                            <div class="col-3 text-end">
+                            
+                                <button class="btn btn-primary btn-sm p-0" style='width:100%; padding:0!important;' onclick="add2cart(${p.product_id})"> Add </button>
+                                <a href=${p.href} target="_blank" class="btn btn-link btn-sm p-0 d-block"> View </a>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            </div>`;
+        }
+
+        function escapeHtml(text) {
+            if (!text) return '';
+            return text.toString().replace(/[&<>"']/g, function (m) {
+                return ({
+                    '&': '&amp;',
+                    '<': '&lt;',
+                    '>': '&gt;',
+                    '"': '&quot;',
+                    "'": '&#039;'
+                })[m];
+            });
+        }
+    });
+</script>
+
+{{ footer }}

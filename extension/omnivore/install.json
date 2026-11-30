@@ -1,0 +1,9 @@
+{
+    "name": "Omnivore-Opencart Connector",
+    "codename": "omni_oc_api_conn",
+    "license": "GPL",
+    "version": "1.0.0",
+    "author": "Web Dev",
+    "link": "",
+    "code": "omni_oc_api_conn"
+}

@@ -1,0 +1,311 @@
+<style>
+/* Status Labels */
+
+.badge-pmtpend,
+.label-pmtpend {
+    background: #BB30B5;
+}
+
+.badge-success {
+    background: #8fbb6c;
+}
+
+.badge-info{
+  background: #6c757d;
+}
+
+.badge-default{
+  background: #e3503e;
+}
+
+.badge-pend,
+.label-pend {
+    background: #f0ad4e;
+}
+
+.badge-processing,
+.label-processing {
+    background: #E01B9F;
+}
+
+.badge-processed,
+.label-processed {
+    background: #FF0AF3;
+}
+
+.badge-oos,
+.label-oos {
+    background-color: #f38733;
+}
+
+.badge-dispatched,
+.label-dispatched {
+    background: #73E01B;
+}
+
+.badge-new,
+.label-new {
+    background: #3093BB;
+}
+
+.badge-invoiced,
+.label-invoiced {
+    background-color: #5bc0de;
+}
+
+.badge-danger {
+    background-color: #e3503e;
+}
+
+.badge-pendlbl,
+.label-pendlbl {
+    background: #c73cd5;
+}
+
+.badge-awaiting-script,
+.label-awaiting-script {
+    background: #AF7C54;
+}
+
+.badge-consult-needed,
+.label-consult-needed {
+    background: #C7416D;
+}
+
+.badge-with-dispensary,
+.label-with-dispensary {
+    background: #E78183;
+}
+
+.badge-script-recv,
+.label-script-recv {
+    background: #97BB3E;
+}
+
+.badge-manifest,
+.label-manifest {
+    background-color: #9f5bde;
+}
+
+.badge-missing-stock,
+.label-missing-stock {
+    background: #D7A018;
+}
+
+.badge-out-of-stock,
+.label-out-of-stock {
+    background: #D77518;
+}
+
+.badge-customer-service,
+.label-customer-service {
+    background: #D7C018;
+}
+
+.badge-customer-pickup,
+.label-customer-pickup {
+    background: #336b2a;
+}
+
+#statusFigures .status-counts-menu {
+  max-height: 70vh;
+  overflow-y: auto;
+  min-width: 16rem;
+}
+
+#statusFigures .status-counts-menu .badge {
+  flex-shrink: 0;
+}
+
+</style>
+      {% set status_filter_color = {
+              'NEW': '#ff1cef',
+              'New': '#ff1cef',
+              'Awaiting Script': '#FFD54F',
+              'Script Received': '#7E57C2',
+              'Consult Needed': '#CE93D8',
+              'Consult Completed': '#66BB6A',
+              'Processing': '#1E88E5',
+              'Processed': '#2E7D32',
+              'Compounding': '#00897B',
+              'With Dispensary': '#3949AB',
+              'Goods Inward': '#29B6F6',
+              'Good Inward': '#29B6F6',
+              'Biogenic Order': '#5E35B1',
+              'Pending': '#FB8C00',
+              'Pending Bank Transfer': '#EF6C00',
+              'Incomplete': '#a0a0a0',
+              'Under Review': '#8E24AA',
+              'Ready to Pickup': '#43A047',
+              'Complete': '#00c30f',
+              'Invoiced': '#26A69A',
+              'Cancelled': '#C62828',
+              'Out of Stock': '#E53935',
+              'Refunded': '#000',
+              'Partial Refunded': '#F06292',
+              'Medicinal Cannabis Recall': '#6D4C41',
+              'Abandoned': '#444444',
+              'Processed & Print': '#722f37',
+      } %}
+      <div id="statusFigures" class="mb-3">
+        <div class="dropdown d-inline-block">
+          <button class="btn {% if active_status_filter_name %}btn-outline-primary{% else %}btn-outline-primary{% endif %} dropdown-toggle" type="button" id="orderStatusCountsDropdown" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">
+            <i class="fa-solid fa-filter me-1"></i>
+            {% if active_status_filter_name %}
+              <span class="text-body-secondary">{{ entry_order_status }}:</span>
+              <span class="fw-semibold badge" style="background: {{ status_filter_color[active_status_filter_name] ?? '#444444' }}">{{ active_status_filter_name }}</span>
+            {% else %}
+              {{ entry_order_status }}
+            {% endif %}
+          </button>
+          <ul class="dropdown-menu dropdown-menu-start status-counts-menu" aria-labelledby="orderStatusCountsDropdown">
+            <li><a class="dropdown-item{% if not filter_order_status_id_set %} active{% endif %}" href="{{ all }}"{% if not filter_order_status_id_set %} aria-current="true"{% endif %}>All</a></li>
+            <li><hr class="dropdown-divider"></li>
+            {% for status in order_statuses_count %}
+            {% set badge_class = {
+                    'NEW': '#ff1cef',
+                    'New': '#ff1cef',
+                    'Awaiting Script': '#FFD54F',
+                    'Script Received': '#7E57C2',
+                    'Consult Needed': '#CE93D8',
+                    'Consult Completed': '#66BB6A',
+                    'Processing': '#1E88E5',
+                    'Processed': '#2E7D32',
+                    'Compounding': '#00897B',
+                    'With Dispensary': '#3949AB',
+                    'Goods Inward': '#29B6F6',
+                    'Biogenic Order': '#5E35B1',
+                    'Pending': '#FB8C00',
+                    'Pending Bank Transfer': '#EF6C00',
+                    'Incomplete': '#a0a0a0',
+                    'Under Review': '#8E24AA',
+                    'Ready to Pickup': '#43A047',
+                    'Complete': '#00c30f',
+                    'Invoiced': '#26A69A',
+                    'Cancelled': '#C62828',
+                    'Out of Stock': '#E53935',
+                    'Refunded': '#000',
+                    'Partial Refunded': '#F06292',
+                    'Medicinal Cannabis Recall': '#6D4C41',
+                    'Processed & Print': '#722f37',
+
+            }[status.order_status] ?? '#444444' %}
+            <li>
+              <a class="dropdown-item d-flex justify-content-between align-items-center gap-2{% if filter_order_status_id_set and filter_order_status_id != 0 and status.order_status_id == filter_order_status_id %} active{% endif %}" href="{{ status.filter }}"{% if filter_order_status_id_set and filter_order_status_id != 0 and status.order_status_id == filter_order_status_id %} aria-current="true"{% endif %}>
+                <span class="text-truncate" title="{{ status.order_status }}">{{ status.order_status }}</span>
+                <span class="badge" style="background: {{ badge_class }}">{{ status.total }}</span>
+              </a>
+            </li>
+            {% endfor %}
+            <li><hr class="dropdown-divider"></li>
+            <li><a class="dropdown-item{% if filter_order_status_id_set and filter_order_status_id == 0 %} active{% endif %}" href="{{ abandoned }}"{% if filter_order_status_id_set and filter_order_status_id == 0 %} aria-current="true"{% endif %}>View all Abandoned</a></li>
+          </ul>
+        </div>
+      </div>
+<form id="form-order" method="post" data-oc-load="{{ action }}" data-oc-target="#order">
+  <div class="table-responsive">
+    <table class="table table-bordered table-hover">
+      <thead>
+        <tr>
+          <th class="text-center" style="width: 1px;"><input type="checkbox" onclick="$('input[name*=\'selected\']').trigger('click');" class="form-check-input"/></th>
+          <th class="text-end" style="width: 1px;"><a href="{{ sort_order }}"{% if sort == 'o.order_id' %} class="{{ order|lower }}"{% endif %}>{{ column_order_id }}</a></th>
+          <th style="width: 35%"><a href="{{ sort_customer }}"{% if sort == 'customer' %} class="{{ order|lower }}"{% endif %}>{{ column_customer }}</a></th>
+          <th class="text-center"><a href="{{ sort_status }}"{% if sort == 'order_status' %} class="{{ order|lower }}"{% endif %}>{{ column_status }}</a></th>
+          <th class="text-end d-none d-lg-table-cell"><a href="{{ sort_total }}"{% if sort == 'o.total' %} class="{{ order|lower }}"{% endif %}>{{ column_total }}</a></th>
+          <th class="d-none d-lg-table-cell"><a href="{{ sort_date_added }}"{% if sort == 'o.date_added' %} class="{{ order|lower }}"{% endif %}>{{ column_date_added }}</a></th>
+          <th class="text-center"><a href="{{ sort_total }}"{% if sort == 'o.total' %} class="{{ order|lower }}"{% endif %}> Method </th> 
+          <th class="text-end">{{ column_action }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% if orders %}
+          {% for order in orders %}
+            <tr data-order-status-id="{{ order.order_status_id }}" data-prescription-product-count="{{ order.prescription_product_count }}" data-is-store-pickup="{{ order.is_store_pickup ? '1' : '0' }}" data-is-express="{{ order.is_express ? '1' : '0' }}">
+              <td class="text-center"><input type="checkbox" name="selected[]" value="{{ order.order_id }}" class="form-check-input"/><input type="hidden" name="shipping_method[]" value="{% if order.shipping_method %}1{% else %}0{% endif %}"/></td>
+              <td class="text-end"><a href="{{ order.link }}"> {{ order.order_id }} </a></td>
+              <td>
+              {% if order.order_script_on_file_count > 0 %}  
+              <span class="badge bg-secondary float-end"
+                data-bs-toggle="tooltip"
+                title="The customers script is on file">
+                <i class="fa fa-file-archive fs-5"></i>
+              </span>
+              {% endif %}
+              {% if order.prescription_product_count > 0 %}
+              <span class="badge bg-danger float-end me-1"
+                    data-bs-toggle="tooltip"
+                    title="This order contains dispensary items">
+                  <i class="fa fa-user-md fs-5"></i>
+              </span>
+              {% endif %}
+              
+              {{ order.customer }} <br/> <small>{{ order.shipping_method }}</small><br/>{% if order.guest_checkout == 0 %} <small style="background:#9cecff;">[ Guest Order ]</small>{% endif %}</td>
+              <td class="text-center">
+                  {% set row_badge_color = {
+                    'NEW': '#ff1cef',
+                    'New': '#ff1cef',
+                    'Awaiting Script': '#FFD54F',
+                    'Script Received': '#7E57C2',
+                    'Consult Needed': '#CE93D8',
+                    'Consult Completed': '#66BB6A',
+                    'Processing': '#1E88E5',
+                    'Processed': '#2E7D32',
+                    'Compounding': '#00897B',
+                    'With Dispensary': '#3949AB',
+                    'Good Inward': '#29B6F6',
+                    'Biogenic Order': '#5E35B1',
+                    'Pending': '#FB8C00',
+                    'Pending Bank Transfer': '#EF6C00',
+                    'Incomplete': '#a0a0a0',
+                    'Under Review': '#8E24AA',
+                    'Ready to Pickup': '#43A047',
+                    'Complete': '#00c30f',
+                    'Invoiced': '#26A69A',
+                    'Cancelled': '#C62828',
+                    'Out of Stock': '#E53935',
+                    'Refunded': '#000',
+                    'Partial Refunded': '#F06292',
+                    'Medicinal Cannabis Recall': '#6D4C41',
+                    'Processed & Print': '#722f37',
+                  }[order.order_status] ?? '#444444' %}
+                  <span class='badge' style='background: {{ row_badge_color }}'> {{ order.order_status }} </span>
+                
+              </td>
+              <td class="text-end d-none d-lg-table-cell">{{ order.total }}</td>
+              <td class="d-none d-lg-table-cell">{{ order.date_added }}</td>
+             <td class="text-center">{{ order.payment_image }}</td>
+              <td class="text-end">   
+              {% if order.is_store_pickup and order.order_status_id == '15' %}
+              <button type="button"
+                      class="btn btn-success btn-notify-ready"
+                      data-order-id="{{ order.order_id }}"
+                      data-bs-toggle="tooltip"
+                      title="Notify Customer - Ready to Collect">
+                  <i class="fa-solid fa-hand"></i>
+              </button>
+              {% endif %}
+              {% if order.order_status_id in ['1', '21'] %}
+                <button type="button"
+                        class="btn btn-success btn-mark-paid"
+                        data-order-id="{{ order.order_id }}"
+                        data-bs-toggle="tooltip"
+                        title="Mark Order as Paid">
+                    <i class="fa-solid fa-dollar-sign"></i>
+                </button>
+              {% endif %}
+              <a href="{{ order.view }}" target="_blank" data-bs-toggle="tooltip" title="{{ button_view }}" class="btn btn-primary"><i class="fa-solid fa-eye"></i></a></td>
+            </tr>
+          {% endfor %}
+        {% else %}
+          <tr>
+            <td class="text-center" colspan="9">{{ text_no_results }}</td>
+          </tr>
+        {% endif %}
+      </tbody>
+    </table>
+  </div>
+  <div class="row">
+    <div class="col-sm-6 text-start">{{ pagination }}</div>
+    <div class="col-sm-6 text-end">{{ results }}</div>
+  </div>
+</form>

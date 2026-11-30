@@ -1,0 +1,61 @@
+<style>
+   .text-primary {
+      color: #035090 !important;
+    }
+</style>
+
+<script>
+    window.swalWarningPopupsQueue = window.swalWarningPopupsQueue || [];
+    window.swalWarningPopupsQueue.push(async function () {
+      var adultContentCategoryKey = '{{ adult_content_category_key }}';
+      var adultContentStorageKey = 'adult_content_accepted_' + adultContentCategoryKey;
+  
+      if (!adultContentCategoryKey) return true;
+      if (sessionStorage.getItem(adultContentStorageKey) === 'true') return true;
+  
+      const swal = Swal.mixin({
+        customClass: { confirmButton: "btn btn-primary", cancelButton: "btn btn-danger me-2" },
+        buttonsStyling: false
+      });
+  
+      const result = await swal.fire({
+        html: `
+          <p class="text-center fs-2 fw-bold text-primary" aria-hidden="true"><strong>SEXUAL WELLNESS</strong></p>
+          <p class="mb-3 fs-5" >
+            This page contains information related to <strong class="text-primary fw-bold">sexual devices and accessories</strong>,
+            including product images, reviews, and usage guides.
+          </p>
+          <p class="text-muted fs-5 mt-5">Please confirm that you wish to continue.</p>
+        `,
+        width: '650px',
+        icon: "warning",
+        showCancelButton: true,
+        confirmButtonText: "Yes, continue",
+        cancelButtonText: "No thanks, take me back",
+        reverseButtons: true,
+        allowOutsideClick: false,
+        allowEscapeKey: false,
+        allowEnterKey: false,
+        backdrop: 'rgba(0, 0, 0, 0.85)',
+        padding: '20px',
+        didOpen: (popup) => {
+          popup.setAttribute('aria-label', 'SEXUAL WELLNESS');
+          popup.removeAttribute('aria-labelledby');
+        },
+      });
+  
+      if (result.isConfirmed) {
+        sessionStorage.setItem(adultContentStorageKey, 'true');
+        return true;
+      }
+  
+      // stop queue + redirect/back
+      if (window.history.length > 1) {
+        window.history.back();
+      } else {
+        window.location.href = '/';
+      }
+      return false;
+    });
+  </script>
+  

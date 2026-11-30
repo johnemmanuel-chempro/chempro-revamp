@@ -1,0 +1,212 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="float-end">
+        <button type="submit" form="form-sfmc-journey" data-bs-toggle="tooltip" title="{{ button_save }}" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i></button>
+        <a href="{{ back }}" data-bs-toggle="tooltip" title="{{ button_back }}" class="btn btn-light"><i class="fa-solid fa-reply"></i></a>
+      </div>
+      <h1>{{ heading_title }}</h1>
+      <ol class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+          <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+        {% endfor %}
+      </ol>
+    </div>
+  </div>
+  <div class="container-fluid">
+    <div class="card">
+      <div class="card-header"><i class="fa-solid fa-pencil"></i> {{ text_edit }}</div>
+      <div class="card-body">
+        <form id="form-sfmc-journey" action="{{ save }}" method="post" data-oc-toggle="ajax">
+          <div class="row mb-3">
+            <label class="col-sm-2 col-form-label" for="input-status"><span data-bs-toggle="tooltip" title="{{ help_status }}">{{ entry_status }}</span></label>
+            <div class="col-sm-10">
+              <select name="module_opc_salesforce_sfmc_status" id="input-status" class="form-select">
+                {% if module_opc_salesforce_sfmc_status %}
+                <option value="1" selected="selected">{{ text_enabled }}</option>
+                <option value="0">{{ text_disabled }}</option>
+                {% else %}
+                <option value="1">{{ text_enabled }}</option>
+                <option value="0" selected="selected">{{ text_disabled }}</option>
+                {% endif %}
+              </select>
+            </div>
+          </div>
+
+          <div class="row mb-3 required">
+            <label class="col-sm-2 col-form-label" for="input-auth-url"><span data-bs-toggle="tooltip" title="{{ help_auth_url }}">{{ entry_auth_url }}</span></label>
+            <div class="col-sm-10">
+              <input type="text" class="form-control" id="input-auth-url" placeholder="{{ entry_auth_url }}" name="module_opc_salesforce_sfmc_auth_url" value="{{ module_opc_salesforce_sfmc_auth_url }}">
+              <div id="error-auth-url" class="invalid-feedback"></div>
+            </div>
+          </div>
+
+          <div class="row mb-3 required">
+            <label class="col-sm-2 col-form-label" for="input-rest-url"><span data-bs-toggle="tooltip" title="{{ help_rest_url }}">{{ entry_rest_url }}</span></label>
+            <div class="col-sm-10">
+              <input type="text" class="form-control" id="input-rest-url" placeholder="{{ entry_rest_url }}" name="module_opc_salesforce_sfmc_rest_url" value="{{ module_opc_salesforce_sfmc_rest_url }}">
+              <div id="error-rest-url" class="invalid-feedback"></div>
+            </div>
+          </div>
+
+          <div class="row mb-3 required">
+            <label class="col-sm-2 col-form-label" for="input-client-id">{{ entry_client_id }}</label>
+            <div class="col-sm-10">
+              <input type="text" class="form-control" id="input-client-id" placeholder="{{ entry_client_id }}" name="module_opc_salesforce_sfmc_client_id" value="{{ module_opc_salesforce_sfmc_client_id }}">
+              <div id="error-client-id" class="invalid-feedback"></div>
+            </div>
+          </div>
+
+          <div class="row mb-3 required">
+            <label class="col-sm-2 col-form-label" for="input-client-secret">{{ entry_client_secret }}</label>
+            <div class="col-sm-10">
+              <input type="password" class="form-control" id="input-client-secret" placeholder="{{ entry_client_secret }}" name="module_opc_salesforce_sfmc_client_secret" value="{{ module_opc_salesforce_sfmc_client_secret }}" autocomplete="new-password">
+              <div id="error-client-secret" class="invalid-feedback"></div>
+            </div>
+          </div>
+
+          <div class="row mb-3 required">
+            <label class="col-sm-2 col-form-label" for="input-event-definition-key"><span data-bs-toggle="tooltip" title="{{ help_event_definition_key }}">{{ entry_event_definition_key }}</span></label>
+            <div class="col-sm-10">
+              <input type="text" class="form-control" id="input-event-definition-key" placeholder="{{ entry_event_definition_key }}" name="module_opc_salesforce_sfmc_event_definition_key" value="{{ module_opc_salesforce_sfmc_event_definition_key }}">
+              <div id="error-event-definition-key" class="invalid-feedback"></div>
+            </div>
+          </div>
+
+          <div class="row mb-3">
+            <label class="col-sm-2 col-form-label" for="input-logging"><span data-bs-toggle="tooltip" title="{{ help_logging }}">{{ entry_logging }}</span></label>
+            <div class="col-sm-10">
+              <select name="module_opc_salesforce_sfmc_logging" id="input-logging" class="form-select">
+                {% if module_opc_salesforce_sfmc_logging %}
+                <option value="1" selected="selected">{{ text_enabled }}</option>
+                <option value="0">{{ text_disabled }}</option>
+                {% else %}
+                <option value="1">{{ text_enabled }}</option>
+                <option value="0" selected="selected">{{ text_disabled }}</option>
+                {% endif %}
+              </select>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="card mt-3">
+      <div class="card-header"><i class="fa-solid fa-vial"></i> {{ text_tools }}</div>
+      <div class="card-body">
+        <div class="row mb-3">
+          <label class="col-sm-2 col-form-label">{{ entry_test_auth }}</label>
+          <div class="col-sm-10">
+            <button type="button" id="button-test-auth" class="btn btn-primary">{{ button_test_auth }}</button>
+            <div class="form-text">{{ help_test_auth }}</div>
+          </div>
+        </div>
+
+        <div class="row mb-3">
+          <label class="col-sm-2 col-form-label" for="input-test-order-id">{{ entry_test_order_id }}</label>
+          <div class="col-sm-10">
+            <div class="input-group">
+              <input type="number" min="1" class="form-control" id="input-test-order-id" placeholder="{{ entry_test_order_id }}">
+              <button type="button" id="button-trigger-order" class="btn btn-primary">{{ button_trigger_order }}</button>
+            </div>
+            <div class="form-text">{{ help_trigger_order }}</div>
+          </div>
+        </div>
+
+        <div class="row mb-3">
+          <label class="col-sm-2 col-form-label">{{ entry_sfmc_cron }}</label>
+          <div class="col-sm-10">
+            <input type="text" class="form-control" value="{{ sfmc_cron_url }}" readonly>
+            <div class="form-text">{{ help_sfmc_cron }}</div>
+          </div>
+        </div>
+
+        <div class="row mb-3">
+          <label class="col-sm-2 col-form-label">{{ entry_abandoned_preview }}</label>
+          <div class="col-sm-10">
+            <input type="text" class="form-control" value="{{ abandoned_preview_url }}" readonly>
+            <div class="form-text">{{ help_abandoned_preview }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script type="text/javascript"><!--
+var sfmcTestAuthUrl = '{{ test_auth }}'.replaceAll('&amp;', '&');
+var sfmcTriggerOrderUrl = '{{ trigger_order }}'.replaceAll('&amp;', '&');
+
+$('#button-test-auth').on('click', function() {
+  var button = this;
+
+  $.ajax({
+    url: sfmcTestAuthUrl,
+    type: 'post',
+    data: $('#form-sfmc-journey').serialize(),
+    dataType: 'json',
+    beforeSend: function() {
+      $(button).button('loading');
+    },
+    complete: function() {
+      $(button).button('reset');
+    },
+    success: function(json) {
+      $('.alert-dismissible').remove();
+
+      if (json['error']) {
+        $('#alert').prepend('<div class="alert alert-danger alert-dismissible"><i class="fa-solid fa-circle-exclamation"></i> ' + json['error'] + ' <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>');
+      }
+
+      if (json['success']) {
+        $('#alert').prepend('<div class="alert alert-success alert-dismissible"><i class="fa-solid fa-circle-check"></i> ' + json['success'] + ' <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>');
+      }
+    },
+    error: function(xhr, ajaxOptions, thrownError) {
+      console.log(thrownError + "\r\n" + xhr.statusText + "\r\n" + xhr.responseText);
+    }
+  });
+});
+
+$('#button-trigger-order').on('click', function() {
+  var button = this;
+  var orderId = $('#input-test-order-id').val();
+
+  if (!orderId) {
+    alert('{{ error_order_id }}');
+    return;
+  }
+
+  if (!confirm('{{ text_confirm_trigger }}'.replace('%s', orderId))) {
+    return;
+  }
+
+  $.ajax({
+    url: sfmcTriggerOrderUrl,
+    type: 'post',
+    data: $('#form-sfmc-journey').serialize() + '&order_id=' + encodeURIComponent(orderId),
+    dataType: 'json',
+    beforeSend: function() {
+      $(button).button('loading');
+    },
+    complete: function() {
+      $(button).button('reset');
+    },
+    success: function(json) {
+      $('.alert-dismissible').remove();
+
+      if (json['error']) {
+        $('#alert').prepend('<div class="alert alert-danger alert-dismissible"><i class="fa-solid fa-circle-exclamation"></i> ' + json['error'] + ' <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>');
+      }
+
+      if (json['success']) {
+        $('#alert').prepend('<div class="alert alert-success alert-dismissible"><i class="fa-solid fa-circle-check"></i> ' + json['success'] + ' <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>');
+      }
+    },
+    error: function(xhr, ajaxOptions, thrownError) {
+      console.log(thrownError + "\r\n" + xhr.statusText + "\r\n" + xhr.responseText);
+    }
+  });
+});
+//--></script>
+{{ footer }}

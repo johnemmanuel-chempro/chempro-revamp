@@ -1,0 +1,151 @@
+/* HuntBee PSA — Pharmacy Direct theme */
+
+.hb-white-popup {
+  font-family: "WorkSans-Regular", "Work Sans Fallback", sans-serif;
+  color: #444;
+}
+
+.notify-info-block {
+  margin-bottom: 14px;
+  width: 100%;
+}
+
+#oosn_info_text,
+#opt_info,
+#oosn_info_text_inlineform,
+#opt_info_inlineform {
+  padding-top: 0;
+  color: #035090;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+#opt_info,
+#opt_info_inlineform {
+  font-weight: 700;
+  color: #005FAA;
+}
+
+#msgoosn,
+#msgoosn_inlineform {
+  margin-top: 12px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.notify_form_success {
+  color: #198754;
+  font-weight: 600;
+}
+
+.notify_form_warning {
+  color: #b8860b;
+  font-weight: 600;
+}
+
+.notify_form_error {
+  color: #c62828;
+  font-weight: 600;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+.notify-label {
+  padding: 4px 10px 4px 0;
+  display: inline-block;
+  font-weight: 600;
+  font-size: 14px;
+  color: #444;
+}
+
+input[type=text].notify-element,
+textarea.notify-element {
+  width: 100%;
+  padding: 0.35rem 0.75rem;
+  min-height: 42px;
+  border: 1px solid #E1E7EC;
+  border-radius: 0;
+  box-sizing: border-box;
+  resize: vertical;
+  font-family: inherit;
+  font-size: 15px;
+  line-height: 22px;
+  color: #444;
+  background-color: #fff;
+  transition: border-color 0.2s ease-in;
+}
+
+textarea.notify-element {
+  min-height: 96px;
+  padding-top: 0.5rem;
+}
+
+input[type=text].notify-element:focus,
+textarea.notify-element:focus {
+  border-color: #005FAA;
+  outline: none;
+  box-shadow: none;
+}
+
+.notify-button,
+#notify_btn,
+#notify_btn_inline,
+#button-cart[data-psa-notify],
+#button-cart[data-psa-notify-mode="1"] {
+  background-image: none !important;
+}
+
+#notifyform .notify-row-group .btn,
+#notifyform_inlineform .notify-row-group .btn,
+.notifyform-inline-wrap .notify-row-group .btn {
+  width: 100%;
+  float: none;
+}
+
+.notify-col-25 {
+  float: left;
+  width: 25%;
+  margin-top: 6px;
+}
+
+.notify-col-75 {
+  float: left;
+  width: 75%;
+  margin-top: 6px;
+}
+
+.notify-row-group {
+  margin-bottom: 12px;
+}
+
+.notify-row-group:after {
+  content: "";
+  display: table;
+  clear: both;
+}
+
+#notifyform_inlineform,
+.notifyform-inline-wrap {
+  font-family: "WorkSans-Regular", "Work Sans Fallback", sans-serif;
+}
+
+#loadgif,
+#loadgif_inlineform {
+  margin-top: 10px;
+  color: #005FAA;
+}
+
+@media (max-width: 600px) {
+  .notify-col-25,
+  .notify-col-75,
+  input[type=submit].notify-element {
+    width: 100%;
+    margin-top: 0;
+  }
+
+  .notify-label {
+    padding-bottom: 4px;
+  }
+}

@@ -1,0 +1,222 @@
+{{ header }} {{ column_left }}
+
+<div id="content">
+<div class="iSenseLabs">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="float-end">
+         {% if user_group == 1 %}
+        <button type="submit" id="isearch-form-submit" form="form-engine" data-bs-toggle="tooltip" title="{{ button_save }}" class="btn btn-primary save-changes"><i class="fa fa-save"></i></button>
+        <a role="delete-button" data-confirm="{{ text_confirm }}" href="{{ url_suggestion_clear }}" data-bs-toggle="tooltip" title="{{ text_suggestion_clear }}" class="btn btn-warning"><i class="fa fa-trash"></i></a>
+        <a href="{{ url_help }}" data-bs-toggle="tooltip" title="{{ text_help_support }}" class="btn btn-primary"><i class="fa fa-question-circle"></i></a>
+        {% endif %}
+        <a href="{{ url_cancel }}" data-bs-toggle="tooltip" title="{{ button_cancel }}" class="btn btn-light"><i class="fa fa-reply"></i></a>
+      </div>
+
+      <h1>{{ heading_title }}</h1>
+      <ol class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+          <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+        {% endfor %}
+      </ol>
+    </div>
+  </div>
+
+  <div class="container-fluid">
+    {% for notification in notifications %}
+      <div class="alert alert-{{ notification.class }} {{ notification.dismissible ? 'alert-dismissible' }}">
+        {{ notification.message }}
+        {% if notification.dismissible %}
+          <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        {% endif %}
+      </div>
+    {% endfor %}
+
+    <div class="row">
+     {% if user_group == 1 %}
+      <div class="col-lg-8">
+        <div class="card">
+          <div class="card-header" style="padding:6px 10px;">
+            <span><i class="fa fa-cog"></i> {{ text_edit_engine }}</span>
+          </div>
+
+          <div class="card-body">
+            <form id="form-engine" action="{{ url_save }}" method="post" class="form-horizontal" data-oc-toggle="ajax">
+              <ul class="nav nav-tabs" id="mainTabs">
+                {% for id, tab in tabs %}
+                  <li class="nav-item">
+                    <a href="#tab-{{ id }}" data-bs-toggle="tab" class="nav-link {{ loop.index == 1 ? 'active' }}">
+                      <i class="{{ tab.icon }}"></i> {{ tab.title }}
+                    </a>
+                  </li>
+                {% endfor %}
+              </ul>
+              <div class="tab-content" id="mainTabsContent">
+                {% for id, tab in tabs %}
+                  <div class="tab-pane {{ loop.index == 1 ? 'active' }}" id="tab-{{ id }}">{{ tab.content }}</div>
+                {% endfor %}
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+      {% endif %}
+      <div class="col-lg-4">
+        <div class="card">
+          <div class="card-header" style="padding:6px 10px;">
+            <i class="fa fa-database"></i> {{ text_engine_cache }}
+          </div>
+          <div class="card-body">
+            {{ cache_html }}
+          </div>
+        </div>
+
+        <div class="card mt-4">
+          <div class="card-header" style="padding:6px 10px;">
+            <i class="fa fa-database"></i> {{ text_engine_cron }}
+          </div>
+          <div class="card-body">
+            <p>{{ text_setup_cron_intro }}</p>
+            <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#isearch-modal-cron"><i class="fa fa-question-circle"></i>&nbsp;&nbsp;{{ text_how_to_setup_cron }}</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- .container-fluid -->
+ 
+<div id="isearch-modal-save" class="modal fade">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h4 class="modal-title">{{ text_modal_save }}</h4>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <p>{{ text_modal_save_intro }}</p>
+        <p>
+          <ul id="isearch-modal-save-settings">
+          </ul>
+        </p>
+
+        <hr>
+
+        <div class="row">
+          <div class="col-sm-6">
+            <p>{{ text_modal_save_outro_1 }}</p>
+            <p class="text-center">
+              <button id="isearch-modal-save-revert" type="button" class="btn btn-warning">{{ button_modal_save_revert }}</button>
+            </p>
+          </div>
+          <div class="col-sm-6">
+            <p>{{ text_modal_save_outro_2 }}</p>
+            <p class="text-center">
+              <button id="isearch-modal-save-all" type="button" class="btn btn-primary">{{ button_modal_save_all }}</button>
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="isearch-modal-cron" class="modal fade">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h4 class="modal-title">{{ text_how_to_setup_cron }}</h4>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <h4 style="margin-top:5px">CRON Jobs</h4>
+        <p>{{ text_cache_cron_job }}</p>
+        <pre>{{ cron_command }}</pre>
+
+        <h4 style="margin-top:25px">CRON Service</h4>
+        <p>{{ text_cache_cron_url }}</p>
+        <p>{{ text_cache_cron_url_2 }}</p>
+        <pre>{{ cron_url }}</pre>
+
+        <h4 style="margin-top:25px">CRON Logs</h4>
+        <p>{{ text_cache_cron_log }}</p>
+        <pre>{{ cron_log }}</pre>
+      </div>
+    </div><!-- /.modal-content -->
+  </div>
+</div>
+
+<script>
+$(document).ready(function() {
+  const cacheSaveModal = new bootstrap.Modal('#isearch-modal-save', {
+    backdrop: true,
+    keyboard: false,
+  });
+
+  $(document).on('click', '#isearch-form-submit', function(e) {
+    e.preventDefault();
+
+    if ($(this).attr('disabled')) {
+      return;
+    }
+
+    $(this).button('loading');
+    $("#form-engine").find('input[name=save_alter]').remove();
+
+    if ($('span.cache-sensitive').length > 0) {
+      $('#isearch-modal-save-settings').empty();
+      $('span.cache-sensitive').each(function(index, element) {
+        $('#isearch-modal-save-settings').append('<li><strong>' + $(element).closest('label').text().replace('* ', '') + '</strong></li>')
+      });
+
+      cacheSaveModal.show();
+    } else {
+      $("#form-engine").submit();
+    }
+  });
+
+  $(document).ajaxComplete(function(e, xhr, settings) {
+    if (xhr.status != 200) { return; }
+    if (settings.url.indexOf('module/isearch.save') != -1) {
+      $('#isearch-form-submit').button('reset');
+    }
+  });
+
+  $(document).on('click', '#isearch-modal-save-revert', function(e) {
+    e.preventDefault();
+    $("#form-engine").prepend('<input type="hidden" name="save_alter" value="revert" />');
+    $("#form-engine").submit();
+  });
+
+  $(document).on('click', '#isearch-modal-save-all', function(e) {
+    e.preventDefault();
+    $("#form-engine").prepend('<input type="hidden" name="save_alter" value="force_recache" />');
+    $("#form-engine").submit();
+  });
+});
+
+$('#mainTabs').on('click', 'a', function(e) {
+  localStorage.setItem('isearchMainTab', $(this).attr('href'));
+});
+let activateiSearchTab = localStorage.getItem('isearchMainTab');
+if (activateiSearchTab) {
+  bsTabActive('#mainTabs', '[href="'+activateiSearchTab+'"]', '#mainTabsContent', activateiSearchTab)
+}
+
+function bsTabActive(elTabList, elTabListActive, elTabContent, elTabContentActive)
+{
+  $(elTabList + ' a').removeClass('active');
+  $(elTabList + ' a' + elTabListActive).addClass('active');
+  $(elTabContent + ' > div').removeClass('active').removeClass('show');
+  $(elTabContent + ' ' + elTabContentActive).addClass('active').addClass('show');
+
+  if (elTabContentActive == '#tab-support') {
+    setTimeout(function() {
+      $('.licenseCodeBox').focus();
+    }, 100);
+  }
+}
+</script>
+</div>
+</div><!-- #content -->
+
+{{ footer }}

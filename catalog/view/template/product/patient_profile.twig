@@ -1,0 +1,53 @@
+<div id="patient_profile" class="product-special-option col-sm-12 rounded bg-white mt-3 mb-3">
+    <!-- Header -->
+    <div class="product-special-option-title fw-bold">
+      Patient Profile Required
+    </div>
+
+    <!-- Body -->
+    <div class="product-special-option-details cdarkgray">
+      <p class='px-2'> To process this medication, we need your patient profile and a valid prescription. </p>
+      <p class='px-2'>
+        After selecting or creating your patient profile, please enter your
+        E-Script Token number so our pharmacy team can verify your script and prepare your order.
+      </p>
+      <p class='px-2'>
+        If your doctor gave you a paper prescription instead of a digital one, it must be mailed to the pharmacy before we can supply your medication.
+      </p>
+
+      <!-- Select -->
+      <div class="mb-2 px-2">
+        <select name="patient_profile" id="input-patient-profile" class="form-select patient-profile-select fw-bold" onchange="show_profile_message($(this).val());">
+          <option selected disabled>Please select patient profile</option>
+            {% for profile in patientprofiles %}
+                <option value="{{ profile.profile_id }}">{{ profile.patient_firstname }} {{ profile.patient_lastname }}</option>
+            {% endfor %}
+        </select>
+      </div>
+      <!-- Create -->
+      <div class="no-profile-text px-2 mb-2"><strong>No existing patient profile?</strong><br> Click below to set one up before continuing. </div>
+      <p class='px-2'><a href="{{ new_profile  }}" type="button" class="btn btn-primary w-100 create-profile-btn"> CREATE PATIENT PROFILE </a></p>
+    </div>
+  </div>
+
+<script>
+$(document).ready(function () {
+    $('#div-cart').addClass('d-none');
+});
+
+function show_profile_message(val) {
+  if(val !== ""){
+    $('#patient_profile').addClass('d-none');
+    $('#send_pres_main').removeClass('d-none');
+    
+  } else {
+    Swal.fire({
+      html: `<p> Please select patient profile </p>`,
+      icon: 'warning',
+      confirmButtonText: 'Close',
+      confirmButtonColor: '#0d6efd',
+      width: 500
+    });
+  }
+}
+  </script>

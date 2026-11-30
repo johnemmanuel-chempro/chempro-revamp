@@ -1,0 +1,291 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="float-end">
+        <button type="submit" form="form-setting" data-bs-toggle="tooltip" title="{{ button_save }}" class="btn btn-primary"><i class="fas fa-save"></i>&nbsp;{{ button_save }}</button>
+
+        <div class="btn-group" role="group">
+        <button type="button" class="btn btn-success dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+          <i class="fas fa-file-csv"></i>&nbsp;{{ text_export }}&nbsp;<i class="fa-solid fa-caret-down"></i>
+        </button>
+        <ul class="dropdown-menu">
+          <li><a onclick="export2csv_customer();" class="dropdown-item"><i class="fa fa-download"></i>&nbsp;{{ text_export_customer }}</a></li>
+          <li><a onclick="export2csv_subscriber();" class="dropdown-item"><i class="fa fa-download"></i>&nbsp;{{ text_export_subscriber }}</a></li>
+          <li><a onclick="export2csv_unsubscriber();" class="dropdown-item"><i class="fa fa-download"></i>&nbsp;{{ text_export_unsubscriber }}</a></li>
+        </ul>
+        </div>
+
+        <div class="btn-group">
+          <button type="button" class="btn btn-light dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+            <i class="fa-solid fa-life-ring"></i>&nbsp;Help&nbsp;<i class="fa-solid fa-caret-down"></i>
+          </button>
+          <ul class="dropdown-menu dropdown-menu-right">
+            <li><a href="{{ docs_link }}" target="_blank" class="dropdown-item"><i class="fas fa-book"></i>&nbsp;{{ button_docs }}</a></li>
+            <li><a href="https://www.huntbee.com/get-support"  target="_blank" class="dropdown-item"><i class="fa fa-ticket"></i>&nbsp;Get Support</a></li>
+          </ul>
+        </div>
+
+        <a href="{{ back }}" data-bs-toggle="tooltip" title="{{ button_back }}" class="btn btn-light"><i class="fas fa-reply"></i></a></div>
+
+      <h1>{{ heading_title }}</h1>
+      <ol class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+          <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+        {% endfor %}
+      </ol>
+    </div>
+  </div>
+  <div class="container-fluid">
+    <div class="card">
+      <div class="card-header"><i class="fa-solid fa-bullseye"></i>&nbsp;{{ heading_title }}
+      
+        {% if (stores) %} 
+        <div class="float-end">
+        <select id="store" class="form-select">
+          <option value="0" {{ store_id == 0?'selected':'' }}>Default Store</option>
+          {% for store in stores %} 
+            <option value="{{ store['store_id'] }}" {{ store_id == store['store_id']?'selected':'' }}>{{ store['name'] }}</option>
+          {% endfor %} 
+        </select>
+        </div>
+        {% endif %} 
+
+      </div>
+
+      <div class="card-body">
+        <form id="form-setting" action="{{ save }}" method="post" data-oc-toggle="ajax">
+          <!--Tabs UL Starts-->
+          <ul class="nav nav-tabs">
+            <li class="nav-item"><a href="#tab-setting" data-bs-toggle="tab" class="nav-link active"><i class="fa fa-cogs"></i>&nbsp;{{ tab_setting }}</a></li>
+
+            {% if (store_id == 0) %} 
+            <li class="nav-item"><a href="#tab-order-status" data-bs-toggle="tab" class="nav-link"><i class="fa fa-wrench"></i>&nbsp;{{ tab_order_status_map }}</a></li>
+            {% endif %}
+
+            <li class="nav-item"><a href="#tab-event" data-bs-toggle="tab" class="nav-link"><i class="fa-solid fa-rocket"></i>&nbsp;{{ tab_event }}</a></li>
+            <li class="nav-item"><a href="#tab-feed" data-bs-toggle="tab" class="nav-link"><i class="fa fa-link"></i>&nbsp;{{ tab_feed }}</a></li>
+            <li class="nav-item"><a href="#tab-logs" onclick="loadBlock('logs');" data-bs-toggle="tab" class="nav-link"><i class="fa fa-sticky-note"></i>&nbsp;{{ tab_log }}</a></li>
+            
+          </ul>
+          <!--Tabs UL Ends-->
+
+          <div class="tab-content">
+            <div id="tab-setting" class="tab-pane active">
+                <!--<div class="row mb-3 required">
+                  <label class="col-sm-3 col-form-label" for="input-limit">{{ text_api_key_label }}</label>
+                  <div class="col-sm-4">
+                      <input type="text" name="analytics_klaviyo_api_key" value="{{ analytics_klaviyo_api_key }}" id="input-api-key" class="form-control" />
+                      <div id="error-synckey" class="invalid-feedback"></div>
+                  </div>
+                  <div class="col-sm-5">
+                      <div class="alert alert-info">Get your Klaviyo / OpenCart Sync Key by going to <a href="https://www.klaviyo.com/integration/opencart" target="_blank">https://www.klaviyo.com/integration/opencart</a></div>
+                  </div>
+                </div>-->
+
+                <div class="row mb-3 required">
+                    <label class="col-sm-3 col-form-label" for="input-limit">{{ text_tracking_script_label }}</label>
+                    <div class="col-sm-4">
+                        <input type="text" name="analytics_klaviyo_public_api" id="input-tracking-script" class="form-control" value="{{ analytics_klaviyo_public_api }}" />
+                        <div id="error-publicapi" class="invalid-feedback"></div>
+                    </div>
+                    <div class="col-sm-5">
+                        <div class="alert alert-info">Get Public API Key from <a href="https://www.klaviyo.com/account#api-keys-tab" target="_blank">https://www.klaviyo.com/account#api-keys-tab</a></div>
+                    </div>
+                </div>
+
+                <div class="row mb-3 required">
+                    <label class="col-sm-3 col-form-label" for="input-limit">{{ text_private_api_label }}</label>
+                    <div class="col-sm-4">
+                        <input type="text" name="analytics_klaviyo_private_api" class="form-control" value="{{ analytics_klaviyo_private_api }}" />
+                        <div id="error-privatekey" class="invalid-feedback"></div>
+                    </div>
+                    <div class="col-sm-5">
+                        <div class="alert alert-info">Get Private API Key from <a href="https://www.klaviyo.com/account#api-keys-tab" target="_blank">https://www.klaviyo.com/account#api-keys-tab</a></div>
+                    </div>
+                </div>
+
+                <div class="row mb-3 required">
+                    <label class="col-sm-3 col-form-label" for="input-limit">{{ text_list_id_label }}</label>
+                    <div class="col-sm-4">
+                        <input type="text" name="analytics_klaviyo_newsletter_list_id" class="form-control" value="{{ analytics_klaviyo_newsletter_list_id }}" />
+                        <div id="error-listid" class="invalid-feedback"></div>
+                    </div>
+                    <div class="col-sm-5">
+                        <div class="alert alert-info">Get Newsletter List ID from the list setting here <a href="https://www.klaviyo.com/lists/" target="_blank">https://www.klaviyo.com/lists/</a></div>
+                    </div>
+                </div>
+
+                <div class="row mb-3">
+                    <label class="col-sm-3 col-form-label" for="input-limit">{{ text_enable_tracking_label }}</label>
+                    <div class="col-sm-4">
+                        <div class="form-check form-switch form-switch-lg">
+                            <input type="checkbox" name="analytics_klaviyo_enable_tracking" class="form-check-input" value="1" {{ analytics_klaviyo_enable_tracking == "1" ? 'checked' : '' }} />
+                        </div>
+                    </div>
+                    <div class="col-sm-5">
+                        <div class="alert alert-info"><a href="https://www.klaviyo.com/wizard/web-tracking" target="_blank">https://www.klaviyo.com/wizard/web-tracking</a></div>
+                    </div>
+                </div>
+
+                {% for event in order_events %}
+                <div class="row mb-3">
+                    <label class="col-sm-3 col-form-label">{{ text_order_event_label }}{{ event }}</label>
+                    <div class="col-sm-4">
+                        <select name="analytics_klaviyo_order_status_{{ event }}" class="form-select">
+                            {% for order_status in order_statuses %}
+                            <option value="{{ order_status.order_status_id }}" {{ analytics_klaviyo_order_status[event] == order_status.order_status_id ? 'selected' : '' }}>{{ order_status.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+                {% endfor %}
+
+                <div class="row mb-3">
+                    <label class="col-sm-3 col-form-label" for="input-status">{{ entry_status }}</label>
+                    <div class="col-sm-4">
+                        <div class="form-check form-switch form-switch-lg">
+                            <input type="checkbox" name="analytics_klaviyo_status" class="form-check-input" value="1" {{ analytics_klaviyo_status == "1" ? 'checked' : '' }} />
+                        </div>
+                    </div>
+                </div>
+
+            </div><!--tab-setting-->
+
+            {% if (store_id == 0) %} 
+            <div class="tab-pane" id="tab-order-status">
+              {% for order_status in order_statuses %} 
+                <div class="row mb-3">
+                    <label class="col-sm-2 col-form-label">{{ order_status['name'] }}</label>
+                    <div class="col-sm-10">
+                        <select name="analytics_klaviyo_order_status_{{ order_status['order_status_id'] }}" class="form-select">
+                            {% for kac_status in klaviyo_accepted_order_status %} 
+                            <option value="{{ kac_status }}" {{ analytics_klaviyo_order_status[order_status['order_status_id']] == kac_status ? 'selected' : '' }}>{{ kac_status }}</option>
+                            {% endfor %}
+                        </select>    
+                    </div>
+                </div>
+              {% endfor %}
+            </div> <!--tab-order-status-->
+            {% endif %}
+
+            <div class="tab-pane" id="tab-event">
+              {% for event in klaviyo_events %}
+              <div class="row mb-3">
+                  <label class="col-sm-4 col-form-label">{{ event.text }}</label>
+                  <div class="col-sm-2">
+                    <div class="form-check form-switch form-switch-lg">
+                      <input type="checkbox" id="klaviyo_event_{{ event.code }}" class="form-check-input" value="1" {{ event.status ? 'checked' : '' }}/>
+                    </div>
+                  </div>
+                  <div class="col-sm-6">
+                      <div id="event-msg-{{ event.code }}"></div>
+                  </div>
+              </div>
+              {% endfor %}
+            </div><!--events-->
+
+            <div class="tab-pane" id="tab-feed">
+              <div class="table-responsive">
+                  <table class="table table-hover table-bordered">
+                      <tr>
+                          <td><strong>All Products</strong></td>
+                          <td><a href="{{ all_products_feed }}" target="_blank">{{ all_products_feed }}</a></td>
+                      </tr>
+                      <tr>
+                          <td colspan="2" class="text-center"><strong>Feeds by Category</strong></td>
+                      </tr>
+                      {% for category in category_feed %}
+                      <tr>
+                          <td>{{ category.name }}&nbsp;({{ category.product_count }})</td>
+                          <td><a href="{{ category.feed }}" target="_blank">{{ category.feed }}</a></td>
+                      </tr>
+                      {% endfor %}
+                  </table>
+              </div>
+            </div>
+
+            <div id="tab-logs" class="tab-pane">
+              <div id="logs-block"></div>
+
+              <div class="float-end" style="margin-top:10px;">
+                <a onclick="confirm('Are you sure?') ? location.href='{{ clear }}' : false;" data-toggle="tooltip" title="Clear Logs" class="btn btn-danger"><i class="fa fa-eraser"></i>&nbsp;{{ button_clear_logs }}</a>
+              </div>
+            </div><!--tab-logs-->
+          </div><!--main tab-content-->
+
+        </form>
+      </div>
+    </div>
+
+    <div class="row mb-3 mt-3">
+      <div class="col-sm-12 text-center">{{ copyright }}</div>
+    </div>
+    
+
+  </div>
+
+  
+</div>
+
+<style type="text/css">
+li a{cursor: pointer;}
+</style>
+
+<script type="text/javascript">
+{% for event in klaviyo_api_events %}
+$('#klaviyo_event_{{ event }}').on('change', function() {
+	$('#event-msg-{{ event }}').html('<center><div class="spinner-border text-primary" role="status"><span class="visually-hidden">Loading...</span></div></center>');
+	 if(this.checked) {
+    $.ajax({
+			url: 'index.php?route=extension/huntbee_klaviyo/analytics/klaviyo.enable_event&user_token={{ user_token }}&code={{ event }}',
+			dataType: 'json',
+			success: function(json) {
+				if (json['success']) {
+					$('#event-msg-{{ event }}').html('<div class="alert alert-success">'+json['success']+'</div>');
+				}
+			}
+		});
+  }else{
+		$.ajax({
+			url: 'index.php?route=extension/huntbee_klaviyo/analytics/klaviyo.disable_event&user_token={{ user_token }}&code={{ event }}',
+			dataType: 'json',
+			success: function(json) {
+				if (json['success']) {
+					$('#event-msg-{{ event }}').html('<div class="alert alert-success">'+json['success']+'</div>');
+				}
+			}
+		});
+	}
+});
+{% endfor %}
+
+function export2csv_customer() {
+	var url = 'index.php?route=extension/huntbee_klaviyo/analytics/klaviyo.export2csv_customer&user_token={{ user_token }}';			
+  location.href = url;
+};
+
+function export2csv_subscriber() {
+	var url = 'index.php?route=extension/huntbee_klaviyo/analytics/klaviyo.export2csv_subscriber&user_token={{ user_token }}';			
+  location.href = url;
+};
+
+function export2csv_unsubscriber() {
+	var url = 'index.php?route=extension/huntbee_klaviyo/analytics/klaviyo.export2csv_unsubscriber&user_token={{ user_token }}';			
+  location.href = url;
+};
+</script>
+
+<script type="text/javascript">
+	function loadBlock(name){
+		$('#'+name+'-block').html('<center><div class="spinner-border text-primary" role="status"><span class="visually-hidden">Loading...</span></div></center>');
+		$('#'+name+'-block').load('index.php?route=extension/huntbee_klaviyo/analytics/klaviyo.'+name+'&user_token={{ user_token }}');
+	}
+</script>
+
+<script type="text/javascript">
+$('#store').on('change', function() {
+	window.location.href = 'index.php?route=extension/huntbee_klaviyo/analytics/klaviyo&user_token={{ user_token }}&store_id='+$('#store').val();
+});
+</script>
+{{ footer }}

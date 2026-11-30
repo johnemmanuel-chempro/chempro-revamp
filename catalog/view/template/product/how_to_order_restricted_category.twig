@@ -1,0 +1,20 @@
+<div class="mt-5 mb-4 how-to-order-restricted-category">
+  <h2 class="text-primary fs-3 fw-bold ">How to Order</h2>
+  <div class="d-flex flex-wrap justify-content-center  mt-3">
+      {% for data in how_to_order_data %}
+      <div class="how-to-order-restricted-category-card">
+        <div class="overflow-hidden text-center h-100 d-flex flex-column">
+          <div class="position-relative py-2 d-flex align-items-center justify-content-center icon-container">
+              <img src="{{ data.image }}" alt="{{ data.title }}" class="w-50">
+          </div>
+      
+          <div class="p-2 p-md-4 d-flex align-items-center justify-content-center flex-grow-1">
+              <p class="fw-bold fs-5 text-primary m-0">
+                  {{ data.subtitle }}
+              </p>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+  </div>
+</div>

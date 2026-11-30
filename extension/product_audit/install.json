@@ -1,0 +1,7 @@
+{
+  "name": "Product Edit Audit",
+  "version": "1.0.0",
+  "author": "Pharmacy Direct",
+  "link": "",
+  "description": "Records who changed a product, which fields changed, and when. Isolated from product, cart, and checkout."
+}

@@ -1,0 +1,121 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div id="eway-loading-indicator" style="display:none; position:fixed; inset:0; z-index:9999; background:rgba(255,255,255,0.85);">
+    <div style="position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); text-align:center;">
+      <div class="spinner-border text-primary" role="status" aria-hidden="true"></div>
+      <div class="mt-2 fw-semibold">Connecting to Eway.. Please wait</div>
+    </div>
+  </div>
+
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="float-end">
+        <a href="{{ settlements }}" data-toggle="tooltip" title="{{ button_settlements }}" class="btn btn-secondary"><i class="fa fa-search"></i> {{ button_settlements }}</a>
+        <a href="{{ back }}" class="btn btn-light"><i class="fa fa-reply"></i> {{ button_cancel }}</a>
+      </div>
+      <h1>{{ heading_title_payments }}</h1>
+      <ul class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+          <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+
+  <div class="container-fluid">
+    <p class="text-muted">{{ text_payments_help }}</p>
+
+    <div class="card">
+      <div class="card-header">
+        <i class="fa fa-credit-card"></i> {{ heading_title_payments }}
+      </div>
+      <div class="card-body">
+        {% if transactions %}
+          <div class="table-responsive">
+            <table class="table table-striped table-hover align-middle">
+              <thead>
+                <tr>
+                  <th>{{ column_eway_date }}</th>
+                  <th>{{ column_order_id }}</th>
+                  <th>{{ column_eway_transaction_id }}</th>
+                  <th>{{ column_customer }}</th>
+                  <th>{{ column_email }}</th>
+                  <th>{{ column_payment_method }}</th>
+                  <th>{{ column_order_status }}</th>
+                  <th>{{ column_action }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for transaction in transactions %}
+                  <tr>
+                    <td>{{ transaction.created }}</td>
+                    <td>{% if transaction.order_href %}<a href="{{ transaction.order_href }}">{{ transaction.order_id }}</a>{% elseif transaction.order_id %}<span class="text-muted">{{ transaction.order_id }}</span>{% else %}<span class="text-muted">—</span>{% endif %}</td>
+                    <td>{{ transaction.eway_transaction_id }}</td>
+                    <td>{{ transaction.customer }}</td>
+                    <td>{{ transaction.email }}</td>
+                    <td>{{ transaction.payment_method }}</td>
+                    <td><span{% if transaction.order_status_class %} class="{{ transaction.order_status_class }}"{% endif %}>{{ transaction.order_status }}</span></td>
+                    <td class="text-nowrap">
+                      {% if transaction.has_order_admin %}
+                        {% if payments_can_access_order %}
+                          <a href="{{ transaction.order_href }}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm" data-bs-toggle="tooltip" title="{{ button_view_order }}">{{ button_view }}</a>
+                        {% endif %}
+                        {% if payments_can_modify_order and transaction.show_set_order_new %}
+                          <form method="post" action="{{ action_set_order_new }}" class="d-inline" onsubmit="return confirm('{{ text_set_order_new_confirm }}');">
+                            <input type="hidden" name="order_id" value="{{ transaction.order_id }}" />
+                            <button type="submit" class="btn btn-warning btn-sm" data-bs-toggle="tooltip" title="{{ button_set_order_new }}">{{ button_set_order_new }}</button>
+                          </form>
+                        {% endif %}
+                      {% else %}
+                        <span class="text-muted">—</span>
+                      {% endif %}
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <div class="alert alert-info mb-0">
+            {{ text_no_transactions }}
+          </div>
+        {% endif %}
+        <div class="row">
+          <div class="col-sm-6 text-start">{{ pagination }}</div>
+          <div class="col-sm-6 text-end">{{ results }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{{ footer }}
+<script type="text/javascript"><!--
+(function() {
+  var indicator = document.getElementById('eway-loading-indicator');
+
+  if (!indicator) {
+    return;
+  }
+
+  function showIndicator() {
+    indicator.style.display = 'block';
+  }
+
+  // Show loader on full-page navigations initiated from this screen.
+  document.querySelectorAll('#content a[href]:not([target="_blank"])').forEach(function(link) {
+    link.addEventListener('click', function() {
+      showIndicator();
+    });
+  });
+
+  document.querySelectorAll('#content form').forEach(function(form) {
+    form.addEventListener('submit', function() {
+      showIndicator();
+    });
+  });
+
+  window.addEventListener('beforeunload', function() {
+    showIndicator();
+  });
+})();
+//--></script>

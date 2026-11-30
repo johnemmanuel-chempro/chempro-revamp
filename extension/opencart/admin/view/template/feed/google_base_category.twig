@@ -1,0 +1,37 @@
+<table class="table table-bordered table-hover">
+  <thead class="table-light">
+    <tr>
+      <th class="text-start">{{ column_google_category }}</th>
+      <th class="text-start">{{ column_category }}</th>
+      <th class="text-end">{{ column_action }}</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% if google_base_categories %}
+      {% for google_base_category in google_base_categories %}
+        <tr>
+          <td class="text-start">{{ google_base_category.google_base_category }}</td>
+          <td class="text-start">{{ google_base_category.category }}</td>
+          <td class="text-end">
+            <button type="button"
+                    value="{{ google_base_category.category_id }}"
+                    class="btn btn-danger btn-remove"
+                    title="{{ button_remove }}"
+                    data-bs-toggle="tooltip">
+              <i class="fa fa-minus-circle"></i>
+            </button>
+          </td>
+        </tr>
+      {% endfor %}
+    {% else %}
+      <tr>
+        <td class="text-center" colspan="3">{{ text_no_results }}</td>
+      </tr>
+    {% endif %}
+  </tbody>
+</table>
+
+<div class="row">
+  <div class="col-sm-6 text-start">{{ pagination }}</div>
+  <div class="col-sm-6 text-end">{{ results }}</div>
+</div>

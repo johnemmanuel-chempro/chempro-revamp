@@ -1,0 +1,2202 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="float-end d-flex flex-wrap align-items-center gap-1 justify-content-end">
+        <button type="button" data-bs-toggle="tooltip" data-bs-placement="bottom" title="{{ button_filter }}" onclick="$('#filter-product').toggleClass('d-none');" class="btn btn-light d-lg-none"><i class="fa-solid fa-filter"></i></button>
+        <button type="button" id="button-omnivore-bulk-csv-import" class="btn btn-primary omnivore-toolbar-action" data-omnivore-help="help-omnivore-bulk-csv" aria-label="{{ button_import_omnivore_bulk_csv_label }}"><i class="fa-solid fa-file-csv" aria-hidden="true"></i><span>{{ button_import_omnivore_bulk_csv_label }}</span></button>
+        <button type="button" id="button-bulk-update-omnivore" class="btn btn-warning omnivore-refresh-status-btn-bulk omnivore-toolbar-action" data-omnivore-help="help-omnivore-push" aria-label="{{ button_bulk_update_omnivore_label }}"><i class="fa-solid fa-cloud-arrow-up" aria-hidden="true"></i><span>{{ button_bulk_update_omnivore_label }}</span></button>
+        <button type="button" id="button-bulk-import-omnivore" class="btn btn-success omnivore-toolbar-action" data-omnivore-help="help-omnivore-checkbox" aria-label="{{ button_bulk_import_omnivore_label }}"><i class="fa-solid fa-square-check" aria-hidden="true"></i><span>{{ button_bulk_import_omnivore_label }}</span></button>
+        <button type="button" id="button-omnivore-grid-import-file" class="btn btn-info omnivore-toolbar-action" data-omnivore-help="help-omnivore-details" aria-label="{{ button_import_omnivore_grid_csv_label }}"><i class="fa-solid fa-file-pen" aria-hidden="true"></i><span>{{ button_import_omnivore_grid_csv_label }}</span></button>
+      </div>
+      <h1>{{ heading_title }}</h1>
+      <ol class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+          <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+        {% endfor %}
+      </ol>
+    </div>
+  </div>
+  <div class="container-fluid">
+    <div id="omnivore-products-alerts" class="mb-3" aria-live="polite" aria-atomic="true"></div>
+    <div class="row">
+      <div id="filter-product" class="col-lg-3 col-md-12 order-lg-last d-none d-lg-block mb-3">
+        <div class="card">
+          <div class="card-header"><i class="fa-solid fa-filter"></i> {{ text_filter }}</div>
+          <div class="card-body">
+            <form id="form-filter">
+              <div class="mb-3">
+                <label for="input-name" class="form-label">{{ entry_name }}</label> <input type="text" name="filter_name" value="{{ filter_name }}" placeholder="{{ entry_name }}" id="input-name" data-oc-target="autocomplete-name" class="form-control" autocomplete="off"/>
+                <ul id="autocomplete-name" class="dropdown-menu"></ul>
+              </div>
+              <div class="mb-3">
+                <label for="input-model" class="form-label">{{ entry_model }}</label> <input type="text" name="filter_model" value="{{ filter_model }}" placeholder="{{ entry_model }}" id="input-model" data-oc-target="autocomplete-model" class="form-control" autocomplete="off"/>
+                <ul id="autocomplete-model" class="dropdown-menu"></ul>
+              </div>
+              <div class="mb-3">
+                <label for="input-category" class="form-label">{{ entry_category }}</label> <input type="text" name="filter_category" value="{{ filter_category }}" placeholder="{{ entry_category }}" id="input-category" data-oc-target="autocomplete-category" class="form-control" autocomplete="off"/>
+                <input type="hidden" name="filter_category_id" value="{{ filter_category_id }}" id="input-category-id"/>
+                <ul id="autocomplete-category" class="dropdown-menu"></ul>
+              </div>
+              <div class="mb-3">
+                <label for="input-manufacturer" class="form-label">{{ entry_manufacturer }}</label> <input type="text" name="filter_manufacturer" value="{{ filter_manufacturer }}" placeholder="{{ entry_manufacturer }}" id="input-manufacturer" data-oc-target="autocomplete-manufacturer" class="form-control" autocomplete="off"/>
+                <input type="hidden" name="filter_manufacturer_id" value="{{ filter_manufacturer_id }}" id="input-manufacturer-id"/>
+                <ul id="autocomplete-manufacturer" class="dropdown-menu"></ul>
+              </div>
+              <div class="mb-3">
+                <label for="input-price-from" class="form-label">{{ entry_price }}</label>
+                <div class="row">
+                  <div class="col">
+                    <input type="text" name="filter_price_from" value="{{ filter_price_from }}" placeholder="{{ text_from }}" id="input-price-from" class="form-control"/>
+                  </div>
+                  <label class="col-auto col-form-label px-0"><i class="fa-solid fa-minus"></i></label>
+                  <div class="col">
+                    <input type="text" name="filter_price_to" value="{{ filter_price_to }}" placeholder="{{ text_to }}" id="input-price-to" class="form-control"/>
+                  </div>
+                </div>
+              </div>
+              <div class="mb-3">
+                <label for="input-quantity-from" class="form-label">{{ entry_omnivore_quantity }}</label>
+                <div class="row">
+                  <div class="col">
+                    <input type="text" name="filter_quantity_from" value="{{ filter_quantity_from }}" placeholder="{{ text_from }}" id="input-quantity-from" class="form-control"/>
+                  </div>
+                  <label class="col-auto col-form-label px-0"><i class="fa-solid fa-minus"></i></label>
+                  <div class="col">
+                    <input type="text" name="filter_quantity_to" value="{{ filter_quantity_to }}" placeholder="{{ text_to }}" id="input-quantity-to" class="form-control"/>
+                  </div>
+                </div>
+              </div>
+              <div class="mb-3">
+                <label for="input-status" class="form-label">{{ entry_status }}</label> <select name="filter_status" id="input-status" class="form-select">
+                  <option value=""></option>
+                  <option value="1"{% if filter_status == '1' %} selected{% endif %}>{{ text_enabled }}</option>
+                  <option value="0"{% if filter_status == '0' %} selected{% endif %}>{{ text_disabled }}</option>
+                </select>
+              </div>
+              <div class="text-end">
+                <button type="button" id="button-filter" class="btn btn-light"><i class="fa-solid fa-filter"></i> {{ button_filter }}</button>
+                <button type="reset" data-bs-toggle="tooltip" title="{{ button_reset }}" class="btn btn-outline-secondary"><i class="fa-solid fa-filter-circle-xmark"></i></button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+      <div class="col col-lg-9 col-md-12">
+        <div class="card">
+          <div class="card-header d-flex align-items-center justify-content-between flex-wrap gap-2">
+            <span><i class="fa-solid fa-list"></i> {{ text_list }}</span>
+            <div class="d-flex align-items-center gap-2 ms-lg-auto">
+              <label for="input-omnivore-listing-status" class="form-label mb-0 small text-nowrap">{{ entry_omnivore_listing_status }}</label>
+              <select name="filter_omnivore_listing_status" id="input-omnivore-listing-status" class="form-select form-select-sm" style="width: auto; min-width: 9.5rem;">
+                <option value="active"{% if filter_omnivore_listing_status == 'active' %} selected{% endif %}>{{ text_omnivore_status_active }}</option>
+                <option value="inactive"{% if filter_omnivore_listing_status == 'inactive' %} selected{% endif %}>{{ text_omnivore_status_inactive }}</option>
+                <option value="remove"{% if filter_omnivore_listing_status == 'remove' %} selected{% endif %}>{{ text_omnivore_status_remove }}</option>
+                <option value="not_listed"{% if filter_omnivore_listing_status == 'not_listed' %} selected{% endif %}>{{ text_omnivore_status_not_listed }}</option>
+              </select>
+            </div>
+          </div>
+          <div id="product" class="card-body position-relative">{{ list }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="modal fade" id="modal-omnivore-bulk-import-confirm" tabindex="-1" aria-labelledby="modal-omnivore-bulk-import-title" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="modal-omnivore-bulk-import-title">{{ button_bulk_import_omnivore }}</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <p class="mb-2"><strong>Selected products</strong></p>
+        <div class="border rounded p-2 bg-light" style="max-height: 320px; overflow: auto;">
+          <table class="table table-sm table-bordered mb-0" id="omnivore-bulk-import-products-table">
+            <thead>
+              <tr>
+                <th style="width: 1px;" class="text-center"></th>
+                <th>Product</th>
+              </tr>
+            </thead>
+            <tbody id="omnivore-bulk-import-products-list"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-light" data-bs-dismiss="modal">{{ button_cancel }}</button>
+        <button type="button" id="button-confirm-bulk-import-omnivore" class="btn btn-success">
+          <i class="fa-solid fa-upload" aria-hidden="true"></i> {{ button_bulk_import_omnivore }}
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="modal fade" id="modal-omnivore-grid-import-upload" tabindex="-1" aria-labelledby="modal-omnivore-grid-import-upload-title" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="modal-omnivore-grid-import-upload-title">{{ text_omnivore_grid_import_upload_title }}</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <p class="text-muted small mb-3">{{ text_omnivore_grid_import_help }} <a href="{{ url_omnivore_grid_import_sample }}">{{ button_omnivore_grid_import_sample }}</a></p>
+        <div id="omnivore-grid-import-dropzone" class="omnivore-grid-import-dropzone border border-2 border-dashed rounded-3 text-center p-4 p-md-5 position-relative" role="button" tabindex="0" aria-label="{{ text_omnivore_grid_import_browse }}">
+          <input type="file" id="input-omnivore-grid-import-file" class="visually-hidden" accept=".csv,.txt,.tsv,.xlsx,.ods" aria-hidden="true"/>
+          <div id="omnivore-grid-import-dropzone-idle">
+            <i class="fa-solid fa-cloud-arrow-up fa-3x text-info mb-3" aria-hidden="true"></i>
+            <p class="mb-1 fw-semibold">{{ text_omnivore_grid_import_dropzone }}</p>
+            <p class="text-muted small mb-2">{{ text_omnivore_grid_import_dropzone_or }}</p>
+            <span class="btn btn-outline-primary btn-sm">{{ text_omnivore_grid_import_browse }}</span>
+            <p class="text-muted small mt-3 mb-0">{{ text_omnivore_grid_import_accept }}</p>
+          </div>
+          <div id="omnivore-grid-import-dropzone-busy" class="d-none py-4">
+            <div class="spinner-border text-info mb-2" role="status" aria-hidden="true"></div>
+            <p class="mb-0 text-muted">{{ text_omnivore_grid_import_uploading }}</p>
+          </div>
+        </div>
+        <p id="omnivore-grid-import-dropzone-filename" class="small text-muted mt-2 mb-0 d-none"></p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-light" data-bs-dismiss="modal">{{ button_exit }}</button>
+      </div>
+    </div>
+  </div>
+</div>
+<style>
+.omnivore-grid-import-dropzone {
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+  background-color: var(--bs-light, #f8f9fa);
+}
+.omnivore-grid-import-dropzone:hover,
+.omnivore-grid-import-dropzone.omnivore-dropzone-active {
+  border-color: var(--bs-info) !important;
+  background-color: rgba(var(--bs-info-rgb, 13, 202, 240), 0.08);
+}
+.omnivore-grid-import-dropzone.omnivore-dropzone-disabled {
+  pointer-events: none;
+  opacity: 0.65;
+}
+.omnivore-toolbar-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  white-space: nowrap;
+  font-weight: 600;
+}
+.omnivore-toolbar-action i {
+  font-size: 1rem;
+}
+.omnivore-toolbar-action span {
+  line-height: 1.15;
+}
+@media (max-width: 767.98px) {
+  .omnivore-toolbar-action {
+    gap: 0;
+    width: 2.375rem;
+    height: 2.375rem;
+    padding: 0;
+    justify-content: center;
+  }
+  .omnivore-toolbar-action span {
+    display: none;
+  }
+}
+.omnivore-toolbar-help-card {
+  position: fixed;
+  z-index: 1080;
+  width: 22rem;
+  max-width: calc(100vw - 1rem);
+  background: #fff;
+  border: 1px solid rgba(0, 0, 0, 0.15);
+  border-radius: 0.5rem;
+  box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+  pointer-events: auto;
+}
+.omnivore-toolbar-help-card[hidden] {
+  display: none !important;
+}
+.omnivore-toolbar-help-card-title {
+  font-weight: 600;
+  font-size: 0.925rem;
+  padding: 0.6rem 0.75rem;
+  border-bottom: 1px solid var(--bs-border-color, #dee2e6);
+}
+.omnivore-toolbar-help-card-body {
+  padding: 0.75rem;
+}
+.omnivore-toolbar-help-figure {
+  margin: 0 0 0.7rem;
+  border: 1px solid var(--bs-border-color, #dee2e6);
+  border-radius: 0.5rem;
+  overflow: hidden;
+  background: #f8fafc;
+}
+.omnivore-toolbar-help-figure svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.omnivore-toolbar-help-steps {
+  margin: 0;
+  padding-left: 1.15rem;
+}
+.omnivore-toolbar-help-steps li + li {
+  margin-top: 0.35rem;
+}
+</style>
+<div id="omnivore-toolbar-help-templates" class="d-none" hidden>
+  <div id="help-omnivore-bulk-csv">
+    <div class="omnivore-toolbar-help-figure" aria-hidden="true">
+      <svg viewBox="0 0 360 150" xmlns="http://www.w3.org/2000/svg" role="img">
+        <rect width="360" height="150" fill="#f1f5f9"/>
+        <rect x="16" y="22" width="88" height="106" rx="8" fill="#fff" stroke="#cbd5e1"/>
+        <rect x="28" y="34" width="64" height="10" rx="2" fill="#0d6efd"/>
+        <rect x="28" y="52" width="40" height="7" rx="2" fill="#94a3b8"/>
+        <rect x="28" y="66" width="52" height="7" rx="2" fill="#cbd5e1"/>
+        <rect x="28" y="80" width="48" height="7" rx="2" fill="#cbd5e1"/>
+        <text x="60" y="114" text-anchor="middle" font-size="11" font-family="Arial, sans-serif" fill="#0d6efd" font-weight="700">CSV</text>
+        <path d="M118 75h28" stroke="#64748b" stroke-width="2"/>
+        <path d="M140 69l8 6-8 6" fill="none" stroke="#64748b" stroke-width="2"/>
+        <rect x="160" y="28" width="84" height="94" rx="8" fill="#fff" stroke="#0d6efd"/>
+        <rect x="174" y="44" width="56" height="36" rx="6" fill="#dbeafe" stroke="#0d6efd" stroke-dasharray="3 3"/>
+        <text x="202" y="66" text-anchor="middle" font-size="10" font-family="Arial, sans-serif" fill="#0d6efd">Upload</text>
+        <path d="M256 75h28" stroke="#64748b" stroke-width="2"/>
+        <path d="M278 69l8 6-8 6" fill="none" stroke="#64748b" stroke-width="2"/>
+        <rect x="296" y="36" width="48" height="78" rx="8" fill="#198754"/>
+        <text x="320" y="74" text-anchor="middle" font-size="10" font-family="Arial, sans-serif" fill="#fff" font-weight="700">List</text>
+        <text x="320" y="90" text-anchor="middle" font-size="9" font-family="Arial, sans-serif" fill="#d1fae5">Omnivore</text>
+      </svg>
+    </div>
+    <ol class="omnivore-toolbar-help-steps small">
+      <li>{{ help_omnivore_btn_bulk_csv_1 }}</li>
+      <li>{{ help_omnivore_btn_bulk_csv_2 }}</li>
+      <li>{{ help_omnivore_btn_bulk_csv_3 }}</li>
+    </ol>
+  </div>
+  <div id="help-omnivore-push">
+    <div class="omnivore-toolbar-help-figure" aria-hidden="true">
+      <svg viewBox="0 0 360 150" xmlns="http://www.w3.org/2000/svg" role="img">
+        <rect width="360" height="150" fill="#fff7ed"/>
+        <rect x="16" y="36" width="150" height="78" rx="8" fill="#fff" stroke="#fdba74"/>
+        <rect x="28" y="50" width="72" height="10" rx="2" fill="#94a3b8"/>
+        <rect x="28" y="68" width="50" height="8" rx="2" fill="#e2e8f0"/>
+        <rect x="88" y="86" width="64" height="16" rx="8" fill="#ffc107"/>
+        <text x="120" y="98" text-anchor="middle" font-size="9" font-family="Arial, sans-serif" fill="#212529" font-weight="700">Pending</text>
+        <path d="M178 75h32" stroke="#b45309" stroke-width="2"/>
+        <path d="M204 69l8 6-8 6" fill="none" stroke="#b45309" stroke-width="2"/>
+        <circle cx="256" cy="75" r="28" fill="#fd7e14"/>
+        <path d="M256 62v20" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+        <path d="M246 72l10-12 10 12" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+        <path d="M296 75h18" stroke="#b45309" stroke-width="2"/>
+        <path d="M308 69l8 6-8 6" fill="none" stroke="#b45309" stroke-width="2"/>
+        <rect x="320" y="57" width="24" height="36" rx="8" fill="#198754"/>
+        <path d="M327 76l4 4 8-10" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <ol class="omnivore-toolbar-help-steps small">
+      <li>{{ help_omnivore_btn_push_1 }}</li>
+      <li>{{ help_omnivore_btn_push_2 }}</li>
+      <li>{{ help_omnivore_btn_push_3 }}</li>
+    </ol>
+  </div>
+  <div id="help-omnivore-checkbox">
+    <div class="omnivore-toolbar-help-figure" aria-hidden="true">
+      <svg viewBox="0 0 360 150" xmlns="http://www.w3.org/2000/svg" role="img">
+        <rect width="360" height="150" fill="#f0fdf4"/>
+        <rect x="16" y="24" width="150" height="102" rx="8" fill="#fff" stroke="#86efac"/>
+        <rect x="28" y="38" width="14" height="14" rx="3" fill="#198754"/>
+        <path d="M31 45l3 3 6-7" fill="none" stroke="#fff" stroke-width="2"/>
+        <rect x="50" y="40" width="96" height="10" rx="2" fill="#94a3b8"/>
+        <rect x="28" y="62" width="14" height="14" rx="3" fill="#198754"/>
+        <path d="M31 69l3 3 6-7" fill="none" stroke="#fff" stroke-width="2"/>
+        <rect x="50" y="64" width="80" height="10" rx="2" fill="#cbd5e1"/>
+        <rect x="28" y="86" width="14" height="14" rx="3" fill="#fff" stroke="#94a3b8"/>
+        <rect x="50" y="88" width="88" height="10" rx="2" fill="#e2e8f0"/>
+        <path d="M178 75h32" stroke="#15803d" stroke-width="2"/>
+        <path d="M204 69l8 6-8 6" fill="none" stroke="#15803d" stroke-width="2"/>
+        <rect x="224" y="42" width="120" height="66" rx="8" fill="#198754"/>
+        <text x="284" y="70" text-anchor="middle" font-size="12" font-family="Arial, sans-serif" fill="#fff" font-weight="700">Confirm</text>
+        <text x="284" y="88" text-anchor="middle" font-size="10" font-family="Arial, sans-serif" fill="#d1fae5">selected products</text>
+      </svg>
+    </div>
+    <ol class="omnivore-toolbar-help-steps small">
+      <li>{{ help_omnivore_btn_checkbox_1 }}</li>
+      <li>{{ help_omnivore_btn_checkbox_2 }}</li>
+      <li>{{ help_omnivore_btn_checkbox_3 }}</li>
+    </ol>
+  </div>
+  <div id="help-omnivore-details">
+    <div class="omnivore-toolbar-help-figure" aria-hidden="true">
+      <svg viewBox="0 0 360 150" xmlns="http://www.w3.org/2000/svg" role="img">
+        <rect width="360" height="150" fill="#ecfeff"/>
+        <rect x="14" y="28" width="126" height="94" rx="8" fill="#fff" stroke="#67e8f9"/>
+        <rect x="26" y="40" width="102" height="12" rx="2" fill="#0dcaf0"/>
+        <rect x="26" y="60" width="30" height="8" rx="2" fill="#94a3b8"/>
+        <rect x="62" y="60" width="28" height="8" rx="2" fill="#22c55e"/>
+        <rect x="96" y="60" width="24" height="8" rx="2" fill="#f59e0b"/>
+        <rect x="26" y="76" width="30" height="8" rx="2" fill="#cbd5e1"/>
+        <rect x="62" y="76" width="28" height="8" rx="2" fill="#86efac"/>
+        <rect x="96" y="76" width="24" height="8" rx="2" fill="#fde68a"/>
+        <text x="77" y="108" text-anchor="middle" font-size="10" font-family="Arial, sans-serif" fill="#0e7490" font-weight="700">price · qty · status</text>
+        <path d="M152 75h28" stroke="#0e7490" stroke-width="2"/>
+        <path d="M174 69l8 6-8 6" fill="none" stroke="#0e7490" stroke-width="2"/>
+        <rect x="192" y="36" width="154" height="78" rx="8" fill="#fff" stroke="#0dcaf0"/>
+        <text x="269" y="62" text-anchor="middle" font-size="11" font-family="Arial, sans-serif" fill="#0e7490" font-weight="700">Preview &amp; save locally</text>
+        <text x="269" y="84" text-anchor="middle" font-size="10" font-family="Arial, sans-serif" fill="#64748b">then Push Update Pending</text>
+      </svg>
+    </div>
+    <ol class="omnivore-toolbar-help-steps small">
+      <li>{{ help_omnivore_btn_details_1 }}</li>
+      <li>{{ help_omnivore_btn_details_2 }}</li>
+      <li>{{ help_omnivore_btn_details_3 }}</li>
+    </ol>
+  </div>
+</div>
+<div class="modal fade" id="modal-omnivore-grid-import-preview" tabindex="-1" aria-labelledby="modal-omnivore-grid-import-preview-title" aria-hidden="true">
+  <div class="modal-dialog modal-xl modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="modal-omnivore-grid-import-preview-title">{{ text_omnivore_grid_import_preview_title }}</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <p class="text-muted small mb-2">{{ text_omnivore_grid_import_help }} <a href="{{ url_omnivore_grid_import_sample }}" class="ms-1">{{ button_omnivore_grid_import_sample }}</a></p>
+        <p id="omnivore-grid-import-preview-summary" class="mb-3 fw-semibold"></p>
+        <p class="mb-2">{{ text_omnivore_grid_import_preview_intro }}</p>
+        <div class="border rounded p-2 bg-light" style="max-height: 420px; overflow: auto;">
+          <table class="table table-sm table-bordered table-hover mb-0" id="omnivore-grid-import-preview-table">
+            <thead class="table-light sticky-top">
+              <tr>
+                <th>{{ column_import_line }}</th>
+                <th>{{ column_import_product }}</th>
+                <th class="text-end omnivore-grid-import-col-price">{{ column_import_price_change }}</th>
+                <th class="text-end omnivore-grid-import-col-qty">{{ column_import_qty_change }}</th>
+                <th class="omnivore-grid-import-col-listing">{{ column_import_listing_change }}</th>
+                <th>{{ column_import_status }}</th>
+              </tr>
+            </thead>
+            <tbody id="omnivore-grid-import-preview-body"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-light" data-bs-dismiss="modal">{{ button_exit }}</button>
+        <button type="button" id="button-confirm-omnivore-grid-import" class="btn btn-primary" disabled>
+          <i class="fa-solid fa-check" aria-hidden="true"></i> {{ button_confirm }}
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="modal fade" id="modal-omnivore-bulk-csv-upload" tabindex="-1" aria-labelledby="modal-omnivore-bulk-csv-upload-title" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="modal-omnivore-bulk-csv-upload-title">{{ text_omnivore_bulk_csv_upload_title }}</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <p class="text-muted small mb-3">{{ text_omnivore_bulk_csv_help }} <a href="{{ url_omnivore_bulk_csv_sample }}">{{ button_omnivore_bulk_csv_sample }}</a></p>
+        <div id="omnivore-bulk-csv-dropzone" class="omnivore-grid-import-dropzone border border-2 border-dashed rounded-3 text-center p-4 p-md-5 position-relative" role="button" tabindex="0" aria-label="{{ text_omnivore_grid_import_browse }}">
+          <input type="file" id="input-omnivore-bulk-csv-file" class="visually-hidden" accept=".csv,.txt,.tsv,.xlsx,.ods" aria-hidden="true"/>
+          <div id="omnivore-bulk-csv-dropzone-idle">
+            <i class="fa-solid fa-file-csv fa-3x text-success mb-3" aria-hidden="true"></i>
+            <p class="mb-1 fw-semibold">{{ text_omnivore_grid_import_dropzone }}</p>
+            <p class="text-muted small mb-2">{{ text_omnivore_grid_import_dropzone_or }}</p>
+            <span class="btn btn-outline-success btn-sm">{{ text_omnivore_grid_import_browse }}</span>
+            <p class="text-muted small mt-3 mb-0">{{ text_omnivore_grid_import_accept }}</p>
+          </div>
+          <div id="omnivore-bulk-csv-dropzone-busy" class="d-none py-4">
+            <div class="spinner-border text-success mb-2" role="status" aria-hidden="true"></div>
+            <p class="mb-0 text-muted">{{ text_omnivore_grid_import_uploading }}</p>
+          </div>
+        </div>
+        <p id="omnivore-bulk-csv-dropzone-filename" class="small text-muted mt-2 mb-0 d-none"></p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-light" data-bs-dismiss="modal">{{ button_exit }}</button>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="modal fade" id="modal-omnivore-bulk-csv-preview" tabindex="-1" aria-labelledby="modal-omnivore-bulk-csv-preview-title" aria-hidden="true">
+  <div class="modal-dialog modal-xl modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="modal-omnivore-bulk-csv-preview-title">{{ text_omnivore_bulk_csv_preview_title }}</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <p class="text-muted small mb-2">{{ text_omnivore_bulk_csv_help }} <a href="{{ url_omnivore_bulk_csv_sample }}" class="ms-1">{{ button_omnivore_bulk_csv_sample }}</a></p>
+        <p id="omnivore-bulk-csv-preview-summary" class="mb-3 fw-semibold"></p>
+        <p class="mb-2">{{ text_omnivore_bulk_csv_preview_intro }}</p>
+        <div class="border rounded p-2 bg-light" style="max-height: 420px; overflow: auto;">
+          <table class="table table-sm table-bordered table-hover mb-0" id="omnivore-bulk-csv-preview-table">
+            <thead class="table-light sticky-top">
+              <tr>
+                <th>{{ column_import_line }}</th>
+                <th>{{ column_import_product }}</th>
+                <th>{{ column_import_listing_current }}</th>
+                <th class="text-end">{{ column_import_price_change }}</th>
+                <th class="text-end">{{ column_import_qty_change }}</th>
+                <th>{{ column_import_status }}</th>
+              </tr>
+            </thead>
+            <tbody id="omnivore-bulk-csv-preview-body"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-light" data-bs-dismiss="modal">{{ button_exit }}</button>
+        <button type="button" id="button-confirm-omnivore-bulk-csv-import" class="btn btn-success" disabled>
+          <i class="fa-solid fa-upload" aria-hidden="true"></i> {{ button_confirm }}
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+<script type="text/javascript"><!--
+function omnivoreInitProductGridTooltips() {
+    var root = document.getElementById('product');
+    if (!root || typeof bootstrap === 'undefined') {
+        return;
+    }
+    root.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(function (el) {
+        var existing = bootstrap.Tooltip.getInstance(el);
+        if (existing) {
+            existing.dispose();
+        }
+        new bootstrap.Tooltip(el);
+    });
+}
+
+function omnivoreInitProductsPageHeaderTooltips() {
+    var header = document.querySelector('#content .page-header');
+    if (!header || typeof bootstrap === 'undefined') {
+        return;
+    }
+    header.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(function (el) {
+        var existing = bootstrap.Tooltip.getInstance(el);
+        if (existing) {
+            existing.dispose();
+        }
+        new bootstrap.Tooltip(el);
+    });
+}
+
+omnivoreInitProductsPageHeaderTooltips();
+omnivoreInitProductGridTooltips();
+
+function omnivoreInitToolbarHelpPopovers() {
+    var buttons = document.querySelectorAll('.omnivore-toolbar-action[data-omnivore-help]');
+    if (!buttons.length) {
+        return;
+    }
+
+    var card = document.getElementById('omnivore-toolbar-help-card');
+    if (!card) {
+        card = document.createElement('div');
+        card.id = 'omnivore-toolbar-help-card';
+        card.className = 'omnivore-toolbar-help-card';
+        card.hidden = true;
+        card.setAttribute('role', 'tooltip');
+        document.body.appendChild(card);
+    }
+
+    var hideTimer = null;
+    var showTimer = null;
+
+    var hideCard = function () {
+        card.hidden = true;
+        card.innerHTML = '';
+    };
+
+    var placeCard = function (btn) {
+        var rect = btn.getBoundingClientRect();
+        var gap = 8;
+        var top = rect.bottom + gap;
+        var left = rect.left;
+        card.style.top = top + 'px';
+        card.style.left = left + 'px';
+        var cr = card.getBoundingClientRect();
+        if (cr.right > window.innerWidth - 8) {
+            left = Math.max(8, window.innerWidth - cr.width - 8);
+            card.style.left = left + 'px';
+        }
+        if (cr.bottom > window.innerHeight - 8) {
+            top = Math.max(8, rect.top - cr.height - gap);
+            card.style.top = top + 'px';
+        }
+    };
+
+    var showCard = function (btn) {
+        var helpId = btn.getAttribute('data-omnivore-help');
+        var source = helpId ? document.getElementById(helpId) : null;
+        if (!source) {
+            return;
+        }
+        var titleEl = btn.querySelector('span');
+        var title = (titleEl && titleEl.textContent) ? titleEl.textContent.trim() : (btn.getAttribute('aria-label') || '');
+        card.innerHTML = '<div class="omnivore-toolbar-help-card-title"></div><div class="omnivore-toolbar-help-card-body"></div>';
+        card.querySelector('.omnivore-toolbar-help-card-title').textContent = title;
+        card.querySelector('.omnivore-toolbar-help-card-body').innerHTML = source.innerHTML;
+        card.hidden = false;
+        placeCard(btn);
+    };
+
+    buttons.forEach(function (btn) {
+        if (btn.getAttribute('data-omnivore-help-bound') === '1') {
+            return;
+        }
+        btn.setAttribute('data-omnivore-help-bound', '1');
+        btn.addEventListener('mouseenter', function () {
+            clearTimeout(hideTimer);
+            clearTimeout(showTimer);
+            showTimer = setTimeout(function () {
+                showCard(btn);
+            }, 120);
+        });
+        btn.addEventListener('mouseleave', function () {
+            clearTimeout(showTimer);
+            hideTimer = setTimeout(hideCard, 180);
+        });
+    });
+
+    card.addEventListener('mouseenter', function () {
+        clearTimeout(hideTimer);
+    });
+    card.addEventListener('mouseleave', function () {
+        hideTimer = setTimeout(hideCard, 120);
+    });
+}
+
+omnivoreInitToolbarHelpPopovers();
+
+/** @param {'success'|'danger'|'warning'} type @param {string} message */
+function omnivoreProductsShowFeedbackAlert(type, message) {
+    var $host = $('#omnivore-products-alerts');
+    if (!$host.length) {
+        return;
+    }
+    $host.empty();
+    var icon = type === 'success' ? 'fa-circle-check' : 'fa-circle-exclamation';
+    var alertClass = 'alert-danger';
+    if (type === 'success') {
+        alertClass = 'alert-success';
+    } else if (type === 'warning') {
+        alertClass = 'alert-warning';
+    }
+    var safe = $('<div/>').text(message).html();
+    var html = '<div class="alert ' + alertClass + ' alert-dismissible fade show omnivore-update-alert mb-0 shadow-sm border" role="alert">' +
+        '<div class="d-flex align-items-start gap-3">' +
+        '<i class="fa-solid ' + icon + ' fa-lg flex-shrink-0 mt-1" aria-hidden="true"></i>' +
+        '<div class="flex-grow-1 pe-1">' + safe + '</div>' +
+        '<button type="button" class="btn-close flex-shrink-0 mt-0" data-bs-dismiss="alert" aria-label="Close"></button>' +
+        '</div></div>';
+    $host.html(html);
+    var el = document.getElementById('omnivore-products-alerts');
+    if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+}
+
+var omnivorePushProgressMessageSingle = {{ text_omnivore_push_in_progress|json_encode|raw }};
+var omnivoreImportProgressMessage = {{ text_omnivore_import_in_progress|json_encode|raw }};
+var omnivoreImportAttachImageMessage = {{ text_omnivore_import_attach_image|json_encode|raw }};
+var omnivorePushProgressMessageBulk = {{ text_omnivore_bulk_push_in_progress|json_encode|raw }};
+var omnivoreBulkImportProgressTemplate = {{ text_omnivore_bulk_import_in_progress|json_encode|raw }};
+var omnivoreBulkPushProgressCountsTemplate = {{ text_omnivore_bulk_push_progress_counts|json_encode|raw }};
+var omnivoreBulkImportDoneTemplate = {{ text_bulk_import_done|json_encode|raw }};
+var omnivoreBulkUpdateDoneTemplate = {{ text_bulk_update_omnivore_done|json_encode|raw }};
+var omnivoreBulkImportChunkSize = 25;
+
+function omnivoreFormatPercentD(template, values) {
+    var i = 0;
+    return String(template || '').replace(/%d/g, function () {
+        var v = values[i++];
+        return v === undefined ? '0' : String(v);
+    });
+}
+
+function omnivoreProductsShowPushProgress(message) {
+    var $host = $('#omnivore-products-alerts');
+    if (!$host.length) {
+        return;
+    }
+    var safe = $('<div/>').text(message || '').html();
+    $host.html(
+        '<div id="omnivore-push-progress-alert" class="alert alert-info mb-0 shadow-sm border" role="status" aria-live="polite" aria-busy="true">' +
+        '<div class="d-flex align-items-center gap-3">' +
+        '<div class="spinner-border spinner-border-sm text-primary flex-shrink-0" role="status"><span class="visually-hidden">Loading</span></div>' +
+        '<div class="flex-grow-1 fw-medium">' + safe + '</div>' +
+        '</div></div>'
+    );
+    var el = document.getElementById('omnivore-products-alerts');
+    if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+    var $productPanel = $('#product');
+    if ($productPanel.length && !$productPanel.find('#omnivore-push-overlay').length) {
+        $productPanel.append(
+            '<div id="omnivore-push-overlay" class="position-absolute top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center bg-white bg-opacity-75" style="z-index: 20; min-height: 12rem; cursor: wait;" aria-hidden="true">' +
+            '<div class="text-center px-3 py-4">' +
+            '<div class="spinner-border text-primary mb-3" role="status"><span class="visually-hidden">Loading</span></div>' +
+            '<div class="text-muted small omnivore-push-overlay-text"></div>' +
+            '</div></div>'
+        );
+        $productPanel.find('.omnivore-push-overlay-text').text(message || '');
+    }
+}
+
+function omnivoreProductsHidePushProgress() {
+    $('#omnivore-push-overlay').remove();
+    $('#omnivore-push-progress-alert').remove();
+}
+
+function omnivoreProductsSetPushControlsDisabled(disabled) {
+    $('#button-bulk-update-omnivore, #button-bulk-import-omnivore, #button-confirm-bulk-import-omnivore, #button-omnivore-bulk-csv-import, #button-confirm-omnivore-bulk-csv-import, #button-omnivore-grid-import-file, #product .omnivore-refresh-status-btn, #product .omnivore-import-btn').prop('disabled', disabled);
+}
+
+function omnivoreProductsBeginPush(btn, message) {
+    var $icon = btn && btn.length ? btn.find('i').first() : $();
+    omnivoreProductsShowPushProgress(message);
+    omnivoreProductsSetPushControlsDisabled(true);
+    if (btn && btn.length) {
+        btn.prop('disabled', true);
+        if ($icon.length) {
+            $icon.addClass('fa-spin');
+        }
+    }
+    return $icon;
+}
+
+function omnivoreProductsEndPush(btn, $icon) {
+    omnivoreProductsHidePushProgress();
+    omnivoreProductsSetPushControlsDisabled(false);
+    if ($icon && $icon.length) {
+        $icon.removeClass('fa-spin');
+    }
+    if (btn && btn.length) {
+        btn.prop('disabled', false);
+    }
+}
+
+function omnivoreProductsToggleSelectedInSession(productId, isChecked) {
+    if (!productId) {
+        return;
+    }
+
+    $.ajax({
+        url: 'index.php?route=extension/omnivore/module/omnivore_api_connector.saveSelectedProductIds&user_token={{ user_token }}',
+        type: 'POST',
+        dataType: 'json',
+        data: {
+            product_id: productId,
+            checked: isChecked ? 1 : 0
+        }
+    });
+}
+
+// Persist checkbox selection in session (Omnivore products grid only).
+$(document).on('change', '#form-product input[name="selected[]"]', function () {
+    omnivoreProductsToggleSelectedInSession($(this).val(), $(this).is(':checked'));
+});
+$(document).on('change', '#form-product thead .omnivore-master-select-checkbox', function () {
+    // Master: only Active products (status 1) — check/uncheck UI and add/remove those IDs in session.
+    var isChecked = $(this).is(':checked');
+    $('#form-product tbody tr[data-product-status]').each(function () {
+        var status = parseInt($(this).attr('data-product-status'), 10);
+        if (status !== 1) {
+            return;
+        }
+        var $cb = $(this).find('input[name="selected[]"]');
+        if (!$cb.length) {
+            return;
+        }
+        $cb.prop('checked', isChecked);
+        omnivoreProductsToggleSelectedInSession($cb.val(), isChecked);
+    });
+});
+
+$('#product').on('click', 'thead a, .pagination a', function(e) {
+    e.preventDefault();
+
+    $('#product').load(this.href, function () {
+        omnivoreInitProductGridTooltips();
+    });
+});
+
+$('#input-omnivore-listing-status').on('change', function() {
+    $('#button-filter').trigger('click');
+});
+
+$('#button-filter').on('click', function() {
+    var url = '';
+
+    var filter_name = $('#input-name').val();
+
+    if (filter_name) {
+        url += '&filter_name=' + encodeURIComponent(filter_name);
+    }
+
+    var filter_model = $('#input-model').val();
+
+    if (filter_model) {
+        url += '&filter_model=' + encodeURIComponent(filter_model);
+    }
+
+    var filter_category_id = $('#input-category-id').val();
+
+    if (filter_category_id) {
+        url += '&filter_category_id=' + filter_category_id;
+	}
+
+    var filter_manufacturer_id = $('#input-manufacturer-id').val();
+
+    if (filter_manufacturer_id) {
+        url += '&filter_manufacturer_id=' + filter_manufacturer_id;
+    }
+
+    var filter_price_from = $('#input-price-from').val();
+
+    if (filter_price_from) {
+        url += '&filter_price_from=' + encodeURIComponent(filter_price_from);
+    }
+
+    var filter_price_to = $('#input-price-to').val();
+
+    if (filter_price_to) {
+        url += '&filter_price_to=' + encodeURIComponent(filter_price_to);
+    }
+
+    var filter_quantity_from = $('#input-quantity-from').val();
+
+    if (filter_quantity_from) {
+        url += '&filter_quantity_from=' + filter_quantity_from;
+    }
+
+    var filter_quantity_to = $('#input-quantity-to').val();
+
+    if (filter_quantity_to) {
+        url += '&filter_quantity_to=' + filter_quantity_to;
+    }
+
+    var filter_status = $('#input-status').val();
+
+    if (filter_status !== '') {
+        url += '&filter_status=' + filter_status;
+    }
+
+    var filter_omnivore_listing_status = $('#input-omnivore-listing-status').val();
+
+    if (filter_omnivore_listing_status) {
+        url += '&filter_omnivore_listing_status=' + encodeURIComponent(filter_omnivore_listing_status);
+    }
+
+    window.history.pushState({}, null, 'index.php?route=extension/omnivore/module/omnivore_api_connector.products&user_token={{ user_token }}' + url);
+
+    $('#product').load('index.php?route=extension/omnivore/module/omnivore_api_connector.productList&user_token={{ user_token }}' + url, function () {
+        omnivoreInitProductGridTooltips();
+    });
+});
+
+$('#input-name').autocomplete({
+    'source': function(request, response) {
+        $.ajax({
+            url: 'index.php?route=catalog/product.autocomplete&user_token={{ user_token }}&filter_name=' + encodeURIComponent(request),
+            dataType: 'json',
+            success: function(json) {
+                response($.map(json, function(item) {
+                    return {
+                        label: item['name'],
+                        value: item['product_id']
+                    };
+                }));
+            }
+        });
+    },
+    'select': function(item) {
+        $('#input-name').val(decodeHTMLEntities(item['label']));
+    }
+});
+
+$('#input-model').autocomplete({
+    'source': function(request, response) {
+        $.ajax({
+            url: 'index.php?route=catalog/product.autocomplete&user_token={{ user_token }}&filter_model=' + encodeURIComponent(request),
+            dataType: 'json',
+            success: function(json) {
+                response($.map(json, function(item) {
+                    return {
+                        label: item['model'],
+                        value: item['product_id']
+                    };
+                }));
+            }
+        });
+    },
+    'select': function(item) {
+        $('#input-model').val(decodeHTMLEntities(item['label']));
+    }
+});
+
+$('#input-category').autocomplete({
+    'source': function(request, response) {
+        $.ajax({
+            url: 'index.php?route=catalog/category.autocomplete&user_token={{ user_token }}&filter_name=' + encodeURIComponent(request),
+            dataType: 'json',
+            success: function(json) {
+                json.unshift({
+                    name: '{{ text_none }}',
+                    category_id: '',
+                });
+
+                response($.map(json, function(item) {
+                    return {
+                        label: item['name'],
+                        value: item['category_id']
+                    };
+                }));
+            }
+        });
+    },
+    'select': function(item) {
+        if (item['value']) {
+            $('#input-category').val(decodeHTMLEntities(item['label']));
+            $('#input-category-id').val(item['value']);
+        } else {
+            $('#input-category').val('');
+            $('#input-category-id').val('');
+        }
+    }
+});
+
+$('#input-manufacturer').autocomplete({
+    'source': function(request, response) {
+        $.ajax({
+            url: 'index.php?route=catalog/manufacturer.autocomplete&user_token={{ user_token }}&filter_name=' + encodeURIComponent(request),
+            dataType: 'json',
+            success: function(json) {
+                json.unshift({
+                    name: '{{ text_none }}',
+                    category_id: '',
+                });
+
+                response($.map(json, function(item) {
+                    return {
+                        label: item['name'],
+                        value: item['manufacturer_id']
+                    };
+                }));
+            }
+        });
+    },
+    'select': function(item) {
+        if (item['value']) {
+            $('#input-manufacturer').val(decodeHTMLEntities(item['label']));
+            $('#input-manufacturer-id').val(item['value']);
+        } else {
+            $('#input-manufacturer').val('');
+            $('#input-manufacturer-id').val('');
+        }
+    }
+});
+
+$('#button-bulk-update-omnivore').on('click', function (e) {
+    e.preventDefault();
+    var btn = $(this);
+    if (btn.prop('disabled')) {
+        return;
+    }
+    if (!confirm('{{ text_confirm_bulk_push_all_linked_omnivore|escape('js') }}')) {
+        return;
+    }
+    var $icon = omnivoreProductsBeginPush(btn, omnivorePushProgressMessageBulk);
+    var totals = { updated: 0, skipped: 0, failed: 0, errors: [], remaining: 0 };
+    var excludeIds = [];
+    var bulkPushActive = true;
+
+    var finishBulkPush = function (fatalError) {
+        bulkPushActive = false;
+        var message = omnivoreFormatPercentD(omnivoreBulkUpdateDoneTemplate, [totals.updated, totals.skipped, totals.failed]);
+        if (fatalError) {
+            omnivoreProductsEndPush(btn, $icon);
+            omnivoreProductsShowFeedbackAlert('danger', fatalError);
+            return;
+        }
+        if (totals.failed > 0 && totals.errors.length) {
+            message += ' ' + totals.errors.slice(0, 3).map(function (row) {
+                return 'ID ' + row.product_id + ': ' + row.error;
+            }).join(' ');
+        }
+        omnivoreProductsHidePushProgress();
+        omnivoreProductsShowFeedbackAlert(totals.failed > 0 ? 'warning' : 'success', message);
+        setTimeout(function () {
+            location.reload();
+        }, totals.failed > 0 ? 3200 : 2200);
+    };
+
+    var runBulkPushBatch = function () {
+        omnivoreProductsShowPushProgress(
+            omnivoreFormatPercentD(omnivoreBulkPushProgressCountsTemplate, [totals.updated, Math.max(0, totals.remaining)])
+        );
+        $.ajax({
+            url: 'index.php?route=extension/omnivore/module/omnivore_api_connector.bulkUpdateOmnivoreProducts&user_token={{ user_token }}',
+            type: 'POST',
+            dataType: 'json',
+            data: { all_linked: '1', exclude_ids: excludeIds },
+            success: function (json) {
+                if (!bulkPushActive) {
+                    return;
+                }
+                if (json['error']) {
+                    finishBulkPush(json['error']);
+                    return;
+                }
+                totals.updated += parseInt(json['updated'], 10) || 0;
+                totals.skipped += parseInt(json['skipped'], 10) || 0;
+                totals.failed += parseInt(json['failed'], 10) || 0;
+                totals.remaining = parseInt(json['remaining_pending'], 10) || 0;
+                if (Array.isArray(json['errors'])) {
+                    totals.errors = totals.errors.concat(json['errors']);
+                }
+                if (Array.isArray(json['failed_ids'])) {
+                    json['failed_ids'].forEach(function (id) {
+                        id = parseInt(id, 10);
+                        if (id > 0 && excludeIds.indexOf(id) === -1) {
+                            excludeIds.push(id);
+                        }
+                    });
+                }
+                if (json['continue']) {
+                    runBulkPushBatch();
+                    return;
+                }
+                finishBulkPush();
+            },
+            error: function () {
+                if (bulkPushActive) {
+                    finishBulkPush('Error');
+                }
+            }
+        });
+    };
+
+    runBulkPushBatch();
+});
+
+$('#button-bulk-import-omnivore').on('click', function (e) {
+    e.preventDefault();
+    var btn = $(this);
+    if (btn.prop('disabled')) {
+        return;
+    }
+    $.ajax({
+        url: 'index.php?route=extension/omnivore/module/omnivore_api_connector.getSelectedProducts&user_token={{ user_token }}',
+        type: 'GET',
+        dataType: 'json',
+        success: function (json) {
+            if (json['error']) {
+                omnivoreProductsShowFeedbackAlert('danger', json['error']);
+                return;
+            }
+
+            var products = Array.isArray(json['products']) ? json['products'] : [];
+            var $list = $('#omnivore-bulk-import-products-list');
+            var $confirm = $('#button-confirm-bulk-import-omnivore');
+
+            $list.empty();
+
+            if (!products.length) {
+                $list.append('<tr><td colspan="2" class="text-muted">No selected products in session.</td></tr>');
+                $confirm.prop('disabled', true).removeData('product-ids');
+            } else {
+                products.forEach(function (p) {
+                    var label = 'ID ' + p.product_id;
+                    if (p.name) {
+                        label += ' - ' + p.name;
+                    }
+                    if (p.model) {
+                        label += ' (' + p.model + ')';
+                    }
+                    var $row = $('<tr/>').attr('data-product-id', p.product_id);
+                    var $removeBtn = $('<button type="button" class="btn btn-sm btn-outline-danger omnivore-remove-selected-product" data-bs-toggle="tooltip" data-bs-placement="top" title="remove" aria-label="remove">X</button>')
+                        .attr('data-product-id', p.product_id);
+                    $row.append($('<td class="text-center"/>').append($removeBtn));
+                    $row.append($('<td/>').text(label));
+                    $list.append($row);
+                });
+                $confirm.prop('disabled', false).data('product-ids', products.map(function (p) { return p.product_id; }));
+            }
+
+            var modalEl = document.getElementById('modal-omnivore-bulk-import-confirm');
+            if (!modalEl || typeof bootstrap === 'undefined') {
+                return;
+            }
+            bootstrap.Modal.getOrCreateInstance(modalEl).show();
+            modalEl.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(function (el) {
+                var existing = bootstrap.Tooltip.getInstance(el);
+                if (existing) {
+                    existing.dispose();
+                }
+                new bootstrap.Tooltip(el);
+            });
+        },
+        error: function () {
+            omnivoreProductsShowFeedbackAlert('danger', 'Error');
+        }
+    });
+});
+
+$(document).on('click', '.omnivore-remove-selected-product', function (e) {
+    e.preventDefault();
+    var btn = $(this);
+    var productId = parseInt(btn.data('product-id'), 10) || 0;
+    if (!productId || btn.prop('disabled')) {
+        return;
+    }
+
+    btn.prop('disabled', true);
+
+    $.ajax({
+        url: 'index.php?route=extension/omnivore/module/omnivore_api_connector.saveSelectedProductIds&user_token={{ user_token }}',
+        type: 'POST',
+        dataType: 'json',
+        data: { product_id: productId, checked: 0 },
+        success: function (json) {
+            if (json && json.error) {
+                btn.prop('disabled', false);
+                omnivoreProductsShowFeedbackAlert('danger', json.error);
+                return;
+            }
+
+            $('#omnivore-bulk-import-products-list tr[data-product-id="' + productId + '"]').remove();
+
+            var confirmBtn = $('#button-confirm-bulk-import-omnivore');
+            var ids = confirmBtn.data('product-ids') || [];
+            ids = ids.filter(function (id) { return parseInt(id, 10) !== productId; });
+
+            if (ids.length === 0) {
+                $('#omnivore-bulk-import-products-list').append('<tr><td colspan="2" class="text-muted">No selected products in session.</td></tr>');
+                confirmBtn.prop('disabled', true).removeData('product-ids');
+            } else {
+                confirmBtn.data('product-ids', ids);
+            }
+        },
+        error: function () {
+            btn.prop('disabled', false);
+            omnivoreProductsShowFeedbackAlert('danger', 'Error');
+        }
+    });
+});
+
+function omnivoreRunBulkImportForIds(ids, btnTop, btnConfirm) {
+    if (!Array.isArray(ids) || ids.length === 0) {
+        if (btnConfirm && btnConfirm.length) {
+            btnConfirm.prop('disabled', true);
+        }
+        return;
+    }
+
+    var $icon = omnivoreProductsBeginPush(btnTop, omnivoreFormatPercentD(omnivoreBulkImportProgressTemplate, [0, ids.length]));
+    var totals = { imported: 0, skipped: 0, failed: 0, errors: [], imported_products: [] };
+    var offset = 0;
+
+    var finishBulkImport = function (fatalError) {
+        if (fatalError && totals.imported < 1) {
+            omnivoreProductsEndPush(btnTop, $icon);
+            if (btnConfirm && btnConfirm.length) {
+                btnConfirm.prop('disabled', false);
+            }
+            omnivoreProductsShowFeedbackAlert('danger', fatalError);
+            return;
+        }
+
+        var message = omnivoreFormatPercentD(omnivoreBulkImportDoneTemplate, [totals.imported, totals.skipped, totals.failed]);
+        if (fatalError) {
+            message += ' ' + fatalError;
+        } else if (totals.failed > 0 && totals.errors.length) {
+            message += ' ' + totals.errors.slice(0, 5).map(function (row) {
+                return 'ID ' + row.product_id + ': ' + row.error;
+            }).join(' ');
+        }
+        omnivoreProductsHidePushProgress();
+        omnivoreProductsShowFeedbackAlert((fatalError || totals.failed > 0) ? 'warning' : 'success', message);
+        setTimeout(function () {
+            location.reload();
+        }, (fatalError || totals.failed > 0) ? 3200 : 1800);
+    };
+
+    var runImportChunk = function () {
+        if (offset >= ids.length) {
+            finishBulkImport();
+            return;
+        }
+
+        var chunk = ids.slice(offset, offset + omnivoreBulkImportChunkSize);
+        omnivoreProductsShowPushProgress(
+            omnivoreFormatPercentD(omnivoreBulkImportProgressTemplate, [Math.min(offset + chunk.length, ids.length), ids.length])
+        );
+
+        $.ajax({
+            url: 'index.php?route=extension/omnivore/module/omnivore_api_connector.bulkImportProducts&user_token={{ user_token }}',
+            type: 'POST',
+            dataType: 'json',
+            data: { selected: chunk },
+            success: function (json) {
+                if (json['error']) {
+                    finishBulkImport(json['error']);
+                    return;
+                }
+                totals.imported += parseInt(json['imported'], 10) || 0;
+                totals.skipped += parseInt(json['skipped'], 10) || 0;
+                totals.failed += parseInt(json['failed'], 10) || 0;
+                if (Array.isArray(json['errors'])) {
+                    totals.errors = totals.errors.concat(json['errors']);
+                }
+                if (Array.isArray(json['imported_products'])) {
+                    totals.imported_products = totals.imported_products.concat(json['imported_products']);
+                }
+                offset += chunk.length;
+                runImportChunk();
+            },
+            error: function () {
+                finishBulkImport('Error');
+            }
+        });
+    };
+
+    runImportChunk();
+}
+
+$('#button-confirm-bulk-import-omnivore').on('click', function (e) {
+    e.preventDefault();
+
+    var btnConfirm = $(this);
+    var ids = btnConfirm.data('product-ids') || [];
+    if (!Array.isArray(ids) || ids.length === 0) {
+        btnConfirm.prop('disabled', true);
+        return;
+    }
+
+    var btnTop = $('#button-bulk-import-omnivore');
+    if (btnTop.prop('disabled') || btnConfirm.prop('disabled')) {
+        return;
+    }
+
+    var modalEl = document.getElementById('modal-omnivore-bulk-import-confirm');
+    if (modalEl && window.bootstrap && bootstrap.Modal) {
+        var inst = bootstrap.Modal.getInstance(modalEl) || bootstrap.Modal.getOrCreateInstance(modalEl);
+        inst.hide();
+    }
+
+    omnivoreRunBulkImportForIds(ids, btnTop, btnConfirm);
+});
+
+var omnivoreGridStatusOptions = [
+    { value: '', label: {{ text_omnivore_status_none|json_encode|raw }} },
+    { value: '1', label: {{ text_omnivore_status_active|json_encode|raw }} },
+    { value: '0', label: {{ text_omnivore_status_inactive|json_encode|raw }} }
+];
+
+function omnivoreGridUpdatePushButtonVisibility(productId, synced) {
+    var $row = $('#product .omnivore-grid-synced-cell[data-product-id="' + productId + '"]').closest('tr');
+    if (!$row.length) {
+        return;
+    }
+    $row.find('.omnivore-refresh-status-btn').toggleClass('d-none', synced === true);
+}
+
+function omnivoreGridSyncApplyCell(productId, json) {
+    var $cell = $('#product .omnivore-grid-synced-cell[data-product-id="' + productId + '"]');
+    if (!$cell.length || !json['omnivore_synced_label']) {
+        return;
+    }
+    var $badge = $cell.find('.omnivore-grid-synced-display');
+    if (!$badge.length) {
+        $cell.empty().append($('<span class="badge omnivore-grid-synced-display"></span>'));
+        $badge = $cell.find('.omnivore-grid-synced-display');
+    }
+    $badge.removeClass('bg-success bg-warning bg-light text-muted border');
+    $badge.addClass(json['omnivore_synced_badge_class'] || 'bg-warning text-dark');
+    $badge.text(json['omnivore_synced_label']);
+    if (Object.prototype.hasOwnProperty.call(json, 'omnivore_synced')) {
+        omnivoreGridUpdatePushButtonVisibility(productId, json['omnivore_synced'] === true);
+    }
+}
+
+function omnivoreGridStatusLabelForValue(value) {
+    var v = (value === undefined || value === null) ? '' : String(value);
+    for (var i = 0; i < omnivoreGridStatusOptions.length; i++) {
+        if (omnivoreGridStatusOptions[i].value === v) {
+            return omnivoreGridStatusOptions[i].label;
+        }
+    }
+    return v;
+}
+
+function omnivoreGridStatusBadgeClass(value) {
+    var v = parseInt(value, 10);
+    if (v === 0) {
+        return 'bg-secondary';
+    }
+    if (v === 1) {
+        return 'bg-success';
+    }
+    if (v === 2) {
+        return 'bg-warning text-dark';
+    }
+    return 'bg-light text-muted border';
+}
+
+function omnivoreGridStatusApplyBadge($badge, value, label, badgeClass) {
+    $badge.removeClass('bg-secondary bg-success bg-warning bg-light text-muted text-dark border');
+    var v = (value === undefined || value === null) ? '' : String(value);
+    if (v === '') {
+        $badge.text(omnivoreGridStatusOptions[0].label);
+        $badge.addClass('text-muted');
+        $badge.addClass(badgeClass || omnivoreGridStatusBadgeClass(''));
+    } else {
+        $badge.text(label || omnivoreGridStatusLabelForValue(v));
+        $badge.removeClass('text-muted');
+        $badge.addClass(badgeClass || omnivoreGridStatusBadgeClass(v));
+    }
+    $badge.attr('data-omnivore-status-value', v);
+}
+
+function omnivoreProductsSetListingStatusCell(productId, status) {
+    var $cell = $('#product .omnivore-listing-status-cell[data-product-id="' + productId + '"]');
+    if (!$cell.length) {
+        return;
+    }
+    var $badge = $cell.find('.omnivore-grid-status-display');
+    if ($badge.length) {
+        var norm = (status === undefined || status === null) ? '' : String(status).trim().toLowerCase();
+        var numeric = '';
+        if (norm === 'inactive' || norm.indexOf('inactive') >= 0) {
+            numeric = '0';
+        } else if (norm === 'removed' || norm === 'remove' || norm === 'deleted') {
+            numeric = '2';
+        } else if (norm.length) {
+            numeric = '1';
+        }
+        omnivoreGridStatusApplyBadge($badge, numeric, status, omnivoreGridStatusBadgeClass(numeric));
+        return;
+    }
+    var s = (status === undefined || status === null) ? '' : String(status);
+    if (s.length) {
+        $cell.text(s);
+    } else {
+        $cell.html('<span class="text-muted">—</span>');
+    }
+}
+
+$(document).on('click', '#product .omnivore-refresh-status-btn', function(e) {
+    e.preventDefault();
+    var btn = $(this);
+    if (btn.prop('disabled')) {
+        return;
+    }
+    var productId = btn.data('product-id');
+    var $icon = omnivoreProductsBeginPush(btn, omnivorePushProgressMessageSingle);
+    $.ajax({
+        url: 'index.php?route=extension/omnivore/module/omnivore_api_connector.refreshListingStatus&user_token={{ user_token }}',
+        type: 'POST',
+        dataType: 'json',
+        data: { product_id: productId },
+        complete: function(xhr) {
+            var json = xhr.responseJSON || {};
+            if (!json['success'] && !json['omnivore_link_cleared'] && json['omnivore_listing_status'] !== 'Removed') {
+                omnivoreProductsEndPush(btn, $icon);
+            }
+        },
+        success: function(json) {
+            if (json['success']) {
+                if (Object.prototype.hasOwnProperty.call(json, 'omnivore_listing_status')) {
+                    omnivoreProductsSetListingStatusCell(productId, json['omnivore_listing_status']);
+                }
+                omnivoreProductsHidePushProgress();
+                omnivoreProductsShowFeedbackAlert('success', json['success']);
+                setTimeout(function() {
+                    location.reload();
+                }, 2200);
+            } else {
+                if (Object.prototype.hasOwnProperty.call(json, 'omnivore_listing_status')) {
+                    omnivoreProductsSetListingStatusCell(productId, json['omnivore_listing_status']);
+                }
+                if (json['omnivore_link_cleared']) {
+                    omnivoreProductsHidePushProgress();
+                    omnivoreProductsShowFeedbackAlert('warning', json['error'] || 'Error');
+                    setTimeout(function() {
+                        location.reload();
+                    }, 2800);
+                } else if (json['omnivore_listing_status'] === 'Removed') {
+                    omnivoreProductsHidePushProgress();
+                    omnivoreProductsShowFeedbackAlert('warning', json['error'] || 'Error');
+                    setTimeout(function() {
+                        location.reload();
+                    }, 2800);
+                } else {
+                    omnivoreProductsShowFeedbackAlert('danger', json['error'] || 'Error');
+                }
+            }
+        },
+        error: function(xhr) {
+            var err = (xhr.responseJSON && xhr.responseJSON.error) ? xhr.responseJSON.error : (xhr.statusText || 'Error');
+            omnivoreProductsShowFeedbackAlert('danger', err);
+        }
+    });
+});
+
+function omnivoreGridPriceCancelEdit($td, $view, $input) {
+    if ($input && $input.length) {
+        $input.off('blur.omnivorePrice keydown.omnivorePrice');
+        $input.remove();
+    }
+    $td.removeData('omnivore-price-finishing');
+    if ($view && $view.length) {
+        $view.removeClass('d-none');
+    }
+}
+
+function omnivoreGridPriceCommitEdit($td, $view, $span, $input, originalVal) {
+    if ($td.data('omnivore-price-finishing')) {
+        return;
+    }
+    $td.data('omnivore-price-finishing', 1);
+    var newVal = String($input.val() || '').trim().replace(',', '.');
+    $input.off('blur.omnivorePrice keydown.omnivorePrice');
+    $input.remove();
+    if ($view && $view.length) {
+        $view.removeClass('d-none');
+    }
+    if (newVal === originalVal) {
+        $td.removeData('omnivore-price-finishing');
+        return;
+    }
+    var productId = parseInt($td.data('product-id'), 10) || 0;
+    if (!productId) {
+        $td.removeData('omnivore-price-finishing');
+        return;
+    }
+    $.ajax({
+        url: 'index.php?route=extension/omnivore/module/omnivore_api_connector.saveOmnivoreGridPrice&user_token={{ user_token }}',
+        type: 'POST',
+        dataType: 'json',
+        data: { product_id: productId, price: newVal },
+        complete: function () {
+            $td.removeData('omnivore-price-finishing');
+        },
+        success: function (json) {
+            if (json['success'] && json['omnivore_price_formatted'] !== undefined) {
+                $span.text(json['omnivore_price_formatted']);
+                if (json['omnivore_price_value'] !== undefined) {
+                    $span.attr('data-omnivore-price-value', json['omnivore_price_value']);
+                }
+                omnivoreGridSyncApplyCell(productId, json);
+            } else if (json['error']) {
+                omnivoreProductsShowFeedbackAlert('danger', json['error']);
+            }
+        },
+        error: function (xhr) {
+            var err = (xhr.responseJSON && xhr.responseJSON.error) ? xhr.responseJSON.error : (xhr.statusText || 'Error');
+            omnivoreProductsShowFeedbackAlert('danger', err);
+        }
+    });
+}
+
+function omnivoreGridPriceStartEdit($td) {
+    if ($td.find('.omnivore-grid-price-input').length) {
+        return;
+    }
+    var $view = $td.find('.omnivore-grid-price-view');
+    if (!$view.length) {
+        return;
+    }
+    var $span = $view.find('.omnivore-grid-price-display');
+    var originalVal = String($span.attr('data-omnivore-price-value') || '');
+    var $input = $('<input type="text" class="form-control form-control-sm text-end omnivore-grid-price-input d-inline-block" style="width: 6.5rem; max-width: 90%;" autocomplete="off" />');
+    $input.val(originalVal);
+    $view.addClass('d-none');
+    $td.append($input);
+    $input.trigger('focus');
+    $input.on('keydown.omnivorePrice', function (ev) {
+        if (ev.key === 'Escape') {
+            ev.preventDefault();
+            omnivoreGridPriceCancelEdit($td, $view, $input);
+        } else if (ev.key === 'Enter') {
+            ev.preventDefault();
+            omnivoreGridPriceCommitEdit($td, $view, $span, $input, originalVal);
+        }
+    });
+    $input.on('blur.omnivorePrice', function () {
+        if (!$td.find('.omnivore-grid-price-input').length) {
+            return;
+        }
+        omnivoreGridPriceCommitEdit($td, $view, $span, $input, originalVal);
+    });
+}
+
+$(document).on('click', '#product .omnivore-grid-price-edit-btn', function (e) {
+    e.preventDefault();
+    e.stopPropagation();
+    var $td = $(this).closest('.omnivore-grid-price-cell');
+    omnivoreGridPriceStartEdit($td);
+});
+
+function omnivoreGridQuantityBadgeClass(qty) {
+    qty = parseInt(qty, 10) || 0;
+    if (qty <= 0) {
+        return 'bg-warning';
+    }
+    if (qty <= 5) {
+        return 'bg-danger';
+    }
+    return 'bg-success';
+}
+
+function omnivoreGridQuantityApplyBadge($badge, qty, badgeClass) {
+    $badge.removeClass('bg-warning bg-danger bg-success');
+    $badge.addClass(badgeClass || omnivoreGridQuantityBadgeClass(qty));
+    $badge.text(String(qty));
+    $badge.attr('data-omnivore-quantity-value', String(qty));
+}
+
+function omnivoreGridQuantityCancelEdit($td, $view, $input) {
+    if ($input && $input.length) {
+        $input.off('blur.omnivoreQuantity keydown.omnivoreQuantity');
+        $input.remove();
+    }
+    $td.removeData('omnivore-quantity-finishing');
+    if ($view && $view.length) {
+        $view.removeClass('d-none');
+    }
+}
+
+function omnivoreGridQuantityCommitEdit($td, $view, $badge, $input, originalVal) {
+    if ($td.data('omnivore-quantity-finishing')) {
+        return;
+    }
+    $td.data('omnivore-quantity-finishing', 1);
+    var newVal = String($input.val() || '').trim();
+    $input.off('blur.omnivoreQuantity keydown.omnivoreQuantity');
+    $input.remove();
+    if ($view && $view.length) {
+        $view.removeClass('d-none');
+    }
+    if (newVal === originalVal) {
+        $td.removeData('omnivore-quantity-finishing');
+        return;
+    }
+    var productId = parseInt($td.data('product-id'), 10) || 0;
+    if (!productId) {
+        $td.removeData('omnivore-quantity-finishing');
+        return;
+    }
+    $.ajax({
+        url: 'index.php?route=extension/omnivore/module/omnivore_api_connector.saveOmnivoreGridQuantity&user_token={{ user_token }}',
+        type: 'POST',
+        dataType: 'json',
+        data: { product_id: productId, quantity: newVal },
+        complete: function () {
+            $td.removeData('omnivore-quantity-finishing');
+        },
+        success: function (json) {
+            if (json['success'] && json['omnivore_quantity'] !== undefined) {
+                omnivoreGridQuantityApplyBadge($badge, json['omnivore_quantity'], json['omnivore_quantity_badge_class']);
+                omnivoreGridSyncApplyCell(productId, json);
+            } else if (json['error']) {
+                omnivoreProductsShowFeedbackAlert('danger', json['error']);
+            }
+        },
+        error: function (xhr) {
+            var err = (xhr.responseJSON && xhr.responseJSON.error) ? xhr.responseJSON.error : (xhr.statusText || 'Error');
+            omnivoreProductsShowFeedbackAlert('danger', err);
+        }
+    });
+}
+
+function omnivoreGridQuantityStartEdit($td) {
+    if ($td.find('.omnivore-grid-quantity-input').length) {
+        return;
+    }
+    var $view = $td.find('.omnivore-grid-quantity-view');
+    if (!$view.length) {
+        return;
+    }
+    var $badge = $view.find('.omnivore-grid-quantity-display');
+    var originalVal = String($badge.attr('data-omnivore-quantity-value') || '');
+    var $input = $('<input type="text" class="form-control form-control-sm text-end omnivore-grid-quantity-input d-inline-block" style="width: 4.5rem; max-width: 90%;" autocomplete="off" inputmode="numeric" />');
+    $input.val(originalVal);
+    $view.addClass('d-none');
+    $td.append($input);
+    $input.trigger('focus');
+    $input.on('keydown.omnivoreQuantity', function (ev) {
+        if (ev.key === 'Escape') {
+            ev.preventDefault();
+            omnivoreGridQuantityCancelEdit($td, $view, $input);
+        } else if (ev.key === 'Enter') {
+            ev.preventDefault();
+            omnivoreGridQuantityCommitEdit($td, $view, $badge, $input, originalVal);
+        }
+    });
+    $input.on('blur.omnivoreQuantity', function () {
+        if (!$td.find('.omnivore-grid-quantity-input').length) {
+            return;
+        }
+        omnivoreGridQuantityCommitEdit($td, $view, $badge, $input, originalVal);
+    });
+}
+
+$(document).on('click', '#product .omnivore-grid-quantity-edit-btn', function (e) {
+    e.preventDefault();
+    e.stopPropagation();
+    var $td = $(this).closest('.omnivore-grid-quantity-cell');
+    omnivoreGridQuantityStartEdit($td);
+});
+
+function omnivoreGridStatusCancelEdit($td, $view, $input) {
+    if ($input && $input.length) {
+        $input.off('change.omnivoreStatus keydown.omnivoreStatus');
+        $input.remove();
+    }
+    $td.removeData('omnivore-status-finishing');
+    if ($view && $view.length) {
+        $view.removeClass('d-none');
+    }
+}
+
+function omnivoreGridStatusCommitEdit($td, $view, $badge, $input, originalVal) {
+    if ($td.data('omnivore-status-finishing')) {
+        return;
+    }
+    $td.data('omnivore-status-finishing', 1);
+    var newVal = String($input.val() || '').trim();
+    $input.off('change.omnivoreStatus keydown.omnivoreStatus');
+    $input.remove();
+    if ($view && $view.length) {
+        $view.removeClass('d-none');
+    }
+    if (newVal === originalVal) {
+        $td.removeData('omnivore-status-finishing');
+        return;
+    }
+    var productId = parseInt($td.data('product-id'), 10) || 0;
+    if (!productId) {
+        $td.removeData('omnivore-status-finishing');
+        return;
+    }
+    $.ajax({
+        url: 'index.php?route=extension/omnivore/module/omnivore_api_connector.saveOmnivoreGridStatus&user_token={{ user_token }}',
+        type: 'POST',
+        dataType: 'json',
+        data: { product_id: productId, status: newVal },
+        complete: function () {
+            $td.removeData('omnivore-status-finishing');
+        },
+        success: function (json) {
+            if (json['success']) {
+                var val = (json['omnivore_status_value'] !== undefined) ? String(json['omnivore_status_value']) : newVal;
+                var label = json['omnivore_status_label'] || omnivoreGridStatusLabelForValue(val);
+                omnivoreGridStatusApplyBadge($badge, val, label, json['omnivore_status_badge_class']);
+                omnivoreGridSyncApplyCell(productId, json);
+            } else if (json['error']) {
+                omnivoreProductsShowFeedbackAlert('danger', json['error']);
+            }
+        },
+        error: function (xhr) {
+            var err = (xhr.responseJSON && xhr.responseJSON.error) ? xhr.responseJSON.error : (xhr.statusText || 'Error');
+            omnivoreProductsShowFeedbackAlert('danger', err);
+        }
+    });
+}
+
+function omnivoreGridStatusStartEdit($td) {
+    if ($td.find('.omnivore-grid-status-input').length) {
+        return;
+    }
+    var $view = $td.find('.omnivore-grid-status-view');
+    if (!$view.length) {
+        return;
+    }
+    var $badge = $view.find('.omnivore-grid-status-display');
+    var originalVal = String($badge.attr('data-omnivore-status-value') || '');
+    var $input = $('<select class="form-select form-select-sm omnivore-grid-status-input d-inline-block" style="width: auto; min-width: 7.5rem; max-width: 100%;"></select>');
+    omnivoreGridStatusOptions.forEach(function (opt) {
+        $input.append($('<option></option>').attr('value', opt.value).text(opt.label));
+    });
+    $input.val(originalVal);
+    $view.addClass('d-none');
+    $td.append($input);
+    $input.trigger('focus');
+    $input.on('keydown.omnivoreStatus', function (ev) {
+        if (ev.key === 'Escape') {
+            ev.preventDefault();
+            omnivoreGridStatusCancelEdit($td, $view, $input);
+        }
+    });
+    $input.on('change.omnivoreStatus', function () {
+        if (!$td.find('.omnivore-grid-status-input').length) {
+            return;
+        }
+        omnivoreGridStatusCommitEdit($td, $view, $badge, $input, originalVal);
+    });
+}
+
+$(document).on('click', '#product .omnivore-grid-status-edit-btn', function (e) {
+    e.preventDefault();
+    e.stopPropagation();
+    var $td = $(this).closest('.omnivore-grid-status-cell');
+    omnivoreGridStatusStartEdit($td);
+});
+
+$(document).on('click', '#product .omnivore-import-btn', function(e) {
+    e.preventDefault();
+    var btn = $(this);
+    if (btn.prop('disabled')) {
+        return;
+    }
+    if (!confirm('{{ text_confirm_import_omnivore|escape('js') }}')) {
+        return;
+    }
+    var productId = btn.data('product-id');
+    var $icon = omnivoreProductsBeginPush(btn, omnivoreImportProgressMessage);
+    $.ajax({
+        url: 'index.php?route=extension/omnivore/module/omnivore_api_connector.importProduct&user_token={{ user_token }}',
+        type: 'POST',
+        dataType: 'json',
+        data: { product_id: productId },
+        success: function(json) {
+            if (!json['success']) {
+                omnivoreProductsEndPush(btn, $icon);
+                alert(json['error'] || 'Error');
+                return;
+            }
+            if (!json['attach_image']) {
+                omnivoreProductsHidePushProgress();
+                location.reload();
+                return;
+            }
+            omnivoreProductsShowPushProgress(omnivoreImportAttachImageMessage);
+            $.ajax({
+                url: 'index.php?route=extension/omnivore/module/omnivore_api_connector.refreshListingStatus&user_token={{ user_token }}',
+                type: 'POST',
+                dataType: 'json',
+                data: { product_id: productId },
+                complete: function () {
+                    omnivoreProductsHidePushProgress();
+                    location.reload();
+                }
+            });
+        },
+        error: function() {
+            omnivoreProductsEndPush(btn, $icon);
+            alert('Error');
+        }
+    });
+});
+
+var omnivoreGridImportStatusLabels = {
+    apply: {{ text_import_status_apply|json_encode|raw }},
+    skip: {{ text_import_status_skip|json_encode|raw }},
+    error: {{ text_import_status_error|json_encode|raw }}
+};
+var omnivoreGridImportToken = '';
+
+function omnivoreGridImportFormatChange(current, next) {
+    if (next === '' || next === null || next === undefined) {
+        return current || '—';
+    }
+    if (!current) {
+        return next;
+    }
+    return current + ' → ' + next;
+}
+
+function omnivoreGridImportStatusBadge(status) {
+    if (status === 'apply') {
+        return '<span class="badge bg-primary">' + omnivoreGridImportStatusLabels.apply + '</span>';
+    }
+    if (status === 'skip') {
+        return '<span class="badge bg-secondary">' + omnivoreGridImportStatusLabels.skip + '</span>';
+    }
+    return '<span class="badge bg-danger">' + omnivoreGridImportStatusLabels.error + '</span>';
+}
+
+function omnivoreRenderGridImportPreview(json) {
+    var $body = $('#omnivore-grid-import-preview-body');
+    var $table = $('#omnivore-grid-import-preview-table');
+    $body.empty();
+    omnivoreGridImportToken = json['import_token'] || '';
+    $('#omnivore-grid-import-preview-summary').text(json['success'] || '');
+    var $confirm = $('#button-confirm-omnivore-grid-import');
+    $confirm.prop('disabled', !(parseInt(json['apply_count'], 10) > 0));
+    $confirm.data('import-token', omnivoreGridImportToken);
+
+    var hasPrice = !!json['has_price_column'];
+    var hasQty = !!json['has_quantity_column'];
+    var hasListing = !!json['has_status_column'];
+    var colspan = 3 + (hasPrice ? 1 : 0) + (hasQty ? 1 : 0) + (hasListing ? 1 : 0);
+    $table.find('.omnivore-grid-import-col-price').toggle(hasPrice);
+    $table.find('.omnivore-grid-import-col-qty').toggle(hasQty);
+    $table.find('.omnivore-grid-import-col-listing').toggle(hasListing);
+
+    var rows = json['preview_rows'] || [];
+    rows.forEach(function (row) {
+        var name = row['name'] ? row['name'] : '';
+        var productLabel = '#' + (row['product_id'] || '') + (row['model'] ? ' · ' + row['model'] : '');
+        if (name) {
+            var nameEsc = document.createElement('span');
+            nameEsc.textContent = name;
+            productLabel += '<br><span class="text-muted small">' + nameEsc.innerHTML + '</span>';
+        }
+        var priceCell = omnivoreGridImportFormatChange(row['current_price'], row['new_price']);
+        var qtyCell = omnivoreGridImportFormatChange(row['current_qty'], row['new_qty']);
+        var listingCell = omnivoreGridImportFormatChange(row['current_listing_status'], row['new_listing_status']);
+        var statusHtml = omnivoreGridImportStatusBadge(row['status']);
+        if (row['message']) {
+            var msgEsc = document.createElement('span');
+            msgEsc.textContent = row['message'];
+            statusHtml += '<br><span class="text-muted small">' + msgEsc.innerHTML + '</span>';
+        }
+        var trClass = row['status'] === 'apply' ? 'table-primary' : (row['status'] === 'error' ? 'table-danger' : '');
+        var tr = '<tr class="' + trClass + '">' +
+            '<td>' + (row['line'] || '') + '</td>' +
+            '<td>' + productLabel + '</td>';
+        if (hasPrice) {
+            tr += '<td class="text-end text-nowrap omnivore-grid-import-col-price">' + priceCell + '</td>';
+        }
+        if (hasQty) {
+            tr += '<td class="text-end text-nowrap omnivore-grid-import-col-qty">' + qtyCell + '</td>';
+        }
+        if (hasListing) {
+            tr += '<td class="text-nowrap omnivore-grid-import-col-listing">' + listingCell + '</td>';
+        }
+        tr += '<td>' + statusHtml + '</td></tr>';
+        $body.append(tr);
+    });
+
+    if (!rows.length) {
+        $body.append('<tr><td colspan="' + colspan + '" class="text-muted text-center">—</td></tr>');
+    }
+
+    var modalEl = document.getElementById('modal-omnivore-grid-import-preview');
+    if (modalEl && typeof bootstrap !== 'undefined') {
+        bootstrap.Modal.getOrCreateInstance(modalEl).show();
+    }
+}
+
+function omnivoreReloadProductGrid() {
+    if ($('#button-filter').length) {
+        $('#button-filter').trigger('click');
+        return;
+    }
+    $('#product').load('index.php?route=extension/omnivore/module/omnivore_api_connector.productList&user_token={{ user_token }}', function () {
+        omnivoreInitProductGridTooltips();
+    });
+}
+
+function omnivoreGridImportResetDropzone() {
+    var $dz = $('#omnivore-grid-import-dropzone');
+    $dz.removeClass('omnivore-dropzone-active omnivore-dropzone-disabled');
+    $('#omnivore-grid-import-dropzone-idle').removeClass('d-none');
+    $('#omnivore-grid-import-dropzone-busy').addClass('d-none');
+    $('#omnivore-grid-import-dropzone-filename').addClass('d-none').text('');
+    $('#input-omnivore-grid-import-file').val('');
+}
+
+function omnivoreGridImportSetDropzoneBusy(busy) {
+    var $dz = $('#omnivore-grid-import-dropzone');
+    if (busy) {
+        $dz.addClass('omnivore-dropzone-disabled');
+        $('#omnivore-grid-import-dropzone-idle').addClass('d-none');
+        $('#omnivore-grid-import-dropzone-busy').removeClass('d-none');
+    } else {
+        $dz.removeClass('omnivore-dropzone-disabled');
+        $('#omnivore-grid-import-dropzone-idle').removeClass('d-none');
+        $('#omnivore-grid-import-dropzone-busy').addClass('d-none');
+    }
+}
+
+function omnivoreGridImportUploadFile(file) {
+    if (!file) {
+        return;
+    }
+    var allowed = /\.(csv|txt|tsv|xlsx|ods)$/i;
+    if (!allowed.test(file.name)) {
+        omnivoreProductsShowFeedbackAlert('danger', {{ error_omnivore_grid_import_file_type|json_encode|raw }});
+        return;
+    }
+    if (file.size > 5242880) {
+        omnivoreProductsShowFeedbackAlert('danger', {{ error_omnivore_grid_import_file_size|json_encode|raw }});
+        return;
+    }
+    $('#omnivore-grid-import-dropzone-filename').removeClass('d-none').text(file.name);
+    omnivoreGridImportSetDropzoneBusy(true);
+    var fd = new FormData();
+    fd.append('import_file', file);
+    $.ajax({
+        url: 'index.php?route=extension/omnivore/module/omnivore_api_connector.previewOmnivoreGridPriceQuantityImport&user_token={{ user_token }}',
+        type: 'POST',
+        data: fd,
+        processData: false,
+        contentType: false,
+        dataType: 'json',
+        complete: function () {
+            omnivoreGridImportSetDropzoneBusy(false);
+        },
+        success: function (json) {
+            if (json['preview_rows']) {
+                var uploadModal = document.getElementById('modal-omnivore-grid-import-upload');
+                if (uploadModal && typeof bootstrap !== 'undefined') {
+                    var inst = bootstrap.Modal.getInstance(uploadModal);
+                    if (inst) {
+                        inst.hide();
+                    }
+                }
+                omnivoreRenderGridImportPreview(json);
+            } else if (json['error']) {
+                omnivoreProductsShowFeedbackAlert('danger', json['error']);
+            }
+        },
+        error: function (xhr) {
+            var err = (xhr.responseJSON && xhr.responseJSON.error) ? xhr.responseJSON.error : (xhr.statusText || 'Error');
+            omnivoreProductsShowFeedbackAlert('danger', err);
+        }
+    });
+}
+
+$('#button-omnivore-grid-import-file').on('click', function () {
+    omnivoreGridImportResetDropzone();
+    var uploadModal = document.getElementById('modal-omnivore-grid-import-upload');
+    if (uploadModal && typeof bootstrap !== 'undefined') {
+        bootstrap.Modal.getOrCreateInstance(uploadModal).show();
+    }
+});
+
+$('#omnivore-grid-import-dropzone').on('click', function (e) {
+    if ($(e.target).closest('a').length) {
+        return;
+    }
+    if ($('#omnivore-grid-import-dropzone').hasClass('omnivore-dropzone-disabled')) {
+        return;
+    }
+    document.getElementById('input-omnivore-grid-import-file').click();
+});
+
+$('#omnivore-grid-import-dropzone').on('keydown', function (e) {
+    if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        $(this).trigger('click');
+    }
+});
+
+$('#input-omnivore-grid-import-file').on('change', function () {
+    var file = this.files && this.files[0];
+    omnivoreGridImportUploadFile(file);
+});
+
+$('#omnivore-grid-import-dropzone').on('dragenter dragover', function (e) {
+    e.preventDefault();
+    e.stopPropagation();
+    if (!$(this).hasClass('omnivore-dropzone-disabled')) {
+        $(this).addClass('omnivore-dropzone-active');
+    }
+});
+
+$('#omnivore-grid-import-dropzone').on('dragleave drop', function (e) {
+    e.preventDefault();
+    e.stopPropagation();
+    $(this).removeClass('omnivore-dropzone-active');
+});
+
+$('#omnivore-grid-import-dropzone').on('drop', function (e) {
+    if ($(this).hasClass('omnivore-dropzone-disabled')) {
+        return;
+    }
+    var files = e.originalEvent && e.originalEvent.dataTransfer && e.originalEvent.dataTransfer.files;
+    if (files && files.length) {
+        omnivoreGridImportUploadFile(files[0]);
+    }
+});
+
+document.getElementById('modal-omnivore-grid-import-upload').addEventListener('hidden.bs.modal', function () {
+    omnivoreGridImportResetDropzone();
+});
+
+$('#button-confirm-omnivore-grid-import').on('click', function () {
+    var token = omnivoreGridImportToken || $(this).data('import-token') || '';
+    if (!token) {
+        return;
+    }
+    var $btn = $(this);
+    $btn.prop('disabled', true);
+    $.ajax({
+        url: 'index.php?route=extension/omnivore/module/omnivore_api_connector.applyOmnivoreGridPriceQuantityImport&user_token={{ user_token }}',
+        type: 'POST',
+        dataType: 'json',
+        data: { import_token: token },
+        success: function (json) {
+            if (json['success']) {
+                var modalEl = document.getElementById('modal-omnivore-grid-import-preview');
+                if (modalEl && typeof bootstrap !== 'undefined') {
+                    bootstrap.Modal.getInstance(modalEl).hide();
+                }
+                omnivoreGridImportToken = '';
+                omnivoreProductsShowFeedbackAlert('success', json['success']);
+                omnivoreReloadProductGrid();
+            } else if (json['error']) {
+                omnivoreProductsShowFeedbackAlert('danger', json['error']);
+                $btn.prop('disabled', false);
+            }
+        },
+        error: function (xhr) {
+            var err = (xhr.responseJSON && xhr.responseJSON.error) ? xhr.responseJSON.error : (xhr.statusText || 'Error');
+            omnivoreProductsShowFeedbackAlert('danger', err);
+            $btn.prop('disabled', false);
+        }
+    });
+});
+
+document.getElementById('modal-omnivore-grid-import-preview').addEventListener('hidden.bs.modal', function () {
+    omnivoreGridImportToken = '';
+    $('#button-confirm-omnivore-grid-import').prop('disabled', true).removeData('import-token');
+});
+
+var omnivoreBulkCsvStatusLabels = {
+    apply: {{ text_import_status_will_import|json_encode|raw }},
+    skip: {{ text_import_status_skip|json_encode|raw }},
+    error: {{ text_import_status_error|json_encode|raw }}
+};
+var omnivoreBulkCsvImportToken = '';
+
+function omnivoreBulkCsvStatusBadge(status) {
+    if (status === 'apply') {
+        return '<span class="badge bg-success">' + omnivoreBulkCsvStatusLabels.apply + '</span>';
+    }
+    if (status === 'skip') {
+        return '<span class="badge bg-secondary">' + omnivoreBulkCsvStatusLabels.skip + '</span>';
+    }
+    return '<span class="badge bg-danger">' + omnivoreBulkCsvStatusLabels.error + '</span>';
+}
+
+function omnivoreBulkCsvResetDropzone() {
+    var $dz = $('#omnivore-bulk-csv-dropzone');
+    $dz.removeClass('omnivore-dropzone-active omnivore-dropzone-disabled');
+    $('#omnivore-bulk-csv-dropzone-idle').removeClass('d-none');
+    $('#omnivore-bulk-csv-dropzone-busy').addClass('d-none');
+    $('#omnivore-bulk-csv-dropzone-filename').addClass('d-none').text('');
+    $('#input-omnivore-bulk-csv-file').val('');
+}
+
+function omnivoreBulkCsvSetDropzoneBusy(busy) {
+    var $dz = $('#omnivore-bulk-csv-dropzone');
+    if (busy) {
+        $dz.addClass('omnivore-dropzone-disabled');
+        $('#omnivore-bulk-csv-dropzone-idle').addClass('d-none');
+        $('#omnivore-bulk-csv-dropzone-busy').removeClass('d-none');
+    } else {
+        $dz.removeClass('omnivore-dropzone-disabled');
+        $('#omnivore-bulk-csv-dropzone-idle').removeClass('d-none');
+        $('#omnivore-bulk-csv-dropzone-busy').addClass('d-none');
+    }
+}
+
+function omnivoreEscapeHtml(value) {
+    return $('<div/>').text(value || '').html();
+}
+
+function omnivoreRenderBulkCsvPreview(json) {
+    var $body = $('#omnivore-bulk-csv-preview-body');
+    $body.empty();
+    omnivoreBulkCsvImportToken = json['import_token'] || '';
+    $('#omnivore-bulk-csv-preview-summary').text(json['success'] || '');
+    var $confirm = $('#button-confirm-omnivore-bulk-csv-import');
+    $confirm.prop('disabled', !(parseInt(json['apply_count'], 10) > 0));
+    $confirm.data('import-token', omnivoreBulkCsvImportToken);
+
+    var rows = json['preview_rows'] || [];
+    rows.forEach(function (row) {
+        var name = row['name'] ? row['name'] : '';
+        var productLabel = '#' + omnivoreEscapeHtml(row['product_id'] || '') + (row['model'] ? ' · ' + omnivoreEscapeHtml(row['model']) : '');
+        if (name) {
+            productLabel += '<br><span class="text-muted small">' + omnivoreEscapeHtml(name) + '</span>';
+        }
+        var statusHtml = omnivoreBulkCsvStatusBadge(row['status']);
+        if (row['message']) {
+            statusHtml += '<br><span class="text-muted small">' + omnivoreEscapeHtml(row['message']) + '</span>';
+        }
+        var trClass = row['status'] === 'apply' ? 'table-success' : (row['status'] === 'error' ? 'table-danger' : '');
+        $body.append(
+            '<tr class="' + trClass + '">' +
+            '<td>' + omnivoreEscapeHtml(row['line'] || '') + '</td>' +
+            '<td>' + productLabel + '</td>' +
+            '<td>' + omnivoreEscapeHtml(row['listing_status'] || '—') + '</td>' +
+            '<td class="text-end">' + omnivoreEscapeHtml(omnivoreGridImportFormatChange(row['current_price'], row['new_price'])) + '</td>' +
+            '<td class="text-end">' + omnivoreEscapeHtml(omnivoreGridImportFormatChange(row['current_qty'], row['new_qty'])) + '</td>' +
+            '<td>' + statusHtml + '</td></tr>'
+        );
+    });
+
+    if (!rows.length) {
+        $body.append('<tr><td colspan="6" class="text-muted text-center">—</td></tr>');
+    }
+
+    var modalEl = document.getElementById('modal-omnivore-bulk-csv-preview');
+    if (modalEl && typeof bootstrap !== 'undefined') {
+        bootstrap.Modal.getOrCreateInstance(modalEl).show();
+    }
+}
+
+function omnivoreBulkCsvUploadFile(file) {
+    if (!file) {
+        return;
+    }
+    var allowed = /\.(csv|txt|tsv|xlsx|ods)$/i;
+    if (!allowed.test(file.name)) {
+        omnivoreProductsShowFeedbackAlert('danger', {{ error_omnivore_grid_import_file_type|json_encode|raw }});
+        return;
+    }
+    if (file.size > 5242880) {
+        omnivoreProductsShowFeedbackAlert('danger', {{ error_omnivore_grid_import_file_size|json_encode|raw }});
+        return;
+    }
+    $('#omnivore-bulk-csv-dropzone-filename').removeClass('d-none').text(file.name);
+    omnivoreBulkCsvSetDropzoneBusy(true);
+    var fd = new FormData();
+    fd.append('import_file', file);
+    $.ajax({
+        url: 'index.php?route=extension/omnivore/module/omnivore_api_connector.previewOmnivoreBulkCsvImport&user_token={{ user_token }}',
+        type: 'POST',
+        data: fd,
+        processData: false,
+        contentType: false,
+        dataType: 'json',
+        complete: function () {
+            omnivoreBulkCsvSetDropzoneBusy(false);
+        },
+        success: function (json) {
+            if (json['preview_rows']) {
+                var uploadModal = document.getElementById('modal-omnivore-bulk-csv-upload');
+                if (uploadModal && typeof bootstrap !== 'undefined') {
+                    var inst = bootstrap.Modal.getInstance(uploadModal);
+                    if (inst) {
+                        inst.hide();
+                    }
+                }
+                omnivoreRenderBulkCsvPreview(json);
+            } else if (json['error']) {
+                omnivoreProductsShowFeedbackAlert('danger', json['error']);
+            }
+        },
+        error: function (xhr) {
+            var err = (xhr.responseJSON && xhr.responseJSON.error) ? xhr.responseJSON.error : (xhr.statusText || 'Error');
+            omnivoreProductsShowFeedbackAlert('danger', err);
+        }
+    });
+}
+
+$('#button-omnivore-bulk-csv-import').on('click', function () {
+    omnivoreBulkCsvResetDropzone();
+    var uploadModal = document.getElementById('modal-omnivore-bulk-csv-upload');
+    if (uploadModal && typeof bootstrap !== 'undefined') {
+        bootstrap.Modal.getOrCreateInstance(uploadModal).show();
+    }
+});
+
+$('#omnivore-bulk-csv-dropzone').on('click', function (e) {
+    if ($(e.target).closest('a').length) {
+        return;
+    }
+    if ($('#omnivore-bulk-csv-dropzone').hasClass('omnivore-dropzone-disabled')) {
+        return;
+    }
+    document.getElementById('input-omnivore-bulk-csv-file').click();
+});
+
+$('#omnivore-bulk-csv-dropzone').on('keydown', function (e) {
+    if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        $(this).trigger('click');
+    }
+});
+
+$('#input-omnivore-bulk-csv-file').on('change', function () {
+    var file = this.files && this.files[0];
+    omnivoreBulkCsvUploadFile(file);
+});
+
+$('#omnivore-bulk-csv-dropzone').on('dragenter dragover', function (e) {
+    e.preventDefault();
+    e.stopPropagation();
+    if (!$(this).hasClass('omnivore-dropzone-disabled')) {
+        $(this).addClass('omnivore-dropzone-active');
+    }
+});
+
+$('#omnivore-bulk-csv-dropzone').on('dragleave drop', function (e) {
+    e.preventDefault();
+    e.stopPropagation();
+    $(this).removeClass('omnivore-dropzone-active');
+});
+
+$('#omnivore-bulk-csv-dropzone').on('drop', function (e) {
+    if ($(this).hasClass('omnivore-dropzone-disabled')) {
+        return;
+    }
+    var files = e.originalEvent && e.originalEvent.dataTransfer && e.originalEvent.dataTransfer.files;
+    if (files && files.length) {
+        omnivoreBulkCsvUploadFile(files[0]);
+    }
+});
+
+document.getElementById('modal-omnivore-bulk-csv-upload').addEventListener('hidden.bs.modal', function () {
+    omnivoreBulkCsvResetDropzone();
+});
+
+$('#button-confirm-omnivore-bulk-csv-import').on('click', function () {
+    var token = omnivoreBulkCsvImportToken || $(this).data('import-token') || '';
+    if (!token) {
+        return;
+    }
+    var $btn = $(this);
+    $btn.prop('disabled', true);
+    $.ajax({
+        url: 'index.php?route=extension/omnivore/module/omnivore_api_connector.applyOmnivoreBulkCsvImport&user_token={{ user_token }}',
+        type: 'POST',
+        dataType: 'json',
+        data: { import_token: token },
+        success: function (json) {
+            if (json['product_ids'] && json['product_ids'].length) {
+                var modalEl = document.getElementById('modal-omnivore-bulk-csv-preview');
+                if (modalEl && typeof bootstrap !== 'undefined') {
+                    var inst = bootstrap.Modal.getInstance(modalEl);
+                    if (inst) {
+                        inst.hide();
+                    }
+                }
+                omnivoreBulkCsvImportToken = '';
+                omnivoreRunBulkImportForIds(json['product_ids'], $('#button-omnivore-bulk-csv-import'), $btn);
+            } else if (json['error']) {
+                omnivoreProductsShowFeedbackAlert('danger', json['error']);
+                $btn.prop('disabled', false);
+            } else {
+                $btn.prop('disabled', false);
+            }
+        },
+        error: function (xhr) {
+            var err = (xhr.responseJSON && xhr.responseJSON.error) ? xhr.responseJSON.error : (xhr.statusText || 'Error');
+            omnivoreProductsShowFeedbackAlert('danger', err);
+            $btn.prop('disabled', false);
+        }
+    });
+});
+
+document.getElementById('modal-omnivore-bulk-csv-preview').addEventListener('hidden.bs.modal', function () {
+    omnivoreBulkCsvImportToken = '';
+    $('#button-confirm-omnivore-bulk-csv-import').prop('disabled', true).removeData('import-token');
+});
+//--></script>
+{{ footer }}

@@ -1,0 +1,240 @@
+{{ header }}{{ column_left }}
+
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="float-end">
+        <button type="submit" form="form-payment-zipmoney" data-bs-toggle="tooltip" title="{{ button_save }}" class="btn btn-primary">
+          <i class="fa-solid fa-save"></i>
+        </button>
+        <a href="{{ back }}" data-bs-toggle="tooltip" title="{{ button_cancel }}" class="btn btn-light">
+          <i class="fa-solid fa-reply"></i>
+        </a>
+      </div>
+      <h1>{{ heading_title }}</h1>
+      <ol class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+          <li class="breadcrumb-item">
+            <a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a>
+          </li>
+        {% endfor %}
+      </ol>
+    </div>
+  </div>
+
+  <div class="container-fluid">
+    {% if error_warning %}
+      <div class="alert alert-danger alert-dismissible fade show">
+        <i class="fa-solid fa-circle-exclamation"></i> {{ error_warning }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+      </div>
+    {% endif %}
+
+    <div class="card">
+      <div class="card-header">
+        <h3 class="card-title">
+          <i class="fa-solid fa-pencil"></i> {{ text_edit }}
+        </h3>
+      </div>
+
+      <div class="card-body">
+        <form id="form-payment-zipmoney" action="{{ save }}" method="post">
+
+          <ul class="nav nav-tabs mb-3">
+            <li class="nav-item">
+              <a class="nav-link active" data-bs-toggle="tab" href="#tab-general">{{ tab_general }}</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" data-bs-toggle="tab" href="#tab-api">{{ tab_api }}</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" data-bs-toggle="tab" href="#tab-settings">{{ tab_settings }}</a>
+            </li>
+          </ul>
+
+          <div class="tab-content">
+
+            <!-- General Tab -->
+            <div class="tab-pane fade show active" id="tab-general">
+              <div class="row mb-3">
+                <label class="col-sm-2 col-form-label">{{ entry_status }}</label>
+                <div class="col-sm-10">
+                  <select name="payment_zipmoney_status" class="form-select">
+                    <option value="1" {{ payment_zipmoney_status ? 'selected' }}>{{ text_enabled }}</option>
+                    <option value="0" {{ not payment_zipmoney_status ? 'selected' }}>{{ text_disabled }}</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="row mb-3">
+                <label class="col-sm-2 col-form-label">{{ entry_environment }}</label>
+                <div class="col-sm-10">
+                  <select name="payment_zipmoney_mode" id="zipmoney-mode" class="form-select">
+                    <option value="sandbox" {{ payment_zipmoney_mode == 'sandbox' ? 'selected' }}>Sandbox</option>
+                    <option value="production" {{ payment_zipmoney_mode == 'production' ? 'selected' }}>Live</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="row mb-3">
+                <label class="col-sm-2 col-form-label">{{ entry_order_status }}</label>
+                <div class="col-sm-10">
+                  <select name="payment_zipmoney_order_status_option" class="form-select">
+                    {% for order_status in order_statuses %}
+                      <option value="{{ order_status.order_status_id }}"
+                        {{ order_status.order_status_id == payment_zipmoney_order_status_option ? 'selected' }}>
+                        {{ order_status.name }}
+                      </option>
+                    {% endfor %}
+                  </select>
+                </div>
+              </div>
+
+              <div class="row mb-3">
+                <label class="col-sm-2 col-form-label">{{ entry_minimum_order_total }}</label>
+                <div class="col-sm-10">
+                  <input type="text" name="payment_zipmoney_minimum_order_total"
+                         value="{{ payment_zipmoney_minimum_order_total }}"
+                         class="form-control">
+                </div>
+              </div>
+
+              <div class="row mb-3">
+                <label class="col-sm-2 col-form-label">{{ entry_sort_order }}</label>
+                <div class="col-sm-10">
+                  <input type="text" name="payment_zipmoney_sort_order"
+                         value="{{ payment_zipmoney_sort_order }}"
+                         class="form-control">
+                </div>
+              </div>
+            </div>
+
+            <!-- API Tab -->
+            <div class="tab-pane fade" id="tab-api">
+              <div id="sandbox-keys">
+                <h5>{{ text_sandbox }}</h5>
+
+                <div class="row mb-3 required">
+                  <label class="col-sm-2 col-form-label">{{ entry_sandbox_public_key }}</label>
+                  <div class="col-sm-10">
+                    <input type="text" name="payment_zipmoney_sandbox_merchant_public_key"
+                           value="{{ payment_zipmoney_sandbox_merchant_public_key }}"
+                           class="form-control">
+                    {% if error_zipmoney_sandbox_merchant_public_key %}
+                      <div class="text-danger">{{ error_zipmoney_sandbox_merchant_public_key }}</div>
+                    {% endif %}
+                  </div>
+                </div>
+
+                <div class="row mb-3 required">
+                  <label class="col-sm-2 col-form-label">{{ entry_sandbox_private_key }}</label>
+                  <div class="col-sm-10">
+                    <input type="text" name="payment_zipmoney_sandbox_merchant_private_key"
+                           value="{{ payment_zipmoney_sandbox_merchant_private_key }}"
+                           class="form-control">
+                    {% if error_zipmoney_sandbox_merchant_private_key %}
+                      <div class="text-danger">{{ error_zipmoney_sandbox_merchant_private_key }}</div>
+                    {% endif %}
+                    <div class="form-text">{{ help_sandbox_key }}</div>
+                  </div>
+                </div>
+              </div>
+
+              <div id="production-keys">
+                <h5>{{ text_production }}</h5>
+
+                <div class="row mb-3 required">
+                  <label class="col-sm-2 col-form-label">{{ entry_live_public_key }}</label>
+                  <div class="col-sm-10">
+                    <input type="text" name="payment_zipmoney_live_merchant_public_key"
+                           value="{{ payment_zipmoney_live_merchant_public_key }}"
+                           class="form-control">
+                    {% if error_zipmoney_live_merchant_public_key %}
+                      <div class="text-danger">{{ error_zipmoney_live_merchant_public_key }}</div>
+                    {% endif %}
+                  </div>
+                </div>
+
+                <div class="row mb-3 required">
+                  <label class="col-sm-2 col-form-label">{{ entry_live_private_key }}</label>
+                  <div class="col-sm-10">
+                    <input type="text" name="payment_zipmoney_live_merchant_private_key"
+                           value="{{ payment_zipmoney_live_merchant_private_key }}"
+                           class="form-control">
+                    {% if error_zipmoney_live_merchant_private_key %}
+                      <div class="text-danger">{{ error_zipmoney_live_merchant_private_key }}</div>
+                    {% endif %}
+                    <div class="form-text">{{ help_live_key }}</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Settings Tab -->
+            <div class="tab-pane fade" id="tab-settings">
+              <div class="row mb-3">
+                <label class="col-sm-2 col-form-label">{{ entry_capture_type }}</label>
+                <div class="col-sm-10">
+                  <select name="payment_zipmoney_charge_capture_option" class="form-select">
+                    <option value="1" {{ payment_zipmoney_charge_capture_option == "1" ? 'selected' }}>
+                      {{ text_capture_immediately }}
+                    </option>
+                    <option value="2" {{ payment_zipmoney_charge_capture_option == "2" ? 'selected' }}>
+                      {{ text_authorize_capture }}
+                    </option>
+                  </select>
+                  <div class="form-text">{{ help_capture_type }}</div>
+                </div>
+              </div>
+
+              <div class="row mb-3">
+                <label class="col-sm-2 col-form-label">{{ entry_iframe_checkout }}</label>
+                <div class="col-sm-10">
+                  <select name="payment_zipmoney_iframe_checkout" class="form-select">
+                    <option value="1" {{ payment_zipmoney_iframe_checkout == "1" ? 'selected' }}>
+                      {{ text_enabled }}
+                    </option>
+                    <option value="2" {{ payment_zipmoney_iframe_checkout == "2" ? 'selected' }}>
+                      {{ text_disabled }}
+                    </option>
+                  </select>
+                  <div class="form-text">{{ help_iframe_checkout }}</div>
+                </div>
+              </div>
+
+              <div class="row mb-3">
+                <label class="col-sm-2 col-form-label">{{ entry_log_level }}</label>
+                <div class="col-sm-10">
+                  <select name="payment_zipmoney_log_message_level" class="form-select">
+                    <option value="1" {{ payment_zipmoney_log_message_level == "1" ? 'selected' }}>
+                      {{ text_log_all }}
+                    </option>
+                    <option value="2" {{ payment_zipmoney_log_message_level == "2" ? 'selected' }}>
+                      {{ text_log_none }}
+                    </option>
+                  </select>
+                  <div class="form-text">{{ help_log_level }}</div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script type="text/javascript">
+$('#zipmoney-mode').on('change', function() {
+    if ($(this).val() == 'sandbox') {
+        $('#sandbox-keys').show();
+        $('#production-keys').hide();
+    } else {
+        $('#sandbox-keys').hide();
+        $('#production-keys').show();
+    }
+}).trigger('change');
+</script>
+
+{{ footer }}

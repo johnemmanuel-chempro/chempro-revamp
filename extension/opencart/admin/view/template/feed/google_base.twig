@@ -1,0 +1,282 @@
+{{ header }}{{ column_left }}
+
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid d-flex justify-content-between align-items-center">
+      <h1>{{ heading_title }}</h1>
+
+      <div>
+        <button type="button" id="button-import" class="btn btn-success me-1">
+          <i class="fa fa-upload"></i>
+        </button>
+        <button type="submit" form="form-feed" class="btn btn-primary me-1">
+          <i class="fa fa-save"></i>
+        </button>
+        <a href="{{ cancel }}" class="btn btn-secondary">
+          <i class="fa fa-reply"></i>
+        </a>
+      </div>
+    </div>
+
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+          <li class="breadcrumb-item">
+            <a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a>
+          </li>
+        {% endfor %}
+      </ol>
+    </nav>
+  </div>
+
+  <div class="container-fluid">
+    {% if error_warning %}
+      <div class="alert alert-danger alert-dismissible fade show">
+        <i class="fa fa-exclamation-circle"></i> {{ error_warning }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+      </div>
+    {% endif %}
+
+    <div class="card">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span><i class="fa fa-pencil"></i> {{ text_edit }}</span>
+        <span id="google-base-total-categories" class="fw-normal">{{ text_total_categories }}</span>
+      </div>
+
+      <div class="card-body">
+        <div class="alert alert-info alert-dismissible fade show">
+          <i class="fa fa-info-circle"></i> {{ text_import }}
+          <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+
+        <form id="form-feed" action="{{ save }}" method="post" data-oc-toggle="ajax">
+          <div id="category" class="mb-4"></div>
+
+          <div class="mb-3 row">
+            <label class="col-sm-2 col-form-label">{{ entry_google_category }}</label>
+            <div class="col-sm-10">
+              <input type="text" name="google_base_category" id="input-google-category" class="form-control mb-2" id="input-google-category" data-oc-target="autocomplete-google-category">
+              <input type="hidden" name="google_base_category_id">
+               <ul id="autocomplete-google-category" class="dropdown-menu"></ul>
+              
+              <div class="input-group">
+                <input type="text" name="category" id="input-category" data-oc-target="autocomplete-category" class="form-control">
+                <ul id="autocomplete-category" class="dropdown-menu"></ul>
+                <input type="hidden" name="category_id">
+                <button type="button" id="button-category-add" class="btn btn-primary">
+                  <i class="fa fa-plus"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="mb-3 row">
+            <label class="col-sm-2 col-form-label">{{ entry_data_feed }}</label>
+            <div class="col-sm-10">
+              <textarea class="form-control" rows="5" readonly>{{ data_feed }}</textarea>
+            </div>
+          </div>
+
+          <div class="mb-3 row">
+            <label class="col-sm-2 col-form-label">{{ entry_status }}</label>
+            <div class="col-sm-10">
+              <select name="feed_google_base_status" class="form-select">
+                <option value="1" {{ feed_google_base_status ? 'selected' : '' }}>{{ text_enabled }}</option>
+                <option value="0" {{ not feed_google_base_status ? 'selected' : '' }}>{{ text_disabled }}</option>
+              </select>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// Load category list
+function loadCategory() {
+  $('#category').load(
+    'index.php?route=extension/opencart/feed/google_base.category&user_token={{ user_token }}'
+  );
+}
+
+loadCategory();
+
+// Pagination
+$('#category').on('click', '.pagination a', function (e) {
+  e.preventDefault();
+  $('#category').load(this.href);
+});
+
+// Add category
+$('#button-category-add').on('click', function () {
+  $.ajax({
+    url: 'index.php?route=extension/opencart/feed/google_base.addCategory&user_token={{ user_token }}',
+    type: 'post',
+    dataType: 'json',
+    data: {
+      google_base_category_id: $('input[name="google_base_category_id"]').val(),
+      category_id: $('input[name="category_id"]').val()
+    },
+    success: function (json) {
+      $('.alert-dismissible').remove();
+
+      if (json.error) {
+        $('#content > .container-fluid').prepend(
+          `<div class="alert alert-danger alert-dismissible fade show">
+            <i class="fa fa-exclamation-circle"></i> ${json.error}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+          </div>`
+        );
+      }
+
+      if (json.success) {
+        loadCategory();
+
+        $('#content > .container-fluid').prepend(
+          `<div class="alert alert-success alert-dismissible fade show">
+            <i class="fa fa-check-circle"></i> ${json.success}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+          </div>`
+        );
+
+        $('input[name]').val('');
+      }
+    }
+  });
+});
+
+// Remove category
+$('#category').on('click', '.btn-danger', function () {
+  const button = this;
+
+  $.ajax({
+    url: 'index.php?route=extension/opencart/feed/google_base.removeCategory&user_token={{ user_token }}',
+    type: 'post',
+    dataType: 'json',
+    data: { category_id: this.value },
+    beforeSend: () => $(button).prop('disabled', true),
+    complete: () => $(button).prop('disabled', false),
+    success: function (json) {
+      $('.alert-dismissible').remove();
+
+      if (json.success) {
+        loadCategory();
+      }
+    }
+  });
+});
+
+// Import file
+$('#button-import').on('click', function () {
+  const form = $('<form enctype="multipart/form-data" style="display:none;"><input type="file" name="file"></form>');
+  $('body').append(form);
+
+  form.find('input').trigger('click');
+
+  form.find('input').on('change', function () {
+    const data = new FormData(form[0]);
+
+    $.ajax({
+      url: 'index.php?route=extension/opencart/feed/google_base.import&user_token={{ user_token }}',
+      type: 'post',
+      dataType: 'json',
+      data: data,
+      contentType: false,
+      processData: false,
+      beforeSend: () => $('#button-import').prop('disabled', true),
+      complete: () => $('#button-import').prop('disabled', false),
+      success: function (json) {
+        $('.alert-dismissible').remove();
+
+        if (json.error) {
+          $('#content > .container-fluid').prepend(
+            `<div class="alert alert-danger alert-dismissible fade show">
+              <i class="fa fa-exclamation-circle"></i> ${json.error}
+              <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>`
+          );
+        }
+
+        if (json.success) {
+          $('#content > .container-fluid').prepend(
+            `<div class="alert alert-success alert-dismissible fade show">
+              <i class="fa fa-check-circle"></i> ${json.success}
+              <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>`
+          );
+
+          if (json.text_total_categories) {
+            $('#google-base-total-categories').text(json.text_total_categories);
+          }
+        }
+      }
+    });
+  });
+});
+
+$('#input-category').autocomplete({
+    'source': function(request, response) {
+        $.ajax({
+            url: 'index.php?route=catalog/category.autocomplete&user_token={{ user_token }}&filter_name=' + encodeURIComponent(request),
+            dataType: 'json',
+            success: function(json) {
+                json.unshift({
+                    name: '{{ text_none }}',
+                    category_id: '',
+                });
+
+                response($.map(json, function(item) {
+                    return {
+                        label: item['name'],
+                        value: item['category_id']
+                    }
+                }));
+            }
+        });
+    },
+    'select': function(item) {
+        if (item['value']) {
+            $('#input-category').val(decodeHTMLEntities(item['label']));
+            $('input[name="category_id"]').val(item['value']);
+        } else {
+            $('#input-category').val('');
+            $('input[name="category_id"]').val('');
+        }
+    }
+});
+
+$('#input-google-category').autocomplete({
+    'source': function(request, response) {
+        $.ajax({
+            url: 'index.php?route=extension/opencart/feed/google_base.autocomplete&user_token={{ user_token }}&filter_name=' + encodeURIComponent(request),
+            dataType: 'json',
+            success: function(json) {
+                json.unshift({
+                    name: '{{ text_none }}',
+                    category_id: '',
+                });
+
+                response($.map(json, function(item) {
+                    return {
+                        label: item['name'],
+                        value: item['google_base_category_id']
+                    }
+                }));
+            }
+        });
+    },
+    'select': function(item) {
+        if (item['value']) {
+
+            $('#input-google-category').val(decodeHTMLEntities(item['label']));
+            $('input[name="google_base_category_id"]').val(item['value']);
+        } else {
+            $('#input-google-category').val('');
+            $('input[name="google_base_category_id"]').val('');
+        }
+    }
+});
+</script>
+
+{{ footer }}

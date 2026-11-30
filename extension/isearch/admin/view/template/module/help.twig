@@ -1,0 +1,151 @@
+{{ header }} {{ column_left }}
+
+<div id="content">
+<div class="iSenseLabs">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="float-end">
+        <a href="{{ url_cancel }}" data-bs-toggle="tooltip" title="{{ button_cancel }}" class="btn btn-light"><i class="fa fa-reply"></i></a>
+      </div>
+
+      <h1>{{ heading_title }}</h1>
+      <ol class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+          <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+        {% endfor %}
+      </ol>
+    </div>
+  </div>
+
+  <div class="container-fluid">
+    {% for notification in notifications %}
+      <div class="alert alert-{{ notification.class }} {{ notification.dismissible ? 'alert-dismissible' }}">
+        {{ notification.message }}
+        {% if notification.dismissible %}
+          <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        {% endif %}
+      </div>
+    {% endfor %}
+  </div>
+
+  <div class="container-fluid isl-support">
+    <div class="row">
+      <div class="col-md-4">
+        <div class="card">
+          <div class="card-header" style="padding:6px 10px;">
+            <span style="padding-top: 3px;display: inline-block;"><i class="fa fa-user"></i> {{ license_your_license }}</span>
+          </div>
+
+          <div class="card-body">
+            <button type="submit" form="form-module-license" data-bs-toggle="tooltip" title="{{ button_save }}" class="btn btn-primary save-changes" style="display:none"><i class="fa fa-save"></i></button>
+            <form id="form-module-license" action="{{ url_save }}" method="post" class="form-horizontal" data-oc-toggle="ajax">
+
+              {% if not support.license_expire_date %}
+                <div class="form-group mb-3">
+                  <label class="form-label mb-2" for="moduleLicense">{{ license_enter_code }}</label>
+                  <div class="licenseAlerts"></div>
+                  <div class="licenseDiv"></div>
+                  <input type="text" name="license_code" class="licenseCodeBox form-control" placeholder="{{ license_placeholder }}" value="{{ license_code ?? '' }}" />
+                </div>
+
+                <div class="form-group">
+                  <button type="button" class="btn btn-success btnActivateLicense"><i class="icon-ok"></i> {{ license_activate }}</button>
+                  <div class="text-end">
+                    <button type="button" class="btn btn-link small-link" onclick="window.open('https://isenselabs.com/users/purchases/')">{{ license_get_code }} <i class="fa fa-external-link"></i></button>
+                  </div>
+                </div>
+                <script type="text/javascript">
+                  var domainraw = location.protocol + '//' + location.host;
+                  var domain = btoa(domainraw);
+                  var timenow = {{ support.now }};
+                  var MID = '{{ support.mid }}';
+                </script>
+                <script type="text/javascript" src="//isenselabs.com/external/validate/"></script>
+              {% endif %}
+
+              {% if support.license_expire_date %}
+                <input name="cHRpbWl6YXRpb24ef4fe" type="hidden" value="{{ support.license_encoded }}" />
+                <input name="OaXRyb1BhY2sgLSBDb21" type="hidden" value="{{ support.license.licensedOn }}" />
+
+                <table class="table licensedTable">
+                  <tr>
+                    <td style="width:175px">{{ license_holder }}</td>
+                    <td>{{ support.license.customerName }}</td>
+                  </tr>
+                  <tr>
+                    <td> {{ license_registered_domains }}</td>
+                    <td>
+                      <ul class="registeredDomains">
+                        {% for domain in support.license.licenseDomainsUsed %}
+                          <li><i class="fa fa-check"></i>&nbsp;{{ domain }}</li>
+                        {% endfor %}
+                      </ul>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>{{ license_expires }}</td>
+                    <td>{{ support.license_expire_date }}</td>
+                  </tr>
+                  <tr>
+                    <td colspan="2" style="line-height:1px;">&nbsp;</td>
+                  </tr>
+                  <tr>
+                    <td colspan="2" style="text-align:center;background-color:#EAF7D9;padding:15px;">
+                      {{ license_valid }} [<a href="https://isenselabs.com/users/purchases" target="_blank">{{ license_manage }}</a>]
+                    </td>
+                  </tr>
+                </table>
+              {% endif %}
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-8">
+        <div class="card">
+          <div class="card-header" style="padding:6px 10px;">
+            <span style="padding-top: 3px;display: inline-block;"><i class="fa fa-users"></i> {{ license_get_support }}</span>
+          </div>
+
+          <div class="card-body">
+            <div class="row">
+              <div class="col-md-4">
+                <div class="thumbnail">
+                  <img alt="{{ license_community }}" src="../extension/isearch/admin/view/image/community.png">
+                  <div class="caption center">
+                    <h3>{{ license_community }}</h3>
+                    <p>{{ license_community_info }}</p>
+                    <p style="padding-top: 5px;"><a href="https://isenselabs.com/forum" target="_blank" class="btn btn-lg btn-light">{{ license_forums }}</a></p>
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div class="thumbnail">
+                  <img alt="Ticket support" src="../extension/isearch/admin/view/image/tickets.png">
+                  <div class="caption center">
+                    <h3>{{ license_tickets }}</h3>
+                    <p>{{ license_tickets_info }}</p>
+                    <p style="padding-top: 5px;"><a href="{{ support.ticket_open_link }}" target="_blank" class="btn btn-lg btn-light">{{ license_tickets_open }}</a></p>
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div class="thumbnail">
+                  <img alt="{{ license_presale }}" src="../extension/isearch/admin/view/image/pre-sale.png">
+                  <div class="caption center">
+                    <h3>{{ license_presale }}</h3>
+                    <p>{{ license_presale_info }}</p>
+                    <p style="padding-top: 5px;"><a href="https://isenselabs.com/pages/premium-services" target="_blank" class="btn btn-lg btn-light">{{ license_presale_bump }}</a></p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</div><!-- #content -->
+
+{{ footer }}

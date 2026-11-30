@@ -1,0 +1,287 @@
+<div id="chart-container">
+  <canvas id="chart"></canvas>
+</div>
+<hr>
+<div id="cache-error"></div>
+<div id="cache-info"></div>
+
+<script>
+(function($) {
+  var
+    startTime,
+    startCached,
+    intervalProgress,
+    aborting = false,
+    ctx = document.getElementById('chart'),
+    makeDateTime = function(timestamp) {
+      var date = new Date(timestamp * 1000);
+      return date.toString();
+    },
+    data = {
+      datasets: [{
+        data: [{{ count_cached }}, {{ count_not_cached }}],
+        backgroundColor:["#4cb64c", "#cccccc"]
+      }],
+
+      // These labels appear in the legend and in the tooltips when hovering different arcs
+      labels: [
+        '{{ text_cached }}: {{ count_cached }}',
+        '{{ text_not_cached }}: {{ count_not_cached }}'
+      ]
+    },
+    options = {
+      title: {
+        display: {{ last_cache > 0 ? 'true' : 'false' }},
+        position: 'top',
+        text: '{{ text_last_cache }}'.replace(/%s/g, makeDateTime({{ last_cache }}))
+      },
+      legend : {
+        display: true,
+        position: 'bottom',
+        onClick : null
+      },
+      tooltips : {
+        enabled : false
+      }
+    },
+    chart = new Chart(ctx, {
+      type: 'doughnut',
+      data: data,
+      options: options
+    }),
+    showError = function(error) {
+      if (error === null) {
+        $('#cache-error').empty().hide();
+      } else {
+        $('.isearch-form-button').attr('disabled', false);
+
+        var html = '<div class="alert alert-danger alert-dismissible">' + error + '<button type="button" class="btn-close close" data-bs-dismiss="alert"></button>';
+
+        $('#cache-error').html(html).show();
+      }
+
+      resetButtons(chart.data.datasets[0].data[1], chart.data.datasets[0].data[0]);
+    },
+    showSuccess = function() {
+      var html = '<div class="alert alert-success alert-dismissible">{{ text_cache_success }}<button type="button" class="btn-close close" data-bs-dismiss="alert"></button></div>';
+
+      $('#cache-error').html(html).show();
+    },
+    ajaxErrorHandler = function(jqXHR, textStatus, errorThrown) {
+      console.log('{{ text_cache_ajax_error }}', jqXHR);
+
+      showError('(' + textStatus + ') ' + errorThrown);
+    },
+    setCacheHtml = function(html) {
+      $('#cache-info').html(html);
+    },
+    resetButtons = function(count_not_cached, count_cached) {
+      var html = '';
+
+      if (count_cached == 0) {
+        html += '<div class="alert alert-warning"><i class="fa fa-exclamation-triangle"></i> {{ text_cache_required }}</div>'
+      }
+
+      if (count_not_cached > 0) {
+        html += '<p>{{ text_intro_cache_missing }}</p>'.replace(/%s/g, count_not_cached);
+
+        if (count_cached > 0) {
+          html += '<button class="btn btn-primary" id="cache-missing">{{ button_cache_missing }}</button>';
+        } else {
+          html += '<button class="btn btn-primary" id="cache-missing">{{ button_cache_missing_start }}</button>';
+        }
+
+        if (count_cached) {
+          html += '<hr />';
+        }
+      }
+
+      if (count_cached > 0) {
+        html += '<p>{{ text_intro_fresh_cache }}</p>';
+        html += '<button class="btn btn-warning" id="cache-fresh">{{ button_fresh_cache }}</button>';
+      }
+
+      setCacheHtml(html);
+    },
+    cacheInit = function(success_callback) {
+      $.ajax({
+        url: '{{ cache_init }}',
+        dataType: 'json',
+        beforeSend: function() {
+          $('.isearch-form-button').attr('disabled', true);
+
+          var html = '<div class="text-center alert alert-info"><i class="fa fa-spin fa-circle-o-notch"></i>&nbsp;{{ text_cache_initializing }}</div>';
+
+          startTime = (new Date()).getTime();
+          startCached = chart.data.datasets[0].data[0];
+          aborting = false;
+
+          showError(null);
+          setCacheHtml(html);
+        },
+        success: function(data) {
+          if (typeof data.error != 'undefined') {
+            showError(data.error);
+          } else {
+            success_callback();
+          }
+        },
+        error: ajaxErrorHandler
+      });
+    },
+    updateInfo = function(info) {
+      chart.data.datasets[0].data[0] = info.count_cached;
+      chart.data.datasets[0].data[1] = info.count_not_cached;
+
+      chart.data.labels[0] = '{{ text_cached }}: ' + info.count_cached;
+      chart.data.labels[1] = '{{ text_not_cached }}: ' + info.count_not_cached;
+
+      chart.options.title.display = info.last_cache > 0;
+      chart.options.title.text = '{{ text_last_cache }}'.replace(/%s/g, makeDateTime(info.last_cache));
+
+      chart.update();
+    },
+    updateProgress = function(info) {
+      if (!startTime) {
+        startTime = (new Date()).getTime();
+      }
+      var
+        currentTime = (new Date()).getTime(),
+        elapsed = (currentTime - startTime) / 1000,
+        totalCached = info.count_cached - startCached,
+        cachedPerSecond = parseInt(totalCached / elapsed),
+        remainingSeconds = parseInt(info.count_not_cached / cachedPerSecond),
+        html = '',
+        hours = ('0' + parseInt(remainingSeconds / 3600).toString()).slice(-2),
+        minutes = ('0' + parseInt(remainingSeconds / 60 % 60).toString()).slice(-2),
+        seconds = ('0' + parseInt(remainingSeconds % 60).toString()).slice(-2);
+
+      html += '<div class="text-center alert alert-info"><i class="fa fa-spin fa-circle-o-notch"></i>&nbsp;{{ text_cache_working }}</div>';
+      html += '<p>{{ text_cache_products_per_second }}</p>'.replace(/%s/g, cachedPerSecond);
+      html += '<p>{{ text_cache_time_remaining }}</p>'.replace(/%s/g, hours + ':' + minutes + ':' + seconds);
+      html += '<button class="btn btn-default" id="cache-abort">{{ button_cache_abort }}</button>';
+
+      showError(null);
+      setCacheHtml(html);
+    },
+    cacheTruncate = function(success_callback) {
+      $.ajax({
+        url: '{{ cache_truncate }}',
+        dataType: 'json',
+        success: function(data) {
+          if (typeof data.error != 'undefined') {
+            showError(data.error);
+          } else {
+            startCached = data.info.count_cached;
+            updateInfo(data.info);
+            success_callback();
+          }
+        },
+        error: ajaxErrorHandler
+      });
+    },
+    cacheFinalize = function(success_callback) {
+      $.ajax({
+        url: '{{ cache_finalize }}',
+        dataType: 'json',
+        beforeSend: function() {
+          var html = '<div class="text-center alert alert-info"><i class="fa fa-spin fa-circle-o-notch"></i>&nbsp;{{ text_cache_finalizing }}</div>';
+
+          showError(null);
+          setCacheHtml(html);
+        },
+        success: function(data) {
+          if (typeof data.error != 'undefined') {
+            showError(data.error);
+          } else {
+            success_callback();
+          }
+        },
+        error: ajaxErrorHandler
+      });
+    },
+    cacheStep = function() {
+      $.ajax({
+        url: '{{ cache_step }}',
+        dataType: 'json',
+        success: function(data) {
+          if (typeof data.error != 'undefined') {
+            showError(data.error);
+          } else if (!data.done) {
+            updateInfo(data.info);
+            updateProgress(data.info);
+
+            if (!aborting) {
+              cacheStep();
+            } else {
+              cacheFinalize(function() {
+                resetButtons(data.info.count_not_cached, data.info.count_cached);
+                $('.isearch-form-button').attr('disabled', false);
+              });
+            }
+          } else {
+            updateInfo(data.info);
+            showSuccess();
+            cacheFinalize(function() {
+              resetButtons(data.info.count_not_cached, data.info.count_cached);
+              $('.isearch-form-button').attr('disabled', false);
+            });
+          }
+        },
+        error: ajaxErrorHandler
+      });
+    };
+
+  $(document)
+    .on('click', '#cache-missing', function(e) {
+      e.preventDefault();
+
+      cacheInit(cacheStep);
+    })
+    .on('click', '#cache-fresh', function(e) {
+      e.preventDefault();
+
+      cacheInit(function() {
+        cacheTruncate(cacheStep);
+      });
+    })
+    .on('click', '#cache-abort', function(e) {
+      e.preventDefault();
+
+      var html = '<div class="text-center alert alert-info"><i class="fa fa-spin fa-circle-o-notch"></i>&nbsp;{{ text_cache_aborting }}</div>';
+
+      showError(null);
+      setCacheHtml(html);
+
+      aborting = true;
+    });
+
+  $.ajax({
+    url: '{{ cache_refill }}',
+    dataType: 'json',
+    beforeSend: function() {
+      $('.isearch-form-button').attr('disabled', true);
+
+      var html = '<div class="text-center alert alert-info"><i class="fa fa-spin fa-circle-o-notch"></i>&nbsp;{{ text_cache_loading }}</div>';
+
+      showError(null);
+      setCacheHtml(html);
+    },
+    success: function(data) {
+      if (typeof data.error != 'undefined') {
+        showError(data.error);
+      } else {
+        updateInfo(data.info);
+
+        {% if force_recache %}
+          cacheInit(cacheStep);
+        {% else %}
+          resetButtons(data.info.count_not_cached, data.info.count_cached);
+          $('.isearch-form-button').attr('disabled', false);
+        {% endif %}
+      }
+    },
+    error: ajaxErrorHandler
+  });
+})(jQuery);
+</script>

@@ -1,0 +1,68 @@
+{{ header }}
+{% if gtm_purchase is defined and gtm_purchase %}
+<script>
+window.dataLayer = window.dataLayer || [];
+window.dataLayer.push({{ gtm_purchase|json_encode|raw }});
+</script>
+{% endif %}
+{% if google_customer_reviews %}
+<script src="https://apis.google.com/js/platform.js?onload=renderOptIn" async defer></script>
+<script>
+window.renderOptIn = function() {
+  window.gapi.load('surveyoptin', function() {
+    window.gapi.surveyoptin.render({{ google_customer_reviews|json_encode|raw }});
+  });
+};
+</script>
+{% endif %}
+<style type="text/css">
+footer {
+  margin-top:0px;
+}
+#common-success h1 {
+    font-size: 42px;
+    font-weight: bolder;
+    letter-spacing: .5px;
+    margin-top: 10px;
+}
+.high-five {
+  margin-left:  1em;
+  width: 100px;
+}
+</style>
+<div class="relative">
+  {{ content_top }}
+  <div class="banner-breadcrumb d-none">
+    <div class="container">
+      <ul class="breadcrumb"> {% for breadcrumb in breadcrumbs %} <li class="breadcrumb-item">
+          <a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a>
+        </li> {% endfor %} </ul>
+    </div>
+  </div>
+</div>
+<div id="common-success" class="container">
+  <div class="row">
+    <div id="content" class="col">
+     <div class="row pb-5 pt-5">
+      {% if is_checkout_page %}  
+      <div class="col-12 col-md-8 mx-auto  text-center">
+        <img class="img-fluid high-five" alt="error photo" src="./catalog/view/image/thankyou.png">
+        <h1 class="cdarkblue">Thank you for your order{% if customer_name %}, {{ customer_name }}{% endif %}</h1>
+        <h4> {% if invoice_order_id %} Your order number is #{{ invoice_order_id }}{% endif %} <br/> 
+        An email has been sent to {% if email %}<strong>{{ email }}</strong>{% else %}your email address{% endif %} with your order details and any next steps.</h4>
+        <div class="pt-3"><a target="_blank" href="{{ view_invoice }}" class="btn btn-primary">View Order</a>
+          <a href="{{ continue }}" class="btn btn-light">Keep Shopping</a></div>
+      </div>
+      {% else %}
+      <div class="col-12 col-md-12 text-center">
+        <h1 class="cdarkblue">{{ heading_title }}</h1>
+        {{ text_message }}
+        <div class="pt-3"><a href="{{ continue }}" class="btn btn-primary">{{ button_continue }}</a></div>
+      </div>
+      {% endif %}
+    </div>   
+
+      {{ content_bottom }}</div>
+    {{ column_right }}</div>
+</div>
+{{ footer }}

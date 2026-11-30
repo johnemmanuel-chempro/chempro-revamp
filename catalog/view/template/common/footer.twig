@@ -1,0 +1,423 @@
+</main>
+<footer id ="footer">
+    <div class="container">
+        <div class="row">
+            <div class="col-sm-12 col-md-12 col-lg-6">
+                <div>
+                    <span class="ht fw-bold">Information</span>
+                    <div class="row mt-2">
+                        <div class="col-sm-6 col-6">
+                            <ul class="list-unstyled info-links">
+                                <li><a href="{{ about_us }}">About us</a></li>
+                                <li><a href="{{ return_and_refunds }}">Returns & Refunds</a></li>
+                                <li><a href="{{ delivery_info }}">Delivery Information</a></li>
+                                <li><a href="{{ return }}">Product Returns</a></li>
+                            </ul>
+                        </div>
+                        <div class="col-sm-6 col-6">
+                            <ul class="list-unstyled info-links">
+                                <li><a href="{{ faq }}">FAQ</a></li>
+                                <li><a href="{{ price_match }}">Price Match Policy</a></li>
+                                <li><a href="{{ privacy }}">Privacy Policy</a></li>
+                                <li><a href="{{ terms }}">Terms and Conditions</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-4">
+                    {{ disclosure }}
+                </div>
+            </div>
+
+            <div class="col-sm-12 col-md-12 col-lg-6">
+
+                <div class="mt-5 mt-md-1">
+                    <div class="w-100">
+                        <div>
+                            <span class="ht fw-bold">Subscribe to our newsletter</span>
+                            <span>Stay informed with the latest health tips, exclusive sales, and exciting new products designed to support your well-being.</span>
+                        </div>
+                    </div>
+                    <div class="w-100">
+                        {# Footer newsletter — inline email + CTA #}
+                        <div class="pd-footer-newsletter">
+                            <form id="pd-footer-newsletter-form" class="pd-footer-newsletter__form" action="{{ footer_subscribe }}" method="post" novalidate data-error-network="{{ error_subscribe_unavailable|e('html_attr') }}" data-error-email="{{ error_subscribe_email|e('html_attr') }}" data-error-firstname="{{ error_subscribe_firstname|e('html_attr') }}" data-error-lastname="{{ error_subscribe_lastname|e('html_attr') }}" data-modal-title="{{ text_subscribe_modal_title|e('html_attr') }}" data-modal-confirm="{{ text_subscribe_modal_confirm|e('html_attr') }}" data-label-email="{{ entry_subscribe_email|e('html_attr') }}" data-label-firstname="{{ entry_subscribe_firstname|e('html_attr') }}" data-label-lastname="{{ entry_subscribe_lastname|e('html_attr') }}" data-label-contact-number="{{ entry_subscribe_contact_number|e('html_attr') }}" data-prefill-firstname="{{ footer_newsletter_firstname|e('html_attr') }}" data-prefill-lastname="{{ footer_newsletter_lastname|e('html_attr') }}" data-prefill-contact-number="{{ footer_newsletter_contact_number|e('html_attr') }}"{% if footer_newsletter_email %} data-prefill-email="{{ footer_newsletter_email|e('html_attr') }}"{% endif %}>
+                                <label class="visually-hidden" for="pd-footer-newsletter-email">{{ entry_subscribe_email }}</label>
+                                <input type="email" name="email" id="pd-footer-newsletter-email" class="pd-footer-newsletter__input" value="{{ footer_newsletter_email }}" placeholder="{{ entry_subscribe_email }}" autocomplete="email" required>
+                                <button type="submit" class="pd-footer-newsletter__btn">{{ text_subscribe_cta }}</button>
+                                <input type="text" name="website" class="pd-footer-newsletter__hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+                            </form>
+                            <p class="pd-footer-newsletter__message" id="pd-footer-newsletter-message" role="status" aria-live="polite" hidden></p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-4">
+                    <span class="ht fw-bold">Secure Payment Options</span>
+                    <div class="footer-pg inline-flex mt-4">
+                        <img class="" height="29" width="50" alt="master card" src="./catalog/view/image/icon_Mas.png">
+                        <img class="" height="29" width="50" alt="american express" src="./catalog/view/image/icon_Amex.png">
+                        <img class="" height="29" width="50" alt="direct deposit" src="./catalog/view/image/icon_DD.png">
+                        <img class="" height="29" width="50" alt="zip pay" src="./catalog/view/image/icon_Zip.png">
+                        <img class="" height="29" width="50" alt="afterpay" src="./catalog/view/image/icon_Cpay.png">
+                        <img class="" height="29" width="50" alt="paypal" src="./catalog/view/image/icon_pp.png">
+                        <img class="" height="29" width="50" alt="Apple Pay" src="./catalog/view/image/icon_ApplePay.png">
+                        <img class="" height="29" width="50" alt="Google Pay" src="./catalog/view/image/icon_GPay.png">
+                    </div>
+                    <div class="eway_secure mt-4">
+                        <a href="https://www.eway.com.au/developers/secure-site-seal?i=12&amp;se=7&amp;theme=0" target="_blank" rel="noopener noreferrer"><img alt="Eway Payment Gateway" height="100" width="300" src="https://www.eway.com.au/developer/payment-code/verified-seal.php?img=12&amp;size=7&amp;theme=0"></a>
+                    </div>
+                </div>
+                <div class="mt-4">
+                <div class="soc-med">
+                        <span class="ht fw-bold  mt-4">Follow Us</span>
+                        <a href="https://www.facebook.com/PharmacyDirectOnlineChemist" target="_blank" rel="noopener noreferrer"><img class="soc-med-img" height="32" width="32" alt="follow us on facebook" src="./catalog/view/image/facebook.png"></a>
+                        <a href="https://www.instagram.com/pharmacydirectonline/" target="_blank" rel="noopener noreferrer"><img class="soc-med-img" height="32" width="32" alt="follow us on instagram" src="./catalog/view/image/instagram.png"></a>
+                        <a href="https://ph.pinterest.com/pharmacydirectonline/" target="_blank" rel="noopener noreferrer"><img class="soc-med-img" height="32" width="32" alt="follow us on pinterest" src="./catalog/view/image/pinterest.png"></a>
+                    </div>
+                </div>
+            </div>
+            
+        </div>
+    </div>
+
+    <div class="container ">
+        <hr class="my-4 " style="border-color: #87b0d1;">
+    </div>
+
+    <div class="container">
+        <div class="row">
+            <div class="col-sm-12 footer-contact">
+                <div class="flex">
+                    <div class="logo"> {% if logo %} <a href="{{ home_footer }}"><img alt="Pharmacy Direct Australia Home" src="{{ logo }}" title="{{ name }}" alt="{{ name }}" class="img-fluid" height="53" width="180" /></a> {% else %} <h1><a href="{{ home_footer }}">{{ name }}</a></h1> {% endif %} </div>
+                    <div class="mt-4 mt-md-0">
+                        <div class="address mb-2">
+                            <i class="sprite sprite-address"></i>
+                            <address>{{ address }}</address>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="telephone mb-2">
+                            <i class="sprite sprite-telephone"></i><a href="tel:{{ telephone }}"><span>{{ telephone }}</span></a>
+                        </div>
+                        <div class="sms mb-2 mb-md-1">
+                            <i class="sprite sprite-sms"></i><a href="tel:{{ config_sms }}"><span>{{ config_sms }} </span>(SMS Only)</a>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="fax mb-2">
+                            <i class="sprite sprite-fax"></i><span>{{ config_fax }}</span>
+                        </div>
+                        <div class="email mb-1">
+                            <i class="sprite sprite-email"></i><a href="mailto:{{ config_email }}"><span>{{ config_email }}</span></a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="powered-footer">
+        <div class="container">
+            <div class="row">
+                <div class="col-sm-12 flex-bothend">
+                    <div class="powered flex">
+                        <p>{{ powered }}</p>
+                    </div>
+                    
+                </div>
+            </div>
+        </div>
+    </div>
+</footer>
+</div>
+{{ cookie }}
+<script>
+window.pdVendorUrls = {
+  swal: '{{ vendor_swal_js }}?v=4',
+  swiper: '{{ vendor_swiper_js }}?v=4'
+};
+</script>
+<script src="{{ vendor_core_js }}?v=4" type="text/javascript" defer></script>
+{% for script in scripts %}
+{% set href_l = script.href|lower %}
+{% if 'ajax_quick_checkout' in href_l or 'lodash' in href_l or 'd_riot' in href_l or 'dv_dialogify' in href_l or 'd_alertify' in href_l %}
+<script src="{{ script.href }}" type="text/javascript"></script>
+{% else %}
+<script src="{{ script.href }}" type="text/javascript" defer></script>
+{% endif %}
+{% endfor %}
+<script src="{{ common }}?v=13" type="text/javascript" defer></script>
+<script>
+(function () {
+  var form = document.getElementById('pd-footer-newsletter-form');
+  var msgEl = document.getElementById('pd-footer-newsletter-message');
+  if (!form) return;
+
+  function showAlert(text, ok) {
+    if (typeof pdEnsureSwal === 'function') {
+      pdEnsureSwal(function () {
+        if (typeof Swal !== 'undefined' && Swal.fire) {
+          Swal.fire({
+            html: text,
+            icon: ok ? 'success' : 'error',
+            confirmButtonColor: '#229ac8',
+            scrollbarPadding: true
+          });
+        }
+      });
+      return;
+    }
+    if (typeof Swal !== 'undefined' && Swal.fire) {
+      Swal.fire({
+        html: text,
+        icon: ok ? 'success' : 'error',
+        confirmButtonColor: '#229ac8',
+        scrollbarPadding: true
+      });
+      return;
+    }
+    if (msgEl) {
+      msgEl.textContent = text;
+      msgEl.hidden = false;
+      msgEl.classList.remove('is-success', 'is-error');
+      msgEl.classList.add(ok ? 'is-success' : 'is-error');
+    }
+  }
+
+  function clearInlineMessage() {
+    if (!msgEl) return;
+    msgEl.textContent = '';
+    msgEl.hidden = true;
+    msgEl.classList.remove('is-success', 'is-error');
+  }
+
+  function submitSubscription(payload, btn) {
+    var networkErr = form.getAttribute('data-error-network') || 'Request failed.';
+    if (btn) btn.disabled = true;
+
+    fetch(form.action, {
+      method: 'POST',
+      body: payload,
+      credentials: 'same-origin',
+      headers: { 'X-Requested-With': 'XMLHttpRequest' }
+    })
+      .then(function (r) { return r.json(); })
+      .then(function (json) {
+        if (json.success) {
+          showAlert(json.success, true);
+          var pre = form.getAttribute('data-prefill-email');
+          if (pre) {
+            var input = form.querySelector('[name="email"]');
+            if (input) input.value = pre;
+          } else {
+            form.reset();
+          }
+        } else if (json.error) {
+          showAlert(json.error, false);
+        } else {
+          showAlert(networkErr, false);
+        }
+      })
+      .catch(function () { showAlert(networkErr, false); })
+      .finally(function () { if (btn) btn.disabled = false; });
+  }
+
+  function openSubscribeModal(email) {
+    var modalTitle = form.getAttribute('data-modal-title') || 'Complete your newsletter subscription';
+    var modalConfirm = form.getAttribute('data-modal-confirm') || 'Subscribe';
+    var labelEmail = form.getAttribute('data-label-email') || 'Email';
+    var labelFirstname = form.getAttribute('data-label-firstname') || 'First name';
+    var labelLastname = form.getAttribute('data-label-lastname') || 'Last name';
+    var labelContact = form.getAttribute('data-label-contact-number') || 'Contact number';
+    var errFirstname = form.getAttribute('data-error-firstname') || 'Please enter your first name.';
+    var errLastname = form.getAttribute('data-error-lastname') || 'Please enter your last name.';
+    var prefillFirstname = form.getAttribute('data-prefill-firstname') || '';
+    var prefillLastname = form.getAttribute('data-prefill-lastname') || '';
+    var prefillContact = form.getAttribute('data-prefill-contact-number') || '';
+    var html = `
+        <div class="pd-footer-newsletter-modal bg-white rounded-3 overflow-hidden">
+            <div class="pd-footer-newsletter-header py-3">
+                <h3 class="text-center text-white m-0 p-0">${modalTitle}</h3>
+            </div>
+            
+            <div class="pd-footer-newsletter-modal__field ">
+                <label class="pd-footer-newsletter-modal__label" for="pd-footer-modal-email">${labelEmail}</label>
+                <input type="email" id="pd-footer-modal-email" class="pd-footer-newsletter-modal__input" value="${email.replace(/"/g, '&quot;')}" readonly>
+            </div>
+            
+            <div class="pd-footer-newsletter-modal__field">
+                <label class="pd-footer-newsletter-modal__label" for="pd-footer-modal-firstname">
+                ${labelFirstname} <span class="text-danger">*</span>
+                </label>
+                <input type="text" id="pd-footer-modal-firstname" class="pd-footer-newsletter-modal__input" value="${prefillFirstname.replace(/"/g, '&quot;')}" autocomplete="given-name" required>
+            </div>
+
+            <div class="pd-footer-newsletter-modal__field">
+                <label class="pd-footer-newsletter-modal__label" for="pd-footer-modal-lastname">
+                ${labelLastname} <span class="text-danger">*</span>
+                </label>
+                <input type="text" id="pd-footer-modal-lastname" class="pd-footer-newsletter-modal__input" value="${prefillLastname.replace(/"/g, '&quot;')}" autocomplete="family-name" required>
+            </div>
+
+            <div class="pd-footer-newsletter-modal__field">
+                <label class="pd-footer-newsletter-modal__label" for="pd-footer-modal-contact">${labelContact} (Optional)</label>
+                <input type="tel" id="pd-footer-modal-contact" class="pd-footer-newsletter-modal__input" value="${prefillContact.replace(/"/g, '&quot;')}" autocomplete="tel">
+            </div>
+        </div>`;
+
+    function launchModal() {
+      if (typeof Swal === 'undefined' || !Swal.fire) {
+        return false;
+      }
+
+      Swal.fire({
+        title: false,
+        html: html,
+        showCancelButton: true,
+        confirmButtonText: modalConfirm,
+        confirmButtonColor: '#229ac8',
+        cancelButtonColor: '#6c757d',
+        focusConfirm: false,
+        customClass: {
+            popup: 'pd-newsletter-popup',
+            htmlContainer: 'pd-newsletter-html',
+            actions: 'pd-footer-newsletter-modal__actions',
+            confirmButton: 'pd-footer-newsletter-modal__btn-subscribe',
+            cancelButton: 'pd-footer-newsletter-modal__btn-cancel'
+        },
+        didOpen: function () {
+          var firstnameInput = document.getElementById('pd-footer-modal-firstname');
+          if (firstnameInput) {
+            firstnameInput.focus();
+          }
+        },
+        preConfirm: function () {
+          var firstnameInput = document.getElementById('pd-footer-modal-firstname');
+          var lastnameInput = document.getElementById('pd-footer-modal-lastname');
+          var contactInput = document.getElementById('pd-footer-modal-contact');
+          var firstname = firstnameInput ? firstnameInput.value.trim() : '';
+          var lastname = lastnameInput ? lastnameInput.value.trim() : '';
+
+          if (!firstname) {
+            Swal.showValidationMessage(errFirstname);
+            return false;
+          }
+
+          if (!lastname) {
+            Swal.showValidationMessage(errLastname);
+            return false;
+          }
+
+          return {
+            firstname: firstname,
+            lastname: lastname,
+            contact_number: contactInput ? contactInput.value.trim() : ''
+          };
+        }
+      }).then(function (result) {
+        if (!result.isConfirmed || !result.value) {
+          return;
+        }
+
+        var fd = new FormData(form);
+        fd.set('email', email);
+        fd.set('firstname', result.value.firstname);
+        fd.set('lastname', result.value.lastname);
+        fd.set('contact_number', result.value.contact_number);
+
+        var btn = form.querySelector('.pd-footer-newsletter__btn');
+        submitSubscription(fd, btn);
+      });
+
+      return true;
+    }
+
+    if (typeof pdEnsureSwal === 'function') {
+      pdEnsureSwal(function () {
+        if (!launchModal()) {
+          showAlert(form.getAttribute('data-error-network') || 'Request failed.', false);
+        }
+      });
+      return;
+    }
+
+    if (!launchModal()) {
+      showAlert(form.getAttribute('data-error-network') || 'Request failed.', false);
+    }
+  }
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    clearInlineMessage();
+
+    var emailInput = form.querySelector('[name="email"]');
+    var email = emailInput ? emailInput.value.trim() : '';
+    var errEmail = form.getAttribute('data-error-email') || 'Please enter a valid email address.';
+
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      showAlert(errEmail, false);
+      return;
+    }
+
+    openSubscribeModal(email);
+  });
+})();
+</script> 
+
+<!-- Start of LiveChat (www.livechat.com) code -->
+<script>
+let chatLoaded = false;
+
+function loadChat() {
+    if (chatLoaded) return;
+    chatLoaded = true;
+
+    // LiveChat configuration
+    window.__lc = window.__lc || {};
+    window.__lc.license = 1433342;
+    window.__lc.integration_name = "manual_channels";
+    window.__lc.product_name = "livechat";
+
+    // LiveChat loader (converted from script tag to JS)
+    (function (n, t, c) {
+        function i(n) {
+            return e._h ? e._h.apply(null, n) : e._q.push(n);
+        }
+
+        var e = {
+            _q: [],
+            _h: null,
+            _v: "2.0",
+            on: function () { i(["on", c.call(arguments)]); },
+            once: function () { i(["once", c.call(arguments)]); },
+            off: function () { i(["off", c.call(arguments)]); },
+            get: function () {
+                if (!e._h) throw new Error("[LiveChatWidget] You can't use getters before load.");
+                return i(["get", c.call(arguments)]);
+            },
+            call: function () { i(["call", c.call(arguments)]); },
+            init: function () {
+                var s = t.createElement("script");
+                s.async = true;
+                s.type = "text/javascript";
+                s.src = "https://cdn.livechatinc.com/tracking.js";
+                t.head.appendChild(s);
+            }
+        };
+
+        if (!n.__lc.asyncInit) e.init();
+        n.LiveChatWidget = e;
+
+    })(window, document, Array.prototype.slice);
+
+}
+
+// Lazy-load on first interaction
+window.addEventListener('scroll', loadChat, { once: true });
+window.addEventListener('click', loadChat, { once: true });
+</script>
+<!-- End of LiveChat code -->
+</body>
+</html>

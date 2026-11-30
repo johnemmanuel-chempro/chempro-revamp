@@ -1,0 +1,162 @@
+{{ header }}
+{{ content_top }}
+<div id="common-home">
+<div class="container">
+  <div class="row">{{ column_left }}
+    <div id="content" class="col">
+    <div id="blogs" class="container">
+      <div class="d-flex align-items-center justify-content-between mb-3">
+        <h2 class="blog-title mb-0">Health Blog</h2>
+        <form id="tagFilterForm" method="get" action="">
+          <input type="hidden" name="route" value="common/blog">
+          <div class="multiselect-wrapper ms-2" style="min-width: 200px; position: relative;">
+            <div class="multiselect-header" id="multiselectHeader" style="background: #f8f9fa; border: 1px solid #dee2e6; border-radius: 4px; padding: 8px 12px; cursor: pointer; display: flex; justify-content: space-between; align-items: center;">
+              <span id="selectedText">All</span>
+              <svg width="12" height="12" viewBox="0 0 12 12" style="margin-left: auto;">
+                <path d="M2 4l4 4 4-4" stroke="#666" stroke-width="1.5" fill="none"/>
+              </svg>
+            </div>
+            <div class="multiselect-dropdown" id="multiselectDropdown" style="display: none; position: absolute; top: 100%; left: 0; width: 100%; background: white; border: 1px solid #dee2e6; border-top: none; border-radius: 0 0 4px 4px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); z-index: 1000; max-height: 300px; overflow-y: auto;">
+              <div class="multiselect-header-expanded" style="background: #f8f9fa; border-bottom: 1px solid #dee2e6; padding: 8px 12px; display: flex; justify-content: space-between; align-items: center; font-weight: 500;">
+                <span>All</span>
+                <svg width="12" height="12" viewBox="0 0 12 12">
+                  <path d="M10 8l-4-4-4 4" stroke="#666" stroke-width="1.5" fill="none"/>
+                </svg>
+              </div>
+              <div class="multiselect-options">
+                {% for tag in tags %}
+                  <label class="multiselect-option" style="display: flex; align-items: center; padding: 8px 12px; cursor: pointer; margin: 0; font-weight: normal;">
+                    <input type="checkbox" name="tags[]" value="{{ tag.name }}" style="margin-right: 8px;" {% if tag_selected is defined and tag.name in tag_selected %}checked{% endif %}>
+                    <span style="flex: 1; color: #0066cc;">{{ tag.name }}</span>
+                    <span style="color: #0066cc; font-weight: 500;">{{ tag.count|default(0) }}</span>
+                  </label>
+                {% endfor %}
+              </div>
+            </div>
+          </div>
+        </form>
+      </div>
+
+        <div class="row articles-row">
+          {% if articles %}
+            {% for article in articles %}
+              <div class="col-md-4 col-sm-6 mb-4">
+                <div class="card blog-card h-100">
+                  <div class="card-header d-flex align-items-center bg-white border-0 pb-0">
+                    <span class="blog-brand fw-bold text-primary">PHARMACY <span class="text-warning">DIRECT</span></span>
+                    <span class="ms-2 blog-date text-muted small">{{ article.date_added ? article.date_added|date('d/m/Y') : '' }}</span>
+                  </div>
+                  {% if article.image %}
+                    <img src="{{ article.image }}" alt="{{ article.name }}" class="card-img-top article-image" style="object-fit:cover; height:200px;" />
+                  {% endif %}
+                  <div class="card-body">
+                    <h5 class="card-title">{{ article.name }}</h5>
+                    <p class="card-text">{{ article.description }}</p>
+                  </div>
+                  <div class="card-footer bg-white border-0 d-flex align-items-center justify-content-between">
+                    <div class="blog-meta d-flex align-items-center gap-3">
+                      <span><i class="fa fa-eye"></i> 37</span>
+                      <span><i class="fa fa-heart"></i> 37</span>
+                      <span><i class="fa fa-comment"></i> 37</span>
+                    </div>
+<a href="index.php?route=cms/blog.info&language=en-gb&article_id={{ article.article_id }}" class="btn btn-primary">READ MORE</a>                  </div>
+                </div>
+              </div>
+            {% endfor %}
+          {% endif %}
+      </div>
+      {% if total_pages > 1 %}
+      <nav aria-label="Blog page navigation" class="d-flex justify-content-center">
+        <ul class="pagination my-4">
+          <li class="page-item{% if page == 1 %} disabled{% endif %}">
+            <a class="page-link" href="{{ page > 1 ? 'index.php?route=common/blog&page=' ~ (page-1) : '#' }}" aria-label="Previous">
+              <span aria-hidden="true">&larr;</span>
+            </a>
+          </li>
+          {# Always show first page #}
+          <li class="page-item{% if page == 1 %} active{% endif %}">
+            <a class="page-link" href="index.php?route=common/blog&page=1">1</a>
+          </li>
+          {# Show ellipsis if needed #}
+          {% if start > 2 %}
+            <li class="page-item disabled"><span class="page-link">...</span></li>
+          {% endif %}
+          {# Show middle pages (excluding first and last) #}
+          {% for i in start..end %}
+            {% if i != 1 and i != total_pages %}
+              <li class="page-item{% if page == i %} active{% endif %}">
+                <a class="page-link" href="index.php?route=common/blog&page={{ i }}">{{ i }}</a>
+              </li>
+            {% endif %}
+          {% endfor %}
+          {# Show ellipsis if needed #}
+          {% if end < total_pages - 1 %}
+            <li class="page-item disabled"><span class="page-link">...</span></li>
+          {% endif %}
+          {# Always show last page if more than 1 #}
+          {% if total_pages > 1 %}
+            <li class="page-item{% if page == total_pages %} active{% endif %}">
+              <a class="page-link" href="index.php?route=common/blog&page={{ total_pages }}">{{ total_pages }}</a>
+            </li>
+          {% endif %}
+          <li class="page-item{% if page == total_pages %} disabled{% endif %}">
+            <a class="page-link" href="{{ page < total_pages ? 'index.php?route=common/blog&page=' ~ (page+1) : '#' }}" aria-label="Next">
+              <span aria-hidden="true">&rarr;</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+
+      {% endif %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const header = document.getElementById('multiselectHeader');
+  const dropdown = document.getElementById('multiselectDropdown');
+  const selectedText = document.getElementById('selectedText');
+  const checkboxes = dropdown.querySelectorAll('input[type="checkbox"]');
+
+  // Toggle dropdown
+  header.addEventListener('click', function(e) {
+    e.stopPropagation();
+    dropdown.style.display = dropdown.style.display === 'none' ? 'block' : 'none';
+  });
+
+  // Close dropdown when clicking outside
+  document.addEventListener('click', function(e) {
+    if (!header.contains(e.target) && !dropdown.contains(e.target)) {
+      dropdown.style.display = 'none';
+    }
+  });
+
+  // Update selected text
+  function updateSelectedText() {
+    const selected = Array.from(checkboxes).filter(cb => cb.checked).map(cb => cb.value);
+    if (selected.length === 0) {
+      selectedText.textContent = 'All';
+    } else if (selected.length === 1) {
+      selectedText.textContent = selected[0];
+    } else {
+      selectedText.textContent = selected.length + ' selected';
+    }
+  }
+
+  // Handle checkbox changes
+  checkboxes.forEach(checkbox => {
+    checkbox.addEventListener('change', function(e) {
+      e.stopPropagation();
+      updateSelectedText();
+      document.getElementById('tagFilterForm').submit();
+    });
+  });
+
+  // Prevent dropdown from closing when clicking inside
+  dropdown.addEventListener('click', function(e) {
+    e.stopPropagation();
+  });
+
+  // Set selected text on page load
+  updateSelectedText();
+});
+</script>
+
+{{ footer }}

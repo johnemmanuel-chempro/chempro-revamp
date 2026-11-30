@@ -1,0 +1,81 @@
+<div class="buttons">
+    <div class="pull-right">
+      <input type="button" value="{{ button_pay }}" id="button-confirm" data-loading-text="{{ text_loading }}" class="btn btn-primary" />
+    </div>
+  </div>
+<div id="eway-loader" class="eway-loader-overlay">
+	<div class="eway-loader-spinner"></div>
+</div>
+
+<script src="{{ ecrypt_script }}"></script>
+<script type="text/javascript">//<!--
+$(document).ready(function() {
+	var modalShown = false;
+
+	var eWAYConfig = {
+		sharedPaymentUrl: "{{ SharedPaymentUrl }}"
+	};
+
+	function ewayPreferFullPageForApplePay() {
+		try {
+			return !!(window.ApplePaySession && ApplePaySession.canMakePayments());
+		} catch (e) {
+			return false;
+		}
+	}
+
+	$(document).on('click', '#button-confirm', function() {
+		var $button = $(this);
+		modalShown = false;
+
+		$button.button('loading');
+		$button.prop('disabled', true);
+		$('#eway-loader').fadeIn(200);
+
+		// Apple Pay: full-page Shared Page
+		if (ewayPreferFullPageForApplePay()) {
+			window.location.href = eWAYConfig.sharedPaymentUrl;
+			return;
+		}
+
+		// eCrypt unavailable — fall back to full page
+		if (typeof eCrypt === 'undefined' || typeof eCrypt.showModalPayment !== 'function') {
+			window.location.href = eWAYConfig.sharedPaymentUrl;
+			return;
+		}
+
+		// Google Pay / cards: eWAY modal iframe
+		var checkModal = setInterval(function() {
+			if ($('.eway-sandbox, .eway-modal, .eway-payment-modal, [class*="eCrypt"], [id*="eCrypt"]').length > 0 || modalShown) {
+				clearInterval(checkModal);
+				$('#eway-loader').fadeOut(200);
+			}
+		}, 100);
+
+		setTimeout(function() {
+			clearInterval(checkModal);
+			if (!modalShown) {
+				$('#eway-loader').fadeOut(200);
+				$button.button('reset');
+				$button.prop('disabled', false);
+			}
+		}, 10000);
+
+		eCrypt.showModalPayment(eWAYConfig, function(result, transactionID, errors) {
+			modalShown = true;
+			$('#eway-loader').fadeOut(200);
+
+			if (result == "Complete") {
+				window.location.href = "{{ callback }}";
+			} else if (result == "Error") {
+				$button.button('reset');
+				$button.prop('disabled', false);
+				alert("{{ error_payment_text }}: " + result);
+			} else {
+				$button.button('reset');
+				$button.prop('disabled', false);
+			}
+		});
+	});
+});
+//--></script>

@@ -1,0 +1,155 @@
+{{ header }}
+<style>
+  .article-preview-notice {
+    background: #212529;
+    color: #fff;
+    text-align: center;
+    padding: 10px 16px;
+    font-size: 14px;
+  }
+
+  .article-preview-columns {
+    display: grid;
+    gap: 28px;
+  }
+
+  .article-preview-columns.cols-1 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .article-preview-columns.cols-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .article-preview-columns.cols-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  @media (max-width: 767.98px) {
+    .article-preview-columns.cols-2,
+    .article-preview-columns.cols-3 {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>
+<div class="article-preview-notice">{{ text_preview_notice }}</div>
+<div class="container">
+  <ul class="breadcrumb">
+    {% for breadcrumb in breadcrumbs %}
+      <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+    {% endfor %}
+  </ul>
+</div>
+{% if banner or mobile_banner %}
+  <div class="page-banner" style="aspect-ratio: {{ banner_width|default(1920) }} / {{ banner_height|default(350) }};">
+    <picture class="d-flex justify-content-center">
+      {% if mobile_banner %}
+        <source media="(max-width: 575.98px)" srcset="{{ mobile_banner }}">
+      {% endif %}
+      <img src="{{ banner|default(mobile_banner) }}" alt="{{ heading_title }}" class="banner-fluid" width="{{ banner_width|default(1920) }}" height="{{ banner_height|default(350) }}"{% if banner %} fetchpriority="high"{% endif %}>
+    </picture>
+  </div>
+{% endif %}
+<div class="blog-info-section {{ banner ? 'mt-1' : 'mt-4' }} pt-5">
+  <div class="container">
+    <h1 class="blog-info-title fw-bold mt-0">{{ heading_title }}</h1>
+    {% if show_author and author %}
+      <span class="blog-info-author mb-0"><span class="fw-bold">{{ author }}</span> <span class="text-muted"> on {{ date_added }}</span></span>
+    {% elseif date_added %}
+      <span class="blog-info-author mb-0 text-muted">{{ date_added }}</span>
+    {% endif %}
+    {% if reading_time %}
+      <span class="blog-info-read{% if (show_author and author) or date_added %} ms-3{% endif %}"><i class="fa-regular fa-clock" aria-hidden="true"></i> {{ reading_time }} Min Read</span>
+    {% endif %}
+    <hr>
+  </div>
+</div>
+<div id="cms-blog">
+  <div class="container">
+  <div id="article-content">
+    {% if article_css %}
+      <style>{{ article_css }}</style>
+    {% endif %}
+    {% if description %}
+      <div>{{ description }}</div>
+    {% endif %}
+    {% for section in sections %}
+      <div class="article-preview-section" id="article-preview-section-{{ loop.index }}">
+        {% if section.css %}
+          <style>{{ section.css }}</style>
+        {% endif %}
+        {% if section.section_type == 'product' %}
+          {% if section.product_models %}
+            <div class="product-live-price my-4" data-product-model="{{ section.product_models|e('html_attr') }}"></div>
+          {% else %}
+            <p class="text-muted my-4">{{ text_preview_no_products }}</p>
+          {% endif %}
+        {% else %}
+          <div class="article-preview-columns cols-{{ section.column_count }}">
+            {% for column in section.columns %}
+              <div>{{ column.content }}</div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      </div>
+    {% endfor %}
+    {% if not has_content %}
+      <p class="text-muted my-4">{{ text_preview_empty }}</p>
+    {% endif %}
+  </div>
+    {% include 'catalog/view/template/cms/related_articles.twig' %}
+  </div>
+</div>
+<script>
+  $(function() {
+    $('.product-live-price').each(function() {
+      var $productsContainer = $(this);
+      var productsModel = $productsContainer.attr('data-product-model') || '';
+      var productsArray = productsModel.split(',').map(function(item) {
+        return item.trim();
+      }).filter(function(item) {
+        return item.length > 0;
+      });
+
+      if (!productsArray.length) {
+        return;
+      }
+
+      $.ajax({
+        url: 'index.php?route=cms/blog.products&language={{ config_language|default("en-gb") }}',
+        type: 'post',
+        dataType: 'json',
+        data: {
+          'filter_product_models[]': productsArray,
+          start: 0,
+          limit: 20
+        },
+        success: function(response) {
+          if (response['success'] && response['html']) {
+            $productsContainer.html(response['html']);
+            var swiperEl = $productsContainer.find('.blog-product-swiper')[0];
+
+            if (swiperEl && window.pdLazySwiper) {
+              pdLazySwiper(swiperEl, {
+                slidesPerView: 1,
+                spaceBetween: 15,
+                loop: false,
+                navigation: {
+                  nextEl: $productsContainer.find('.blog-product-swiper .swiper-button-next')[0],
+                  prevEl: $productsContainer.find('.blog-product-swiper .swiper-button-prev')[0]
+                },
+                breakpoints: {
+                  0: {slidesPerView: 2},
+                  576: {slidesPerView: 2},
+                  768: {slidesPerView: 3},
+                  1200: {slidesPerView: 3}
+                }
+              });
+            }
+          }
+        }
+      });
+    });
+  });
+</script>
+{{ footer }}

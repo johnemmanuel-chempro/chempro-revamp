@@ -1,0 +1,150 @@
+<div class="row">
+  <div id="filter-report" class="col-lg-3 col-md-12 order-lg-last d-none d-lg-block mb-3">
+    <div class="card">
+      <div class="card-header"><i class="fa-solid fa-filter"></i> {{ text_filter }}</div>
+      <div class="card-body">
+      <form id="form-filter">
+        <div class="mb-3">
+          <label for="input-group" class="form-label">{{ entry_group }}</label> <select name="filter_group" id="input-group" class="form-select">
+            {% for group in groups %}
+              <option value="{{ group.value }}"{% if group.value == filter_group %} selected{% endif %}>{{ group.text }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="mb-3">
+          <label for="input-order-status-dropdown" class="form-label">{{ entry_order_status }}</label>
+          <div class="dropdown w-100">
+            <button type="button" class="btn w-100 d-flex align-items-center justify-content-between gap-2 border rounded-2 bg-white text-start py-2 px-3 shadow-sm" id="input-order-status-dropdown" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false" aria-haspopup="listbox" aria-controls="input-order-status-menu"
+              data-text-all="{{ text_all_status|e('html_attr') }}"
+              data-text-count="{{ text_order_status_selected_count|e('html_attr') }}">
+              <span class="order-status-dropdown-label text-truncate flex-grow-1 small">{{ text_all_status }}</span>
+              <i class="fa-solid fa-chevron-down text-muted small flex-shrink-0" aria-hidden="true"></i>
+            </button>
+            <div class="dropdown-menu w-100 p-0 shadow border-0 mt-1 overflow-hidden" id="input-order-status-menu" role="listbox" aria-labelledby="input-order-status-dropdown">
+              <div class="d-flex align-items-center justify-content-end gap-2 px-3 py-2 border-bottom bg-light">
+                <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none order-status-select-all">{{ text_order_status_select_all }}</button>
+                <span class="text-muted small user-select-none" aria-hidden="true">·</span>
+                <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none order-status-clear">{{ text_order_status_clear }}</button>
+              </div>
+              <div class="px-3 py-2" style="max-height: 220px; overflow-y: auto;">
+                {% for order_status in order_statuses %}
+                  <div class="form-check order-status-option rounded px-2 py-2 mb-0">
+                    <input class="form-check-input order-status-checkbox" type="checkbox" id="input-order-status-{{ order_status.order_status_id }}" value="{{ order_status.order_status_id }}"{% if order_status.order_status_id in filter_order_status_ids %} checked{% endif %}>
+                    <label class="form-check-label w-100 mb-0" for="input-order-status-{{ order_status.order_status_id }}">{{ order_status.name }}</label>
+                  </div>
+                {% endfor %}
+              </div>
+              <div class="px-3 py-2 border-top bg-light">
+                <p class="mb-0 small text-muted">{{ help_order_status }}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="mb-3">
+          <label for="input-date-start" class="form-label">{{ entry_date_start }}</label>
+          <input type="date" name="filter_date_start" value="{{ filter_date_start }}" placeholder="{{ entry_date_start }}" id="input-date-start" class="form-control"/>
+        </div>
+        <div class="mb-3">
+          <label for="input-date-end" class="form-label">{{ entry_date_end }}</label>
+          <input type="date" name="filter_date_end" value="{{ filter_date_end }}" placeholder="{{ entry_date_end }}" id="input-date-end" class="form-control"/>
+        </div>
+        <div class="text-end">
+          <button type="button" id="button-filter" class="btn btn-light"><i class="fa-solid fa-filter"></i> {{ button_filter }}</button>
+          <button type="reset" data-bs-toggle="tooltip" title="{{ button_reset }}" class="btn btn-outline-secondary"><i class="fa-solid fa-filter-circle-xmark"></i></button>
+        </div>
+      </form>
+      </div>
+    </div>
+  </div>
+  <div class="col col-lg-9 col-md-12">
+    <div class="card">
+      <div class="card-header"><i class="fa-solid fa-chart-bar"></i> {{ heading_title }}</div>
+      <div id="sale-order" class="card-body">{{ list }}</div>
+    </div>
+  </div>
+</div>
+<script type="text/javascript"><!--
+$('#sale-order').on('click', '.pagination a', function(e) {
+    e.preventDefault();
+
+    $('#sale-order').load(this.href);
+});
+
+$('#button-filter').on('click', function() {
+    var url = '';
+
+    var filter_group = $('#input-group').val();
+
+    if (filter_group) {
+        url += '&filter_group=' + encodeURIComponent(filter_group);
+    }
+
+    var filter_order_status_ids = [];
+
+    $('.order-status-checkbox:checked').each(function() {
+        filter_order_status_ids.push($(this).val());
+    });
+
+    if (filter_order_status_ids && filter_order_status_ids.length) {
+        url += '&filter_order_status_id=' + encodeURIComponent(filter_order_status_ids.join(','));
+    }
+
+    var filter_date_start = $('#input-date-start').val();
+
+    if (filter_date_start) {
+        url += '&filter_date_start=' + encodeURIComponent(filter_date_start);
+    }
+
+    var filter_date_end = $('#input-date-end').val();
+
+    if (filter_date_end) {
+        url += '&filter_date_end=' + encodeURIComponent(filter_date_end);
+    }
+
+    $('#sale-order').load('index.php?route=extension/opencart/report/sale_order.list&user_token={{ user_token }}' + url);
+});
+
+function updateOrderStatusDropdownLabel() {
+    var $btn = $('#input-order-status-dropdown');
+    var $label = $btn.find('.order-status-dropdown-label');
+    var textAll = $btn.data('text-all') || '';
+    var textCount = $btn.data('text-count') || '%d selected';
+    var n = $('.order-status-checkbox:checked').length;
+
+    if (n === 0) {
+        $label.text(textAll);
+    } else {
+        $label.text(textCount.replace('%d', String(n)));
+    }
+}
+
+updateOrderStatusDropdownLabel();
+
+$(document).on('change', '.order-status-checkbox', function() {
+    updateOrderStatusDropdownLabel();
+});
+
+$('.order-status-select-all').on('click', function(e) {
+    e.preventDefault();
+    $('.order-status-checkbox').prop('checked', true);
+    updateOrderStatusDropdownLabel();
+});
+
+$('.order-status-clear').on('click', function(e) {
+    e.preventDefault();
+    $('.order-status-checkbox').prop('checked', false);
+    updateOrderStatusDropdownLabel();
+});
+
+$('#form-filter').on('reset', function() {
+    setTimeout(updateOrderStatusDropdownLabel, 0);
+});
+//--></script>
+<style>
+.order-status-option:hover {
+    background-color: var(--bs-secondary-bg);
+}
+.order-status-option:has(.order-status-checkbox:checked) {
+    background-color: rgba(var(--bs-primary-rgb), 0.08);
+}
+</style>

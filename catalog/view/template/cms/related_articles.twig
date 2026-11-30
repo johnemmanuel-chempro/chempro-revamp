@@ -1,0 +1,67 @@
+{% if related_articles|default([]) %}
+  <div class="related-articles my-5">
+    <h2 class="h4 fw-bold mb-3">{{ text_related|default('Related articles') }}</h2>
+    {% if related_articles|length >= 4 %}
+      <div class="swiper related-article-swiper">
+        <div class="swiper-wrapper">
+          {% for related in related_articles %}
+            <div class="swiper-slide">
+              <a class="related-article-card text-decoration-none d-block h-100" href="{{ related.href }}">
+                {% if related.image %}
+                  <img src="{{ related.image }}" alt="{{ related.name }}" class="img-fluid rounded mb-2 w-100">
+                {% endif %}
+                <h5 class="card-title related-article-title">{{ related.name }}</h5>
+                {% if related.date_added %}
+                  <span class="text-muted small">{{ related.date_added }}</span>
+                {% endif %}
+              </a>
+            </div>
+          {% endfor %}
+        </div>
+        <div class="swiper-button-next"></div>
+        <div class="swiper-button-prev"></div>
+      </div>
+      <script>
+        (function () {
+          var root = document.querySelector('.related-article-swiper');
+
+          if (!root || !window.pdLazySwiper) {
+            return;
+          }
+
+          pdLazySwiper(root, {
+            slidesPerView: 1,
+            spaceBetween: 16,
+            loop: false,
+            watchOverflow: true,
+            navigation: {
+              nextEl: root.querySelector('.swiper-button-next'),
+              prevEl: root.querySelector('.swiper-button-prev')
+            },
+            breakpoints: {
+              0: { slidesPerView: 1 },
+              576: { slidesPerView: 2 },
+              992: { slidesPerView: 3 }
+            }
+          });
+        })();
+      </script>
+    {% else %}
+      <div class="row g-3">
+        {% for related in related_articles %}
+          <div class="col-sm-6 col-lg-4">
+            <a class="related-article-card text-decoration-none d-block h-100" href="{{ related.href }}">
+              {% if related.image %}
+                <img src="{{ related.image }}" alt="{{ related.name }}" class="img-fluid rounded mb-2 w-100">
+              {% endif %}
+              <h5 class="card-title related-article-title">{{ related.name }}</h5>
+              {% if related.date_added %}
+                <span class="text-muted small">{{ related.date_added }}</span>
+              {% endif %}
+            </a>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  </div>
+{% endif %}

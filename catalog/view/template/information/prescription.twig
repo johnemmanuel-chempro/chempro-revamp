@@ -1,0 +1,96 @@
+{{ header }}
+
+<style>
+
+</style>
+
+{{ content_top }}
+
+<div id="information-prescription" class="container">
+  <ul class="breadcrumb position-absolute top-0">
+    {% for breadcrumb in breadcrumbs %}
+    <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+    {% endfor %}
+  </ul>
+  <div class="row mt-5">
+    {{ column_left }}
+    <div id="content" class="col">
+      <h1 class="text-primary fw-bold">{{ heading_title }}</h1>
+      {{ description }}{{ content_bottom }}</div>
+    {{ column_right }}
+  </div>
+
+  <div class="mt-5">
+    <div class="d-flex flex-wrap justify-content-center gap-3">
+      {% for data in prescription_data %}
+        <div class="prescription-card">
+          <div class="card rounded-4 overflow-hidden text-center h-100">
+            <div class="position-relative">
+              <img src="{{ data.image }}" alt="{{ data.title }}" class="w-100" >
+              <p class="position-absolute bottom-0 m-0 px-2 py-2 text-light w-100 fw-bold card-title" >
+                {{ data.title }}
+              </p>
+            </div>
+    
+            <div class="p-4 d-flex flex-column h-100">
+              <p class="fw-bold fs-5">{{ data.subtitle }}</p>
+              <p class="fs-6">{{ data.description }}</p>
+            
+              <a href="{{ data.link }}"
+                class="btn btn-primary text-uppercase w-100 mt-auto">
+                View Category
+              </a>
+            </div>
+
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+
+
+  <div class="mt-5">
+    <h2 class="text-primary fw-bold">How to Order Prescription Products</h2>
+    <h4>A simple, step-by-step guide to accessing your prescription medications.</h4>
+    <div class="row">
+      <div class="col-lg-5 col-md-8 col-sm-12 howto_description">
+        <p>Ordering prescription and restricted products at Pharmacy Direct is easy and secure. Follow our step-by-step process to create your account, set up a patient profile, submit your script or approval, and complete your order with confidence. Our team verifies your documentation to ensure safe supply and fast delivery straight to your door.</p>
+      </div>
+    </div>
+
+    <div class="mt-5 howto_steps">
+      {% for data in how_to_order_data %}
+        <div class="w-100 border border-2 rounded-3 overflow-hidden mb-4">
+          <div class="row w-100 m-0">
+            <div class="col-lg-3 col-md-3 col-sm-12 p-0 ">
+              <div class="position-relative h-100 w-100 ">
+                <div class="w-100 h-100 d-flex align-items-center justify-content-start" >
+                  <img src="{{ data.image }}" alt="{{ data.title }}" class="w-100">
+                </div>
+              </div>
+            </div>
+
+            <div class="col-lg-9 col-md-9 col-sm-12">
+              <div class="d-flex align-items-center h-100 ">
+                <div class="py-2">
+                  <p class="text-primary fw-bold fs-5 px-4">{{ data.subtitle }}</p>
+                  <p class="px-4 how-to-order-description">{{ data.description }}</p>
+                </div>
+              </div>
+            </div>
+
+          </div>
+    
+        </div>
+      {% endfor %}
+    </div>
+    
+    
+   
+
+
+  </div>
+  
+
+</div>
+{{ footer }}

@@ -1,0 +1,125 @@
+<div class="table-responsive">
+	<table class="table table-bordered table-hover">
+		<thead>
+			<tr>
+			<td class="text-center">{{ text_product_id }}</td>
+			<td class="text-center hbp_image">{{ text_image }}</td>
+			<td class="text-left">{{ text_name }}</td>
+			
+			<td class="text-left hbp_category">{{ text_category }}</td>
+
+			{% for col in column_set_1 %} 
+				<td class="text-{{ col[2] }} hbp_{{ col[1] }}">{{ col[0] }}</td>
+			{% endfor %} 
+			<td class="text-right hbp_price">{{ text_price }}</td>
+			<td class="text-center hbp_quantity col-sm-1">{{ text_quantity }}</td>			
+			<td class="text-center hbp_option_quantity">{{ text_option_quantity }}</td>
+			<td class="text-center hbp_status">{{ text_status }}</td>
+			<td class="text-center hbp_qty_required">{{ text_total_qty_required }}</td>
+			<td class="text-center hbp_total_alerts">{{ text_total_alerts }}</td>
+			<td class="text-center hbp_total_notified">{{ text_total_notified }}</td>
+			</tr>
+		</thead>
+		<tbody>
+			{% if (products) %} 
+			{% for product in products %} 
+
+				{% if (product['total_alerts'] == product['total_notified'] ) %}
+					{% set row_color_class = 'notified' %}
+				{% else %} 
+					{% set row_color_class = 'pending' %}
+				{% endif %} 
+			<tr class="{{ row_color_class }}">
+			<td class="text-center">{{ product['product_id'] }}</td>
+			<td class="text-center hbp_image">{% if (product['image']) %} 
+				<img src="{{ product['image'] }}" alt="{{ product['name'] }}" class="img-thumbnail" />
+				{% else %} 
+				<span class="img-thumbnail list"><i class="fa fa-camera fa-2x"></i></span>
+				{% endif %}</td>
+			<td class="text-left hbp_name"><a href="{{ product['edit'] }}" target="_blank">{{ product['name'] }}</a>
+				<div class="quickview-button">
+					<a href="{{ product['edit'] }}" target="_blank" class="btn btn-sm btn-light" data-toggle="tooltip"  data-placement="bottom" title="{{ button_edit }}"><i class="fa fa-pencil"></i></a>
+					<a href="{{ product['view'] }}" target="_blank" class="btn btn-sm btn-primary" data-toggle="tooltip"  data-placement="bottom" title="{{ button_view }}"><i class="fa fa-eye"></i></a>
+				</div>
+			
+			</td>
+
+			<td class="text-left hbp_category">
+				<table class="table-category">
+					{% for product_category in product['product_categories'] %} 
+					<tr>
+						<td><i class="fa fa-angle-double-right"></i></td>
+						<td>{{ product_category['name'] }}</td>
+					</tr>
+					{% endfor %} 
+				</table>
+			</td>
+
+			{% for col in column_set_1 %} 
+				<td class="text-{{ col[2] }} hbp_{{ col[1] }}">{{ product[col[1]] }}</td>
+			{% endfor %} 
+
+			<td class="text-right hbp_price">{% if (product['special']) %} 
+				<span style="text-decoration: line-through;">{{ product['price'] }}</span><br/>
+				<div class="text-danger">{{ product['special'] }}</div>
+				{% else %} 
+				{{ product['price'] }} 
+				{% endif %}</td>
+
+			<td class="text-left hbp_quantity">
+				<div class="input-group">
+					<input type="text" id="product_quantity{{ product['product_id'] }}" value="{{ product['quantity'] }}" class="form-control">
+					<span class="input-group-text btn btn-success" onclick="saveProductQuantity('{{ product['product_id'] }}');"><i class="fa fa-save"></i></span>
+				</div>
+			</td>
+
+			<td class="text-left hbp_option_quantity">
+				<table class="table table-bordered table-hover">
+				{% for option_quantity in product['option_quantity'] %} 
+					<tbody>
+						<tr>
+							<td>{{ option_quantity['option_name'] }} - {{ option_quantity['option_value_name'] }}</td>
+							<td>
+								<div class="input-group mb-3">
+									<input type="text" id="product_option_qty{{ option_quantity['product_option_value_id'] }}" value="{{ option_quantity['quantity'] }}" class="form-control">
+									<span class="input-group-text btn btn-success" onclick="saveProductOptionQuantity('{{ product['product_id'] }}','{{ option_quantity['product_option_value_id'] }}');"><i class="fa fa-save"></i></span>
+								</div>
+							</td>
+						</tr>
+					</tbody>	
+				{% endfor %} 
+				</table>
+			</td>
+
+			<td class="text-center hbp_status">
+				<div class="form-check form-switch d-flex justify-content-center"><input onchange="saveProductStatus('{{ product.product_id }}');" type="checkbox" id="product_status{{ product.product_id }}" class="form-check-input" value="1" {{ product.status == 1? 'checked':'' }}/></div>
+			</td>
+
+			<td class="text-center hbp_qty_required">{{ product['total_qty'] }}</td>
+			<td class="text-center hbp_total_alerts">{{ product['total_alerts'] }}</td>
+			<td class="text-center hbp_total_notified">{{ product['total_notified'] }}</td>
+
+			</tr>
+			{% endfor %} 
+			{% else %} 
+			<tr><td class="text-center" colspan="20">{{ text_no_records }}</td></tr>
+			{% endif %}				
+		</tbody>
+	</table>
+</div>
+
+<div class="row">
+	<div class="col-sm-6 text-start">{{ pagination }}</div>
+	<div class="col-sm-6 text-end">{{ results }}</div>
+</div>
+
+<style type="text/css">
+.notified{
+	color: #{{ psa_notified_color }};
+	background-color: #{{ psa_notified_color }}1A;
+}
+.notified > .hbp_action_date{
+	background-color: #{{ psa_notified_color }}1A;
+}
+
+</style>

@@ -1,0 +1,182 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div id="eway-loading-indicator" style="display:none; position:fixed; inset:0; z-index:9999; background:rgba(255,255,255,0.85);">
+    <div style="position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); text-align:center;">
+      <div class="spinner-border text-primary" role="status" aria-hidden="true"></div>
+      <div class="mt-2 fw-semibold">Connecting to Eway.. Please wait</div>
+    </div>
+  </div>
+
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="float-end">
+        <a href="{{ payments }}" data-toggle="tooltip" title="{{ button_payments }}" class="btn btn-secondary"><i class="fa fa-credit-card"></i> {{ button_payments }}</a>
+        <a href="{{ back }}" class="btn btn-light"><i class="fa fa-reply"></i> {{ button_cancel }}</a>
+      </div>
+      <h1>{{ heading_title_settlements }}</h1>
+      <ul class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+          <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+
+  <div class="container-fluid">
+
+    <div class="card mb-3">
+      <div class="card-header"><i class="fa fa-filter"></i> {{ heading_title_settlements }}</div>
+      <div class="card-body">
+        <form action="{{ action }}" method="post" enctype="multipart/form-data" class="row g-3 align-items-end">
+          <input type="hidden" name="user_token" value="{{ user_token }}"/>
+          <div class="col-auto">
+            <label for="input-settlement-date-from" class="form-label">{{ entry_settlement_date_from }}</label>
+            <input type="date" name="settlement_date_from" value="{{ settlement_date_from }}" id="input-settlement-date-from" class="form-control" required/>
+          </div>
+          <div class="col-auto">
+            <label for="input-settlement-date-to" class="form-label">{{ entry_settlement_date_to }}</label>
+            <input type="date" name="settlement_date_to" value="{{ settlement_date_to }}" id="input-settlement-date-to" class="form-control" required/>
+          </div>
+          <div class="col-auto">
+            <button type="submit" class="btn btn-primary"><i class="fa fa-search"></i> {{ button_settlement_search }}</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    {% if settlement_error %}
+      <div class="alert alert-danger alert-dismissible"><i class="fa fa-exclamation-circle"></i> {{ settlement_error }}
+        <button type="button" class="close" data-dismiss="alert">&times;</button>
+      </div>
+    {% endif %}
+
+    {% if settlement_warnings %}
+      <div class="alert alert-warning alert-dismissible"><i class="fa fa-exclamation-circle"></i> {{ text_settlement_range_note }}
+        <button type="button" class="close" data-dismiss="alert">&times;</button>
+        <ul class="mb-0 mt-2">
+          {% for w in settlement_warnings %}
+            <li>{{ w }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+    {% endif %}
+
+    {% if settlement_transaction_warnings %}
+      <div class="alert alert-warning alert-dismissible"><i class="fa fa-exclamation-circle"></i> {{ text_settlement_transaction_lookup_heading }}
+        <button type="button" class="close" data-dismiss="alert">&times;</button>
+        <ul class="mb-0 mt-2">
+          {% for w in settlement_transaction_warnings %}
+            <li>{{ w }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+    {% endif %}
+
+    {% if not settlement_error and not settlement_has_rows %}
+      <div class="alert alert-info">{{ text_no_settlement_data }}</div>
+    {% endif %}
+
+    <div class="card mb-3">
+      <div class="card-header"><i class="fa fa-list"></i> {{ text_settlement_summaries }}</div>
+      <div class="card-body">
+        {% if summaries %}
+          <div class="table-responsive">
+            <table class="table table-striped table-hover align-middle">
+              <thead>
+                <tr>
+                  <th>{{ column_settlement_query_date }}</th>
+                  <th>{{ column_settlement_id }}</th>
+                  <th>{{ column_currency }}</th>
+                  <th>{{ column_total_credit }}</th>
+                  <th>{{ column_total_debit }}</th>
+                  <th>{{ column_total_balance }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for row in summaries %}
+                  <tr>
+                    <td>{{ row.query_date }}</td>
+                    <td>{{ row.settlement_id }}</td>
+                    <td>{{ row.currency_code }}</td>
+                    <td>{{ row.total_credit }}</td>
+                    <td>{{ row.total_debit }}</td>
+                    <td>{{ row.total_balance }}</td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% elseif settlement_has_rows %}
+          <div class="alert alert-info mb-0">{{ text_no_settlement_data }}</div>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><i class="fa fa-exchange"></i> {{ text_settlement_transactions_heading }}</div>
+      <div class="card-body">
+        {% if settlement_transactions %}
+          <div class="table-responsive">
+            <table class="table table-striped table-hover align-middle">
+              <thead>
+                <tr>
+                  <th>{{ column_settlement_query_date }}</th>
+                  <th>{{ column_txn_id }}</th>
+                  <th>{{ column_txn_reference }}</th>
+                  <th>{{ column_invoice_number }}</th>
+                  <th>{{ column_amount }}</th>
+                  <th>{{ column_currency }}</th>
+                  <th>{{ column_card_type }}</th>
+                  <th>{{ column_txn_type }}</th>
+                  <th>{{ column_txn_datetime }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for row in settlement_transactions %}
+                  <tr>
+                    <td>{{ row.query_date }}</td>
+                    <td>{{ row.transaction_id }}</td>
+                    <td>{{ row.txn_reference }}</td>
+                    <td>{{ row.invoice_number }}</td>
+                    <td>{{ row.amount }}</td>
+                    <td>{{ row.currency_code }}</td>
+                    <td>{{ row.card_type }}</td>
+                    <td>{{ row.transaction_type }}</td>
+                    <td>{{ row.transaction_datetime }}</td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% elseif settlement_has_rows %}
+          <div class="alert alert-info mb-0">{{ text_no_settlement_data }}</div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{{ footer }}
+<script type="text/javascript"><!--
+(function() {
+  var indicator = document.getElementById('eway-loading-indicator');
+  if (!indicator) {
+    return;
+  }
+  function showIndicator() {
+    indicator.style.display = 'block';
+  }
+  document.querySelectorAll('#content a[href]').forEach(function(link) {
+    link.addEventListener('click', function() {
+      showIndicator();
+    });
+  });
+  document.querySelectorAll('#content form').forEach(function(form) {
+    form.addEventListener('submit', function() {
+      showIndicator();
+    });
+  });
+  window.addEventListener('beforeunload', function() {
+    showIndicator();
+  });
+})();
+//--></script>

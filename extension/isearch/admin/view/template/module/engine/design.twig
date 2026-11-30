@@ -1,0 +1,220 @@
+<div class="row mb-3">
+  <div class="col-sm-2">
+    <label class="col-form-label" for="input-selector">{{ entry_selector }}</label>
+  </div>
+  <div class="col-sm-6">
+    <input type="text" name="selector" value="{{ module.selector }}" placeholder="{{ placeholder_selector }}" id="input-selector" class="form-control" />
+  </div>
+  <div class="col-sm-4">
+    <div class="help">{{ entry_selector_help }}</div>
+  </div>
+</div>
+
+<div class="row mb-3">
+  <div class="col-sm-2">
+    <label class="col-form-label" for="select-width">{{ entry_width }}</label>
+  </div>
+  <div class="col-sm-6">
+    <div class="row" role="dimension-container">
+      <div role="dimension-select" class="col-sm-6 sm-margin-bottom-10">
+        <select name="width" id="select-width" class="form-select" data-dimension-hidden="fixed">
+          <option value="fixed" {{ module.width == 'fixed' ? 'selected' }}>{{ text_fixed }}</option>
+          <option value="responsive" {{ module.width == 'responsive' ? 'selected' }}>{{ text_responsive }}</option>
+        </select>
+      </div>
+
+      <div role="dimension-value" class="col-sm-6">
+        <div class="dropdown input-group" role="dropdown-select" data-name="width_unit">
+          <input type="number" name="width_value" value="{{ module.width_value }}" placeholder="{{ placeholder_width_value }}" class="form-control" />
+          <span class="btn btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown"></span>
+          <div class="dropdown-menu dropdown-menu-end">
+            <li class="dropdown-item {{ module.width_unit == 'px' ? 'active' }}"><a data-value="px">px</a></li>
+            <li class="dropdown-item {{ module.width_unit == 'em' ? 'active' }}"><a data-value="em">em</a></li>
+            <li class="dropdown-item {{ module.width_unit == '%' ? 'active' }}"><a data-value="%">%</a></li>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-4">
+    <div class="help">{{ entry_width_help }}</div>
+  </div>
+</div>
+
+<div class="row mb-3">
+  <div class="col-sm-2">
+    <label class="col-form-label" for="select-height">{{ entry_height }}</label>
+  </div>
+  <div class="col-sm-6">
+    <div class="row" role="dimension-container">
+      <div role="dimension-select" class="col-sm-6 sm-margin-bottom-10">
+        <select name="height" id="select-height" class="form-select" data-dimension-hidden="maximum">
+          <option value="maximum" {{ module.height == 'maximum' ? 'selected' }}>{{ text_maximum }}</option>
+          <option value="auto" {{ module.height == 'auto' ? 'selected' }}>{{ text_auto }}</option>
+        </select>
+      </div>
+
+      <div role="dimension-value" class="col-sm-6">
+        <div class="dropdown input-group" role="dropdown-select" data-name="height_unit">
+          <input type="number" name="height_value" value="{{ module.height_value }}" placeholder="{{ placeholder_height_value }}" class="form-control" />
+
+          <span class="btn btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown"></span>
+          <div class="dropdown-menu dropdown-menu-end">
+            <li class="dropdown-item {{ module.height_unit == 'px' ? 'active' }}"><a data-value="px">px</a></li>
+            <li class="dropdown-item {{ module.height_unit == 'em' ? 'active' }}"><a data-value="em">em</a></li>
+            <li class="dropdown-item {{ module.height_unit == '%' ? 'active' }}"><a data-value="%">%</a></li>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-4">
+    <div class="help">{{ entry_height_help }}</div>
+  </div>
+</div>
+
+<div class="row mb-3">
+  <div class="col-sm-2">
+    <label class="col-form-label" for="select-highlight">{{ entry_highlight }}</label>
+  </div>
+  <div class="col-sm-6">
+    <div class="row" role="dimension-container">
+      <div role="dimension-select" class="col-sm-6 sm-margin-bottom-10">
+        <select name="highlight" id="select-highlight" class="form-control" data-dimension-hidden="1">
+          <option value="1" {{ module.highlight ? 'selected' }}>{{ text_yes }}</option>
+          <option value="0" {{ not module.highlight ? 'selected' }}>{{ text_no }}</option>
+        </select>
+      </div>
+
+      <div role="dimension-value" class="col-sm-6">
+        <input type="text" name="highlight_value" value="{{ module.highlight_value }}" placeholder="{{ placeholder_highlight_value }}" class="form-control" />
+        <div role="colorpicker" class="input-group">
+          <span class="input-group-addon"><i></i></span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-4">
+    <div class="help">{{ entry_highlight_help }}</div>
+  </div>
+</div>
+
+<div class="row mb-3">
+  <div class="col-sm-2">
+    <label class="col-form-label" for="input-product-limit">{{ entry_product_limit }}</label>
+  </div>
+  <div class="col-sm-2">
+    <input type="number" name="product_limit" value="{{ module.product_limit }}" placeholder="{{ placeholder_product_limit }}" id="input-product-limit" class="form-control" min="1" max="100" />
+  </div>
+  <div class="col-sm-4"></div>
+  <div class="col-sm-4">
+    <div class="help">{{ entry_product_limit_help }}</div>
+  </div>
+</div>
+
+<div class="row mb-3">
+  <div class="col-sm-2">
+    <label class="col-form-label" for="select-suggestion">{{ entry_suggestion }}</label>
+  </div>
+  <div class="col-sm-6">
+    <div class="row" role="dimension-container">
+      <div role="dimension-select" class="col-sm-6 sm-margin-bottom-10">
+        <select name="suggestion" id="select-suggestion" class="form-control" data-dimension-hidden="1">
+          <option value="1" {{ module.suggestion ? 'selected' }}>{{ text_yes }}</option>
+          <option value="0" {{ not module.suggestion ? 'selected' }}>{{ text_no }}</option>
+        </select>
+      </div>
+
+      <div role="dimension-value" class="col-sm-6">
+        <input type="number" name="suggestion_limit" value="{{ module.suggestion_limit }}" placeholder="{{ placeholder_suggestion_limit }}" class="form-control" min="1" max="100" />
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-4">
+    <div class="help">{{ entry_suggestion_help }}</div>
+  </div>
+</div>
+
+<div class="row mb-3">
+  <div class="col-sm-2">
+    <label class="col-form-label" for="select-image">{{ entry_image }}</label>
+  </div>
+  <div class="col-sm-6">
+    <div class="row" role="dimension-container">
+      <div role="dimension-select" class="col-sm-6 sm-margin-bottom-10">
+        <select name="image" id="select-image" class="form-control" data-dimension-hidden="1">
+          <option value="1" {{ module.image ? 'selected' }}>{{ text_yes }}</option>
+          <option value="0" {{ not module.image ? 'selected' }}>{{ text_no }}</option>
+        </select>
+      </div>
+
+      <div role="dimension-value" class="col-sm-6">
+        <div class="input-group">
+          <input type="number" name="image_width" value="{{ module.image_width }}" placeholder="{{ placeholder_image_width }}" class="form-control" min="1" max="1000" />
+          <span class="input-group-text">x</span>
+          <input type="number" name="image_height" value="{{ module.image_height }}" placeholder="{{ placeholder_image_height }}" class="form-control" min="1" max="1000" />
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-4">
+    <div class="help">{{ entry_image_help }}</div>
+  </div>
+</div>
+
+<div class="row mb-3">
+  <div class="col-sm-2">
+    <label class="col-form-label" for="select-model">{{ entry_model }}</label>
+  </div>
+  <div class="col-sm-2">
+    <select name="model" id="select-model" class="form-select">
+      <option value="1" {{ module.model ? 'selected' }}>{{ text_yes }}</option>
+      <option value="0" {{ not module.model ? 'selected' }}>{{ text_no }}</option>
+    </select>
+  </div>
+  <div class="col-sm-4"></div>
+  <div class="col-sm-4">
+    <div class="help">{{ entry_model_help }}</div>
+  </div>
+</div>
+
+<div class="row mb-3">
+  <div class="col-sm-2">
+    <label class="col-form-label" for="select-price">{{ entry_price }}</label>
+  </div>
+  <div class="col-sm-2">
+    <select name="price" id="select-price" class="form-select">
+      <option value="1" {{ module.price ? 'selected' }}>{{ text_yes }}</option>
+      <option value="0" {{ not module.price ? 'selected' }}>{{ text_no }}</option>
+    </select>
+  </div>
+  <div class="col-sm-4"></div>
+  <div class="col-sm-4">
+    <div class="help">{{ entry_price_help }}</div>
+  </div>
+</div>
+
+<div class="row mb-3">
+  <div class="col-sm-2">
+    <label class="col-form-label" for="select-product_total">{{ entry_product_total }}</label>
+  </div>
+  <div class="col-sm-2">
+    <select name="product_total" id="select-product_total" class="form-select">
+      <option value="1" {{ module.product_total ? 'selected' }}>{{ text_yes }}</option>
+      <option value="0" {{ not module.product_total ? 'selected' }}>{{ text_no }}</option>
+    </select>
+  </div>
+  <div class="col-sm-4"></div>
+  <div class="col-sm-4">
+    <div class="help">{{ entry_product_total_help }}</div>
+  </div>
+</div>
+
+<div class="row mb-3">
+  <div class="col-sm-2">
+    <label class="col-form-label" for="textarea-css">{{ entry_css }}</label>
+  </div>
+  <div class="col-sm-10">
+    <textarea name="css" class="form-control" id="textarea-css" rows=10 placeholder="{{ placeholder_css }}">{{ module.css }}</textarea>
+  </div>
+</div>

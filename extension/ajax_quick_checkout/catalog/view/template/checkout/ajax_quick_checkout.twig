@@ -1,0 +1,153 @@
+{{ header}}
+<style>
+.eway-loader-overlay {
+	position: fixed;
+	top: 0;
+	left: 0;
+	width: 100%;
+	height: 100%;
+	background-color: rgb(0 0 0 / 50%);
+	z-index: 9999;
+	display: none;
+	justify-content: center;
+	align-items: center;
+}
+.eway-loader-spinner {
+	border: 5px solid #f3f3f3;
+	border-top: 5px solid #3498db;
+	border-radius: 50%;
+	width: 50px;
+	height: 50px;
+	animation: eway-spin 1s linear infinite;
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	margin-top: -25px;
+	margin-left: -25px;
+}
+@keyframes eway-spin {
+	0% { transform: rotate(0deg); }
+	100% { transform: rotate(360deg); }
+}
+
+#eway-payment-window{
+	position: fixed!important;
+	top: 0%!important;
+}
+</style>
+
+<div id="eway-loader" class="eway-loader-overlay">
+	<div class="eway-loader-spinner"></div>
+</div>
+
+<div id="checkout-payment-loader" class="checkout-payment-loader" style="display: none;">
+  <div class="checkout-payment-loader__spinner"></div>
+  <p class="checkout-payment-loader__text">Your order is being processed. Please do not close this window.</p>
+</div>
+
+<style>
+.checkout-payment-loader {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgb(0 0 0 / 50%);
+  z-index: 99999;
+}
+.checkout-payment-loader__spinner {
+  border: 5px solid #f3f3f3;
+  border-top: 5px solid #3498db;
+  border-radius: 50%;
+  width: 50px;
+  height: 50px;
+  animation: checkout-payment-loader-spin 1s linear infinite;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  margin-top: -40px;
+  margin-left: -25px;
+}
+.checkout-payment-loader__text {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, 30px);
+  margin: 0;
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 500;
+  text-align: center;
+  max-width: 90%;
+}
+@keyframes checkout-payment-loader-spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+.checkout-address-loader {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 99998;
+  display: none;
+  background-color: rgb(0 0 0 / 50%);
+  pointer-events: all;
+}
+.checkout-address-loader.is-visible {
+  display: block;
+}
+.checkout-address-loader__spinner {
+  border: 5px solid #f3f3f3;
+  border-top: 5px solid #3498db;
+  border-radius: 50%;
+  width: 50px;
+  height: 50px;
+  animation: checkout-payment-loader-spin 1s linear infinite;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  margin-top: -25px;
+  margin-left: -25px;
+}
+</style>
+
+<div id="checkout-address-loader" class="checkout-address-loader" role="status" aria-live="polite" aria-hidden="true" aria-label="Loading">
+  <div class="checkout-address-loader__spinner" aria-hidden="true"></div>
+</div>
+
+{% if version >= '4.1.0.0' %}
+  <main>
+  <div class="container" id="checkout-checkout">
+{% else %}
+  <div class="container" id="container">
+{% endif %}
+
+
+  {# {% if error_warning %}
+  <div class="ve-alert ve-alert--danger"><i class="fa fa-exclamation-circle"></i> {{ error_warning }}
+    <button type="button" class="ve-alert__close" data-dismiss="alert">&times;</button>
+  </div>
+  {% endif %} #}
+  <div class="row">{{ column_left }}
+    {% if column_left and column_right %}
+    {% set class = 'col-sm-6' %}
+    {% elseif column_left or column_right %}
+    {% set class = 'col-sm-9' %}
+    {% else %}
+    {% set class = 'col-sm-12' %}
+    {% endif %}
+    <div id="content" class="{{ class }}">{{ content_top }}
+
+        <!-- Quick Checkout v7.0.0 by Dreamvention.com checkout/quickcheckout.tpl -->
+        {{ ajax_quick_checkout }}
+      {{ content_bottom }}</div>
+    {{ column_right }}</div>
+</div>
+
+{% if version >= '4.1.0.0' %}
+  </main>
+{% endif %}
+{{ footer }}

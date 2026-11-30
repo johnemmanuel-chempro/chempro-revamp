@@ -1,0 +1,82 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="float-end">
+        <button type="button" id="button-report-export" data-bs-toggle="tooltip" title="{{ button_export }}" class="btn btn-success me-2"><i class="fa-solid fa-download"></i></button>
+        <button type="button" data-bs-toggle="tooltip" title="{{ button_filter }}" onclick="$('#filter-report').toggleClass('d-none');" class="btn btn-light d-lg-none"><i class="fa-solid fa-filter"></i></button>
+      </div>
+      <h1>{{ heading_title }}</h1>
+      <ol class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+          <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+        {% endfor %}
+      </ol>
+    </div>
+  </div>
+  <div class="container-fluid">
+    <div class="card mb-3">
+      <div class="card-header"><i class="fa-solid fa-chart-bar"></i> {{ text_type }}</div>
+      <div class="card-body">
+        <div class="card">
+          <div class="card-body bg-light">
+            <div class="input-group">
+              <select name="report" id="input-report" class="form-select">
+                {% for report in reports %}
+                  <option value="{{ report.href }}" data-code="{{ report.code }}" data-extension="{{ report.extension }}"{% if code == report.code %} selected{% endif %}>{{ report.text }}</option>
+                {% endfor %}
+              </select>
+              <div class="input-group-text"><i class="fa-solid fa-filter"></i>&nbsp;{{ text_filter }}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div id="report"></div>
+  </div>
+</div>
+<script type="text/javascript"><!--
+$('#input-report').on('change', function(e) {
+    if ($(this).val()) {
+        $('#report').load(this.value);
+    }
+});
+
+$('#button-report-export').on('click', function() {
+    var $selected = $('#input-report option:selected');
+    var ext = $selected.data('extension');
+    var code = $selected.data('code');
+
+    if (!ext || !code) {
+        return;
+    }
+
+    var url = 'index.php?route=report/report.export&user_token={{ user_token }}&extension=' + encodeURIComponent(ext) + '&code=' + encodeURIComponent(code);
+    var parts = [];
+
+    var serialized = $('#report #form-filter').serialize();
+
+    if (serialized) {
+        parts.push(serialized);
+    }
+
+    var filter_order_status_ids = [];
+
+    $('#report .order-status-checkbox:checked').each(function() {
+        filter_order_status_ids.push($(this).val());
+    });
+
+    if (filter_order_status_ids.length) {
+        parts.push('filter_order_status_id=' + encodeURIComponent(filter_order_status_ids.join(',')));
+    }
+
+    if (parts.length) {
+        url += '&' + parts.join('&');
+    }
+
+    window.location = url;
+});
+
+$('#input-report').trigger('change');
+//--></script>
+{{ footer }}

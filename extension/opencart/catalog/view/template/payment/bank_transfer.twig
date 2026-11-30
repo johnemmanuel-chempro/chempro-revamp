@@ -1,0 +1,65 @@
+<fieldset>
+  <legend>{{ text_instruction }}</legend>
+  <p><b>{{ text_description }}</b></p>
+  <div class="border rounded p-3 mb-2">
+    <p>{{ bank }}</p>
+    <p>{{ text_payment }}</p>
+  </div>
+  <div class="text-end">
+    <button type="button" id="button-confirm" class="btn btn-primary">{{ button_confirm }}</button>
+  </div>
+</fieldset>
+<script type="text/javascript"><!--
+(function() {
+    function showPaymentLoader() {
+        $('#checkout-payment-loader').css('display', 'block');
+    }
+
+    function hidePaymentLoader() {
+        $('#checkout-payment-loader').css('display', 'none');
+    }
+
+    function resetConfirmButton(element) {
+        $(element).data('submitting', false);
+        $(element).prop('disabled', false);
+    }
+
+    $('#button-confirm').off('click.bankTransfer').on('click.bankTransfer', function() {
+        var element = this;
+
+        if ($(element).data('submitting')) {
+            return;
+        }
+
+        $(element).data('submitting', true);
+        $(element).prop('disabled', true);
+        showPaymentLoader();
+
+        $.ajax({
+            url: 'index.php?route=extension/opencart/payment/bank_transfer.confirm&language={{ language }}',
+            dataType: 'json',
+            success: function(json) {
+                if (json['error']) {
+                    hidePaymentLoader();
+                    resetConfirmButton(element);
+                    $('#alert').prepend('<div class="alert alert-danger alert-dismissible"><i class="fa-solid fa-circle-exclamation"></i> ' + json['error'] + ' <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>');
+                    return;
+                }
+
+                if (json['redirect']) {
+                    location = json['redirect'];
+                    return;
+                }
+
+                hidePaymentLoader();
+                resetConfirmButton(element);
+            },
+            error: function(xhr, ajaxOptions, thrownError) {
+                hidePaymentLoader();
+                resetConfirmButton(element);
+                console.log(thrownError + "\r\n" + xhr.statusText + "\r\n" + xhr.responseText);
+            }
+        });
+    });
+})();
+//--></script>

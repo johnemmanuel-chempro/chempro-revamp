@@ -1,0 +1,78 @@
+
+<script>
+    window.swalWarningPopupsQueue = window.swalWarningPopupsQueue || [];
+    window.swalWarningPopupsQueue.push(async function () {
+  
+      const swal = Swal.mixin();
+
+      const html = `
+        <div id="swal-pharmacist-only-modal">
+          <p class="fs-1 fw-bold text-primary" aria-hidden="true"><strong>Instructions Pharmacist Only Medicine</strong></p>
+          <p class="mb-3 fw-bold text-muted text-start">
+          This product is a Pharmacist Only Medicine and requires pharmacist advice before we can send it to you.
+          </p>
+
+          <div class="text-start border border-2 rounded-top" style="border-color: #035090 !important; padding: 10px;">
+            <p class="m-0 p-0 mb-2 fw-bold text-primary">
+              Please call us within 48 hours to complete the order. If we do not receive your call, 
+              the medicine will be removed from your order and the remaining items will be dispatched. 
+            </p>
+
+            <p class="m-0 p-0 mb-2 fw-bold text-primary">
+              This step is not required if you have a doctor’s prescription.
+            </p>
+          </div>
+          <div class="bg-primary text-white text-start p-2 rounded-bottom">
+            <div class="row m-0">
+              <div class="col-6">
+                <div class="border-end border-2 border-light p-1">
+                  <small class="p-0 m-0">Available</small> 
+                  <p class="p-0 m-0 fw-bold fs-6">Mon-Fri, 8:30am-4:00pm (AEST).</p>  
+                </div>
+              </div>
+              <div class="col-6  ">
+                <div class="py-1">
+                  <small class="p-0 m-0 mb-1">Phone number</small>  
+                  <p class="p-0 m-0 fw-bold fs-6">1300 934 785</p>  
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <p class="mb-3 fw-bold text-primary text-start mt-3">
+            NB: If we do not receive your call, the medicine will be removed from your order and the remaining items will be dispatched.
+          </p>
+
+          <p class="mb-3 fw-bold text-muted text-start" style="font-size: 12px;">
+            Don’t hesitate to contact us if you require any further information.
+          </p>
+
+          <div>
+            <button id="swal-back-btn" class="btn btn-light w-100"> BACK TO PRODUCT </buton>  
+          </div>
+
+          <p class="my-3 fw-bold text-muted text-start" style="font-size: 12px;">
+            All prescription, pharmacy only and pharmacist only medicines and products are advertised by and available from Pharmacy Direct only. Proprietor Chempro Online Pty Ltd ATF ABN: 26 551 788 034.
+          </p>
+        </div>
+      `;
+  
+      const result = await swal.fire({
+        html,
+        width: '700px',
+        showCancelButton: false,
+        showConfirmButton: false,
+        didOpen: (popup) => {
+          popup.setAttribute('aria-label', 'Instructions Pharmacist Only Medicine');
+          popup.removeAttribute('aria-labelledby');
+
+          document
+            .getElementById('swal-back-btn')
+            .addEventListener('click', () => {
+              Swal.close(); // close modal
+            });
+        }
+      });
+      return true;
+    });
+  </script>

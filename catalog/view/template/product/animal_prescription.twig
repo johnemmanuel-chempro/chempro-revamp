@@ -1,0 +1,178 @@
+<div id="send_pres_main" class="animal-pres-main col-12 product-special-option rounded bg-white mt-3 mb-3 d-none">
+	<div class="product-special-option-title fw-bold d-flex justify-content-between align-items-center">
+        <span> Animal Prescription Required </span>
+        <span id="animal_pres_exit" type="button" class="fw-bold text-white" onclick="document.getElementById('e-script-box').classList.add('d-none')"><i class='fa fa-arrow-left'></i> GO BACK</span>
+    </div>
+    <div class="row g-4 product-special-option-details cdarkgray">
+        <!-- LEFT COLUMN -->
+        <div class="col-lg-6 border-end border-secondary-subtle pe-lg-4">
+            <input type="hidden" name="animal_prescription" value="{{ animal_prescription }}">
+            <div>
+                <label class="form-label fw-bold">Prescription Status <small class="text-danger">*</small></label>
+
+                <div class="form-check">
+                    <input class="form-check-input" type="radio" name="prescription_status" id="script-upload-now" value="New script (upload now)">
+                    <label class="form-check-label" for="script-upload-now">New script (upload now)</label>
+                </div>
+
+                <div class="form-check">
+                    <input class="form-check-input" type="radio" name="prescription_status" id="script-email" value="New script (I will email)">
+                    <label class="form-check-label" for="script-email">New script (I will email)</label>
+                </div>
+
+                <div class="form-check">
+                    <input class="form-check-input" type="radio" name="prescription_status" id="script-on-file" value="Original script on file">
+                    <label class="form-check-label" for="script-on-file">Original script on file</label>
+                </div>
+
+                <div id="error-prescription-status" class="invalid-feedback"></div>
+            </div>
+        </div>
+
+        <!-- RIGHT COLUMN -->
+        <div class="col-lg-6 mt-2">
+            <div id="animal-pres-new-script" class="mb-3 mt-3">
+                <label class="form-label fw-bold">Upload Prescription <small class="text-danger">*</small></label>
+
+                <p class="small text-muted mb-2">
+                    Allowed Files: <strong>pdf, png, jpg, jpeg</strong><br>
+                    Max file size: <strong>2MB</strong>
+                </p>
+
+                {% if ap_product_id == 0 %}
+                    <div class="mt-3 animal-pres-btn">
+                        <input type="file" id="fileUpload" name="animal_prescription_file" accept=".pdf,.png,.jpg,.jpeg" class="d-none">
+                        <input type="hidden" name="animal_prescription_file2" value="">
+                        <label for="fileUpload" class="btn btn-primary rounded-pill px-4 py-2 mb-2">Choose File</label>
+                    </div>
+
+                    <div id="fileNameContainer" class="d-none bg-white border rounded-1 px-3 py-2 d-flex align-items-center gap-2 w-100 small">
+                        <span id="fileNameDisplay" class="flex-grow-1">No file attached</span>
+                        <button type="button" class="btn-close" id="ap-clear-image"></button>
+                    </div>
+                    <div id="error-prescription-status" class="invalid-feedback"></div>
+                {% endif %}
+
+                <div id="error-animal-prescription-file" class="invalid-feedback"></div>
+
+                <div id="animal-pres-ps-success" class="text-success small fw-bold {% if ap_product_id == 0 %}d-none{% endif %}">
+                    Animal prescription already uploaded.
+                </div>
+            </div>
+
+            <div id="animal-pres-email-instruction" class="d-none mt-3">
+                <p>Send the email to <strong><a href="mailto:{{ config_animal_prescription_email }}">{{ config_animal_prescription_email }}</a></strong></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- AGREEMENT -->
+    <div class="row product-special-option-details mt-2">
+        <div class="col-12">
+            <div class="form-check">
+                <input class="form-check-input" type="checkbox" name="animal_pres_agreement" id="agreement">
+                <label class="form-check-label" for="agreement">
+                    I understand the original prescription must be posted or delivered by myself or my Vet to {{ config_name }}.
+                    <strong><a href="/post-your-script-to-pharmacy-direct" target="_blank">More Info</a></strong>
+                </label>
+            </div>
+
+            <div id="error-animal-pres-agreement" class="invalid-feedback"></div>
+        </div>
+    </div>
+</div>
+<script>
+	$(document).ready(function() {
+		$('#ap-clear-image').on('click', function() {
+			const fileNameRemove = $("input[name='animal_prescription_file2'").val();
+			$('.animal-pres-new-script-div').html('<div class="wait"><i class="fa fa-spinner fa-spin fa-3x fa-fw"></i></div>');
+			localStorage.setItem('scrollTo', 'animal-pres-new-script');  // Replace 'myDiv' with your target ID
+			location.reload();
+		});
+		
+		$('#fileUpload').on('change', function() {
+			const fileNameDisplay = $('#fileNameDisplay');
+			const file = this.files[0];
+			if (file) {
+				const fileType = file.type;  // MIME type
+				const fileName = file.name;  // File name
+				const fileExtension = fileName.split('.').pop().toLowerCase(); // File extension
+				const newFileName = fileName;
+				const newFile = new File([file], newFileName, { type: file.type });
+
+				// Check if it's an image (MIME type or extension)
+				const isImage = fileType.startsWith('image/') || ['jpg', 'jpeg', 'png', 'gif', 'bmp'].includes(fileExtension);
+
+				// Check if it's a PDF (MIME type or extension)
+				const isPdf = fileType === 'application/pdf' || fileExtension === 'pdf';
+
+				const formData = new FormData();
+				formData.append('file', newFile);
+
+				const maxSize = 2 * 1024 * 1024; // 2MB
+
+				if (isImage || isPdf) {
+
+					if (file.size <= maxSize) {
+						fileNameDisplay.text(fileName);
+						$("input[name='animal_prescription_file2']").val(fileName);
+
+						$('.alrt-file-invalid').addClass('d-none');
+						$('.animal-pres-up-alert').addClass('d-none');
+
+						$('#fileNameContainer').removeClass('d-none');
+						$('.animal-pres-btn').addClass('d-none');
+
+					} else {
+						$('.animal-pres-up-alert')
+						.html('<div class="alrt-file-invalid text-danger" style="font-size:12px;"><b>File size too large</b></div>')
+						.removeClass('d-none');
+
+						$('.alrt-file-invalid').removeClass('d-none');
+
+						$("input[name='animal_prescription_file2']").val('');
+						$(this).val('');
+					}
+
+				} else {
+					fileNameDisplay.text('No file attached.');
+					$("input[name='animal_prescription_file2']").val('');
+					$(this).val('');
+
+					$('.animal-pres-up-alert')
+					.html('<div class="alrt-file-invalid text-danger" style="font-size:12px;"><b>Invalid File Type</b></div>')
+					.removeClass('d-none');
+
+					$('.alrt-file-invalid').removeClass('d-none');
+				}
+
+			} else {
+				fileNameDisplay.text('No file attached.');
+			}
+		});
+
+		$('input[type=radio][name=prescription_status]').on('change', function() {
+			if(this.value == "New script (upload now)"){
+				$('#animal-pres-new-script').removeClass('d-none');
+				$('#animal-pres-email-instruction').addClass('d-none');
+				
+			} else if (this.value == "New script (I will email)"){
+				$('#animal-pres-new-script').addClass('d-none');
+				$('#animal-pres-email-instruction').removeClass('d-none');
+				$('#fileUpload').prop('required', false);
+			} else if (this.value == "Original script on file"){
+				$('#animal-pres-new-script').addClass('d-none');
+				$('#animal-pres-email-instruction').addClass('d-none');
+				
+			} else {
+				$('#animal-pres-new-script').show();
+			}
+		});
+
+		$(document).on('click', '#animal_pres_exit', function (){
+			$('#input-patient-profile').prop('selectedIndex', 0).trigger('change');
+			$('#send_pres_main').addClass('d-none');
+			$('#patient_profile').removeClass('d-none');
+		});
+	});
+</script>

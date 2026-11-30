@@ -1,0 +1,519 @@
+<div class="row mb-3">
+  <div class="col-sm-2">
+    <label class="col-form-label" for="select-language" role="cache-sensitive" data-cache-sensitive-selector="select[name=language]" data-cache-sensitive-text="{{ help_cache_sensitive }}">{{ entry_language }}</label>
+  </div>
+  <div class="col-sm-4">
+    <select name="language" id="select-language" class="form-select">
+      <option value="single" {{ module.language == 'single' ? 'selected="selected"' }}>{{ text_single_language }}</option>
+      <option value="all" {{ module.language == 'all' ? 'selected="selected"' }}>{{ text_all_language }}</option>
+    </select>
+  </div>
+  <div class="col-sm-2"></div>
+  <div class="col-sm-4">
+    <div class="help">{{ entry_language_help }}</div>
+  </div>
+</div>
+<div class="row mb-3">
+  <div class="col-sm-2">
+    <label class="col-form-label" for="select-instant">{{ entry_instant }}</label>
+  </div>
+  <div class="col-sm-4">
+    <select name="instant" id="select-instant" class="form-select">
+      <option value="0" {{ not module.instant ? 'selected' }}>{{ text_disabled }}</option>
+      <option value="1" {{ module.instant ? 'selected' }}>{{ text_enabled }}</option>
+    </select>
+  </div>
+  <div class="col-sm-2"></div>
+  <div class="col-sm-4">
+    <div class="help">{{ entry_instant_help }}</div>
+  </div>
+</div>
+<div class="row mb-3">
+  <div class="col-sm-2">
+    <label class="col-form-label" for="select-standard">{{ entry_standard }}</label>
+  </div>
+  <div class="col-sm-4">
+    <select name="standard" id="select-standard" class="form-select">
+      <option value="1" {{ module.standard ? 'selected' }}>{{ text_isearch_engine }}</option>
+      <option value="0" {{ not module.standard ? 'selected' }}>{{ text_default_opencart }}</option>
+    </select>
+  </div>
+  <div class="col-sm-2"></div>
+  <div class="col-sm-4">
+    <div class="help">{{ entry_standard_help }}</div>
+  </div>
+</div>
+
+<div class="row mb-3">
+  <div class="col-sm-2">
+    <label class="col-form-label" for="select-fulltext" role="cache-sensitive" data-cache-sensitive-selector="select[name=fulltext]" data-cache-sensitive-text="{{ help_cache_sensitive }}">{{ entry_fulltext }}</label>
+  </div>
+  <div class="col-sm-4">
+    <select name="fulltext" id="select-fulltext" class="form-select">
+      <option value="0" {{ not module.fulltext ? 'selected' }}>{{ text_disabled }}</option>
+      <option value="1" {{ module.fulltext ? 'selected' }}>{{ text_enabled }}</option>
+    </select>
+  </div>
+  <div class="col-sm-2"></div>
+  <div class="col-sm-4">
+    <div class="help">{{ entry_fulltext_help }}</div>
+  </div>
+</div>
+<div class="row mb-3">
+  <div class="col-sm-2">
+    <label class="col-form-label" for="select-keyword-length">{{ entry_keyword_length }}</label>
+  </div>
+  <div class="col-sm-4">
+    <input type="number" name="keyword_length" value="{{ module.keyword_length }}" id="input-keyword-length" class="form-control">
+  </div>
+  <div class="col-sm-2"></div>
+  <div class="col-sm-4">
+    <div class="help">{{ entry_keyword_length_help }}</div>
+  </div>
+</div>
+
+<div class="row mb-3">
+  <div class="col-sm-2">
+    <label class="col-form-label" for="select-strictness">{{ entry_strictness }}</label>
+  </div>
+  <div class="col-sm-4">
+    <select name="strictness" id="select-strictness" class="form-select">
+      <option value="high" {{ module.strictness == 'high' ? 'selected' }}>{{ text_high }}</option>
+      <option value="moderate" {{ module.strictness == 'moderate' ? 'selected' }}>{{ text_moderate }}</option>
+      <option value="low" {{ module.strictness == 'low' ? 'selected' }}>{{ text_low }}</option>
+    </select>
+  </div>
+  <div class="col-sm-2"></div>
+  <div class="col-sm-4">
+    <div class="help">{{ entry_strictness_help }}</div>
+  </div>
+</div>
+
+<div class="row mb-3">
+  <div class="col-sm-2">
+    <label class="col-form-label" for="select-sort">{{ entry_sort }}</label>
+  </div>
+  <div class="col-sm-5">
+    <select name="sort" id="select-sort" class="form-select">
+      <optgroup label="{{ text_general }}">
+        <option value="general_sort_order_asc" {{ module.sort == 'general_sort_order_asc' ? 'selected' }}>{{ text_sort_order_asc }}</option>
+        <option value="general_quantity_asc" {{ module.sort == 'general_quantity_asc' ? 'selected' }}>{{ text_quantity_asc }}</option>
+        <option value="general_price_asc" {{ module.sort == 'general_price_asc' ? 'selected' }}>{{ text_price_asc }}</option>
+        <option value="general_sales_asc" {{ module.sort == 'general_sales_asc' ? 'selected' }}>{{ text_sales_asc }}</option>
+        <option value="general_views_asc" {{ module.sort == 'general_views_asc' ? 'selected' }}>{{ text_views_asc }}</option>
+        <option value="general_in_stock_asc" {{ module.sort == 'general_in_stock_asc' ? 'selected' }}>{{ text_in_stock_asc }}</option>
+        <option value="general_sort_order_desc" {{ module.sort == 'general_sort_order_desc' ? 'selected' }}>{{ text_sort_order_desc }}</option>
+        <option value="general_quantity_desc" {{ module.sort == 'general_quantity_desc' ? 'selected' }}>{{ text_quantity_desc }}</option>
+        <option value="general_price_desc" {{ module.sort == 'general_price_desc' ? 'selected' }}>{{ text_price_desc }}</option>
+        <option value="general_sales_desc" {{ module.sort == 'general_sales_desc' ? 'selected' }}>{{ text_sales_desc }}</option>
+        <option value="general_views_desc" {{ module.sort == 'general_views_desc' ? 'selected' }}>{{ text_views_desc }}</option>
+        <option value="general_in_stock_desc" {{ module.sort == 'general_in_stock_desc' ? 'selected' }}>{{ text_in_stock_desc }}</option>
+      </optgroup>
+      <optgroup label="{{ text_match }}">
+        {% for key, text in sort_matches %}
+          <option value="{{ key }}" {{ module.sort == key ? 'selected' }}>{{ text }}</option>
+        {% endfor %}
+      </optgroup>
+      <optgroup label="{{ text_length }}">
+        {% for key, text in sort_lengths %}
+          <option value="{{ key }}" {{ module.sort == key ? 'selected' }}>{{ text }}</option>
+        {% endfor %}
+      </optgroup>
+    </select>
+  </div>
+  <div class="col-sm-1"></div>
+  <div class="col-sm-4">
+    <div class="help">{{ entry_sort_help }}</div>
+  </div>
+</div>
+
+<div class="row mb-3">
+  <div class="col-sm-2">
+    <label class="col-form-label" for="select-singularization">{{ entry_singularization }}</label>
+  </div>
+  <div class="col-sm-4">
+    <select name="singularization" id="select-singularization" class="form-select">
+      <option value="1" {{ module.singularization ? 'selected' }}>{{ text_enabled }}</option>
+      <option value="0" {{ not module.singularization ? 'selected' }}>{{ text_disabled }}</option>
+    </select>
+  </div>
+  <div class="col-sm-2"></div>
+  <div class="col-sm-4">
+    <div class="help">{{ entry_singularization_help }}</div>
+  </div>
+</div>
+
+<div class="row mb-3">
+  <div class="col-sm-2">
+    <label class="col-form-label">{{ entry_exclude }}</label>
+    <div class="help">{{ entry_exclude_help }}</div>
+  </div>
+  <div class="col-sm-10">
+    <div id="exclude"></div>
+    <div class="row">
+      <div class="col-sm-12 text-end">
+        <button type="button" id="add-exclude" class="btn btn-secondary"><i class="fa fa-plus"></i> {{ button_add_exclude }}</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row mb-3">
+  <div class="col-sm-2">
+    <label class="col-form-label">{{ entry_spell }}</label>
+    <div class="help">{{ entry_spell_help }}</div>
+  </div>
+  <div class="col-sm-10">
+    <div id="spell"></div>
+    <div class="row">
+      <div class="col-sm-12 text-end">
+        <button type="button" id="add-spell" class="btn btn-secondary"><i class="fa fa-plus"></i> {{ button_add_spell }}</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="isearch-modal-fulltext-limitation" class="modal fade">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h4 class="modal-title">{{ text_fulltext_limitations }}</h4>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        {{ text_info_fulltext_min_keyword }}
+        {% if has_fulltext_stopwords %}
+          <hr />
+          {{ text_info_fulltext_stopwords }}
+        {% endif %}
+      </div>
+    </div><!-- /.modal-content -->
+  </div>
+</div>
+
+<!-- Common functions and handlers -->
+<script>
+var findMaxIndex = function(elements, key_selector) {
+  var max = 0;
+
+  $(elements).each(function(index, element) {
+    var val = parseInt($(element).attr(key_selector));
+
+    if (max <= val) {
+      max = val+1;
+    }
+  });
+
+  return max;
+}
+
+var toArray = function(data) {
+  return $.map(data, function(value) {
+    return value;
+  });
+}
+</script>
+
+<!-- Exclude -->
+<script>
+$(document).ready(function() {
+  var exclude = {{ excludes|json_encode() }};
+
+  var typeQuantity = function(key, data) {
+    return `
+      <div class="input-group" role="dropdown-select" data-name="exclude[${key}][data][operator]">
+        <span class="btn btn-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false"></span>
+        <ul class="dropdown-menu">
+          <li class="${ data.operator == 'lt' ? 'active' : '' }"><a data-value="lt" class="dropdown-item">&lt;</a></li>
+          <li class="${ data.operator == 'gt' ? 'active' : '' }"><a data-value="gt" class="dropdown-item">&gt;</a></li>
+          <li class="${ data.operator == 'eq' ? 'active' : '' }"><a data-value="eq" class="dropdown-item">&#61;</a></li>
+          <li class="${ data.operator == 'ne' ? 'active' : '' }"><a data-value="ne" class="dropdown-item">&ne;</a></li>
+        </ul>
+        <input class="form-control" type="number" name="exclude[${key}][data][value]" value="${data.value}" />
+      </div>
+    `;
+  }
+
+  var typeStatus = function(key, data) {
+    return `
+      <select class="form-select" name="exclude[${key}][data][value]">
+        <option value="1" ${ data.value == '1' ? 'selected' : '' }>{{ text_enabled }}</option>
+        <option value="0" ${ data.value == '0' ? 'selected' : '' }>{{ text_disabled }}</option>
+      </select>
+    `;
+  }
+
+  var typeCategory = function(key, data) {
+    var categories = '';
+
+    if (data) {
+      $(toArray(data)).each(function(index, element) {
+        categories += `
+          <div class="exclude-category" data-id="${element.category_id}" data-index="${index}">
+            ${element.name}
+            <button type="button" class="btn btn-danger btn-sm exclude-delete"><i class="fa-solid fa-minus-circle"></i></button>
+            <input type="hidden" name="exclude[${key}][data][${index}][category_id]" value="${element.category_id}" />
+          </div>
+        `;
+      });
+    }
+
+    return `
+      <input type="text" name="category" value="" placeholder="{{ entry_category }}" class="autocomplete-category form-control" data-oc-target="autocomplete-category-${key}" />
+      <ul id="autocomplete-category-${key}" class="dropdown-menu"></ul>
+      <div class="form-control exclude-categories p-0 mt-2" style="height: 150px; overflow: auto;">
+        ${categories}
+      </div>
+    `;
+  }
+
+  var typeProduct = function(key, data) {
+    var products = '';
+
+    if (data) {
+      $(toArray(data)).each(function(index, element) {
+        products += `
+          <div class="exclude-product">
+            ${element.name}
+            <button type="button" class="btn btn-danger btn-sm exclude-delete"><i class="fa-solid fa-minus-circle"></i></button>
+            <input type="hidden" name="exclude[${key}][data][${index}][product_id]" value="${element.product_id}" />
+          </div>
+        `;
+      });
+    }
+
+    return `
+      <input type="text" name="product" value="" placeholder="{{ entry_product }}" class="autocomplete-product form-control" data-oc-target="autocomplete-product-${key}" />
+      <ul id="autocomplete-product-${key}" class="dropdown-menu"></ul>
+      <div class="form-control exclude-products p-0 mt-2" style="height: 150px; overflow: auto;">
+        ${products}
+      </div>
+    `;
+  }
+
+  var typeStockStatus = function(key, data) {
+    return `
+      <select class="form-select" name="exclude[${key}][data][stock_status_id]">
+        {% for stock_status in stock_statuses %}
+          <option value="{{ stock_status.stock_status_id }}" ${ data.stock_status_id == '{{ stock_status.stock_status_id }}' ? 'selected' : '' }>{{ stock_status.name }}</option>
+        {% endfor %}
+      </select>
+    `;
+  }
+
+  var excludeRule = function(key, data) {
+    switch (data.type) {
+      case 'quantity' : {
+        return typeQuantity(key, data.data);
+      }
+      case 'status' : {
+        return typeStatus(key, data.data);
+      }
+      case 'category_status' : {
+        return typeStatus(key, data.data);
+      }
+      case 'category' : {
+        return typeCategory(key, data.data);
+      }
+      case 'product' : {
+        return typeProduct(key, data.data);
+      }
+      case 'stock_status' : {
+        return typeStockStatus(key, data.data);
+      }
+    }
+  }
+
+  var defaultData = function(type) {
+    var d = {
+      type: type,
+      data: null
+    }
+
+    switch (type) {
+      case 'quantity' : {
+        d.data = {
+          operator: 'eq',
+          value: 0
+        };
+      } break;
+      case 'status' :
+      case 'category_status' : {
+        d.data = {
+          value: 0
+        };
+      } break;
+
+      case 'category' :
+      case 'product' : {
+        d.data = [];
+      } break;
+      case 'stock_status' : {
+        d.data = {
+          stock_status_id: 0
+        };
+      } break;
+    }
+
+    return d;
+  }
+
+  var addExclude = function(data) {
+    var key = findMaxIndex($('#exclude *[data-key]'), 'data-key');
+
+    $('#exclude').append(`
+      <div class="row rule-group mb-2">
+        <div class="col-sm-4 col-xs-12">
+          <select name="exclude[${key}][type]" class="form-select exclude-type" data-key="${key}">
+            <option value="quantity" ${ data.type == 'quantity' ? 'selected' : '' }>{{ text_quantity }}</option>
+            <option value="status" ${ data.type == 'status' ? 'selected' : '' }>{{ text_status }}</option>
+            <option value="category_status" ${ data.type == 'category_status' ? 'selected' : '' }>{{ text_category_status }}</option>
+            <option value="category" ${ data.type == 'category' ? 'selected' : '' }>{{ text_category }}</option>
+            <option value="product" ${ data.type == 'product' ? 'selected' : '' }>{{ text_product }}</option>
+            <option value="stock_status" ${ data.type == 'stock_status' ? 'selected' : '' }>{{ text_stock_status }}</option>
+          </select>
+        </div>
+        <div class="col-sm-6 col-xs-9 exclude-rule">
+          ${excludeRule(key, data)}
+        </div>
+        <div class="col-sm-2 col-xs-3 text-end">
+          <button type="button" class="btn btn-light" role="delete-button" data-confirm="{{ text_confirm }}" data-remove=".rule-group"><i class="fa fa-trash"></i></button>
+        </div>
+      </div>
+    `);
+  }
+
+  if (exclude) {
+    $(toArray(exclude)).each(function(index, element) {
+      addExclude(element);
+    });
+  }
+
+  $('#add-exclude').click(function(e) {
+    e.preventDefault();
+
+    addExclude(defaultData('quantity'));
+  });
+
+  $(document).on('change', '.exclude-type', function(e) {
+    $(this).closest('.rule-group').find('.exclude-rule').html(
+      excludeRule($(this).attr('data-key'), defaultData($(this).val()))
+    );
+  });
+
+  $(document).on('focus', '.autocomplete-category', function() {
+    var element = this;
+
+    $(element).autocomplete({
+      'source': function(request, response) {
+        $.ajax({
+          url: 'index.php?route=catalog/category.autocomplete&user_token={{ user_token }}&filter_name=' + encodeURIComponent(request),
+          dataType: 'json',
+          success: function(json) {
+            response($.map(json, function(item) {
+              return {
+                label: item['name'],
+                value: item['category_id']
+              }
+            }));
+          }
+        });
+      },
+      'select': function(item) {
+        var key = $(element).closest('.rule-group').find('.exclude-type').attr('data-key');
+        var index = findMaxIndex($(element).closest('.exclude-rule').find('.exclude-category'), 'data-index');
+
+        $(element).val('');
+        $(element).parent().find('.exclude-category[data-id="' + item.value + '"]').remove();
+        $(element).parent().find('.exclude-categories').append(`
+          <div class="exclude-category" data-id="${item.value}" data-index="${index}">
+            ${item.label}
+            <button type="button" class="btn btn-danger btn-sm exclude-delete"><i class="fa-solid fa-minus-circle"></i></button>
+            <input type="hidden" name="exclude[${key}][data][${index}][category_id]" value="${item.value}" />
+          </div>
+        `);
+      }
+    });
+  });
+
+  $(document).on('focus', '.autocomplete-product', function() {
+    var element = this;
+
+    $(element).autocomplete({
+      'source': function(request, response) {
+        $.ajax({
+          url: 'index.php?route=catalog/product.autocomplete&user_token={{ user_token }}&filter_name=' +  encodeURIComponent(request),
+          dataType: 'json',
+          success: function(json) {
+            response($.map(json, function(item) {
+              return {
+                label: item['name'],
+                value: item['product_id']
+              }
+            }));
+          }
+        });
+      },
+      'select': function(item) {
+        var key = $(element).closest('.rule-group').find('.exclude-type').attr('data-key');
+        var index = findMaxIndex($(element).closest('.exclude-rule').find('.exclude-product'), 'data-index');
+
+        $(element).val('');
+        $(element).parent().find('.exclude-product[data-id="' + item.value + '"]').remove();
+        $(element).parent().find('.exclude-products').append(`
+          <div class="exclude-product" data-id="${item.value}" data-index="${index}">
+            ${item.label}
+            <button type="button" class="btn btn-danger btn-sm exclude-delete"><i class="fa-solid fa-minus-circle"></i></button>
+            <input type="hidden" name="exclude[${key}][data][${index}][product_id]" value="${item.value}" />
+          </div>
+        `);
+      }
+    });
+  });
+  $(document).on('click', '.exclude-category > .exclude-delete, .exclude-product > .exclude-delete', function() {
+    $(this).parent().remove();
+  });
+});
+</script>
+
+<!-- Spell check -->
+<script>
+$(document).ready(function() {
+  var spell = {{ module.spell|json_encode() }};
+
+  var addSpell = function(data) {
+    var key = findMaxIndex($('#spell *[data-key]'), 'data-key');
+
+    $('#spell').append(`
+
+      <div class="row rule-group mb-2">
+        <div class="col-sm-10">
+          <div class="input-group" data-key="${key}">
+            <input type="text" class="form-control" placeholder="{{ placeholder_search }}" name="spell[${key}][search]" value="${data.search ? data.search : ' '}">
+            <span class="input-group-text"><i class="fa fa-arrow-right"></i></span>
+            <input type="text" class="form-control" placeholder="{{ placeholder_replace }}" name="spell[${key}][replace]" value="${data.replace ? data.replace : ' '}">
+          </div>
+        </div>
+        <div class="col-sm-2 text-end">
+          <button type="button" class="btn btn-light" role="delete-button" data-confirm="{{ text_confirm }}" data-remove=".rule-group"><i class="fa fa-trash"></i></button>
+        </div>
+      </div>
+    `);
+  }
+
+  $('#add-spell').click(function(e) {
+    e.preventDefault();
+
+    addSpell({
+      search: '',
+      replace: ''
+    });
+  });
+
+  if (spell) {
+    $(toArray(spell)).each(function(index, element) {
+      addSpell(element);
+    });
+  }
+});
+</script>

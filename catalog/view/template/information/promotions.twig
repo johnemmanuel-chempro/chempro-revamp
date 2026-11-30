@@ -1,0 +1,42 @@
+{{ header }}
+{{ content_top }}
+<div id="information-promotions" class="container py-3 py-lg-4">
+   <ul class="breadcrumb position-absolute top-0">
+    {% for breadcrumb in breadcrumbs %}
+    <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+    {% endfor %}
+  </ul>
+
+  <div class="row">
+    {{ column_left }}
+    <div id="content" class="col">
+      <h1 class="text-primary fw-bold">{{ text_intro_heading }}</h1>
+      {{ text_intro_lead }}{{ content_bottom }}</div>
+    {{ column_right }}
+  </div>
+  <div class="mt-5">
+    <div id="content" class="col">
+      {% if promotions %}
+        <div class="row row-cols-1 row-cols-sm-2 row-cols-xl-4 g-3 g-lg-4">
+          {% for promo in promotions %}
+            <div class="col d-flex">
+              <a href="{{ promo.href }}" class="promo-showcase-card w-100 text-decoration-none text-body d-flex flex-column" aria-label="{{ promo.name }}">
+                <div class="promo-showcase-card__thumb bg-white">
+                  <img src="{{ promo.image }}" alt="{{ promo.name }}" loading="lazy" width="480" height="640"/>
+                </div>
+                <div class="promo-showcase-card__footer">
+                  <span class="promo-showcase-card__cta btn btn-primary">{{ text_shop_now|upper }}</span>
+                </div>
+              </a>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="alert alert-light border text-muted mb-0" role="status">{{ text_empty }}</div>
+      {% endif %}
+
+      {{ content_bottom }}</div>
+    {{ column_right }}</div>
+</div>
+
+{{ footer }}

@@ -1,0 +1,1350 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="float-end d-flex flex-wrap align-items-center gap-1 justify-content-end">
+        {% if can_mark_processed %}
+        <span class="omnivore-toolbar-help d-inline-flex" data-omnivore-help="help-omnivore-processed">
+          <button type="button" id="omnivore_processed_btn" data-bs-toggle="modal" data-bs-target="#omnivoreOrderProcModal" class="btn btn-success" aria-label="{{ button_mark_processed }}">{{ button_mark_processed }}</button>
+        </span>
+        <span class="omnivore-toolbar-help d-inline-flex" data-omnivore-help="help-omnivore-process-label">
+          <button type="button" id="omnivore_process_label_btn" data-bs-toggle="modal" data-bs-target="#omnivoreOrderProcLabelModal" class="btn btn-primary" aria-label="{{ button_mark_processed_and_label }}">{{ button_mark_processed_and_label }}</button>
+        </span>
+        {% endif %}
+        <span class="omnivore-toolbar-help d-inline-flex" data-omnivore-help="help-omnivore-print">
+          <div class="btn-group omnivore-print-menu">
+            <button type="button" class="btn btn-primary" id="button-print-label" aria-label="{{ button_print }}"><i class="fa-solid fa-print"></i> {{ button_print }}</button>
+            <button type="button" class="btn btn-primary dropdown-toggle dropdown-toggle-split" id="button-print-menu" data-bs-toggle="dropdown" aria-expanded="false" aria-label="{{ button_print }}">
+              <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end omnivore-print-dropdown" aria-labelledby="button-print-menu">
+              <li class="omnivore-print-dropdown-header-wrap"><span class="dropdown-header omnivore-print-dropdown-header">{{ text_print_menu_batch }}</span></li>
+              <li class="omnivore-print-dropdown-item-wrap"><button type="button" class="dropdown-item omnivore-print-choice" id="button-print-last" title="{{ button_last_printed }}"><span class="omnivore-print-choice-icon" aria-hidden="true"><i class="fa-solid fa-clock-rotate-left text-secondary"></i></span><span class="omnivore-print-choice-label">{{ button_last_printed }}</span></button></li>
+              <li class="omnivore-print-dropdown-item-wrap"><button type="button" class="dropdown-item omnivore-print-choice" id="button-print-selected" title="{{ button_print_selected }}"><span class="omnivore-print-choice-icon" aria-hidden="true"><i class="fa-solid fa-layer-group text-primary"></i></span><span class="omnivore-print-choice-label">{{ button_print_selected }}</span></button></li>
+              <li><hr class="dropdown-divider my-1"></li>
+              <li class="omnivore-print-dropdown-header-wrap"><span class="dropdown-header omnivore-print-dropdown-header">{{ text_print_menu_selected }}</span></li>
+              <li class="omnivore-print-dropdown-item-wrap"><button type="button" class="dropdown-item omnivore-print-choice" id="button-print-checked" title="{{ button_print_checked }}" disabled><span class="omnivore-print-choice-icon" aria-hidden="true"><i class="fa-solid fa-file-circle-plus text-info"></i></span><span class="omnivore-print-choice-label">{{ button_print_checked }}</span></button></li>
+              <li class="omnivore-print-dropdown-item-wrap"><button type="button" class="dropdown-item omnivore-print-choice" id="button-reprint-selected" title="{{ button_reprint_selected }}" disabled><span class="omnivore-print-choice-icon" aria-hidden="true"><i class="fa-solid fa-rotate-right text-info"></i></span><span class="omnivore-print-choice-label">{{ button_reprint_selected }}</span></button></li>
+            </ul>
+          </div>
+        </span>
+        {% if can_sync_omnivore_orders %}
+        <span class="omnivore-toolbar-help d-inline-flex" data-omnivore-help="help-omnivore-sync">
+          <a href="{{ sync_action|raw }}" class="btn btn-primary" aria-label="{{ button_sync_omnivore_orders }}"><i class="fa-solid fa-cloud-arrow-down"></i> {{ button_sync_omnivore_orders }}</a>
+        </span>
+        {% endif %}
+        {% if can_delete_omnivore_orders %}
+        <span class="omnivore-toolbar-help d-inline-flex" data-omnivore-help="help-omnivore-delete">
+          <button type="submit" form="form-omnivore-order" formaction="{{ delete|raw }}" onclick="return omnivore_confirm_delete_orders();" class="btn btn-danger" aria-label="{{ button_delete }}"><i class="fa-regular fa-trash-can"></i></button>
+        </span>
+        {% endif %}
+      </div>
+      <h1>{{ heading_title }}</h1>
+      <ol class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+          <li class="breadcrumb-item"><a href="{{ breadcrumb.href|raw }}">{{ breadcrumb.text }}</a></li>
+        {% endfor %}
+      </ol>
+    </div>
+  </div>
+  <div class="container-fluid">
+    {% if error_warning %}
+      <div class="alert alert-danger alert-dismissible"><i class="fa-solid fa-circle-exclamation"></i> {{ error_warning }} <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
+    {% endif %}
+    {% if success %}
+      <div class="alert alert-success alert-dismissible"><i class="fa-solid fa-circle-check"></i> {{ success }} <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
+    {% endif %}
+    <div class="card">
+      <div class="card-header"><i class="fa-solid fa-list"></i> {{ text_list }}</div>
+      <div class="card-body">
+        <style>
+          .omniv-orders-search-wrap .form-control { padding-left: 2.75rem; }
+          .omniv-orders-search-wrap .omniv-orders-search-icon { left: 1rem; top: 50%; transform: translateY(-50%); color: #6c757d; pointer-events: none; z-index: 4; }
+          .omniv-orders-filter-heading { font-size: .75rem; font-weight: 600; text-transform: uppercase; letter-spacing: .03em; color: #6c757d; }
+        </style>
+        <div id="omnivoreStatusFigures" class="mb-3">
+          <div class="dropdown d-inline-block">
+            <button class="btn btn-primary dropdown-toggle" type="button" id="omnivoreOrderStatusCountsDropdown" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">
+              <i class="fa-solid fa-filter me-1"></i>
+              {% if status_filter_label %}
+                {{ entry_order_status_list }}:
+                <span class="fw-semibold badge" style="background: {{ status_filter_color }}">{{ status_filter_label }}</span>
+              {% else %}
+                {{ entry_order_status_list }}
+              {% endif %}
+            </button>
+            <ul class="dropdown-menu dropdown-menu-start status-counts-menu" aria-labelledby="omnivoreOrderStatusCountsDropdown">
+              <li><a class="dropdown-item{% if not filter_status %} active{% endif %}" href="{{ status_counts_all|raw }}"{% if not filter_status %} aria-current="true"{% endif %}>{{ text_status_all }}</a></li>
+              {% if status_counts %}
+                <li><hr class="dropdown-divider"></li>
+                {% for status in status_counts %}
+                  <li>
+                    <a class="dropdown-item d-flex justify-content-between align-items-center gap-2{% if filter_status == status.status %} active{% endif %}" href="{{ status.href|raw }}"{% if filter_status == status.status %} aria-current="true"{% endif %}>
+                      <span class="text-truncate" title="{{ status.name }}">{{ status.name }}</span>
+                      <span class="badge" style="background: {{ status.color }}">{{ status.total }}</span>
+                    </a>
+                  </li>
+                {% endfor %}
+              {% endif %}
+            </ul>
+          </div>
+        </div>
+        <style>
+          #omnivoreStatusFigures .status-counts-menu { max-height: 70vh; overflow-y: auto; min-width: 16rem; }
+          #omnivoreStatusFigures .status-counts-menu .badge { flex-shrink: 0; }
+        </style>
+        <form method="get" action="{{ filter_action|raw }}" id="form-omnivore-orders-filter" class="mb-3">
+          {# GET forms replace the action URL query entirely with serialized fields — route must be a field or it is lost. #}
+          <input type="hidden" name="route" value="{{ route_omnivore_orders_list }}"/>
+          <input type="hidden" name="user_token" value="{{ user_token }}"/>
+          <input type="hidden" name="sort" value="{{ sort }}"/>
+          <input type="hidden" name="order" value="{{ order }}"/>
+
+          <div class="border rounded-2 bg-white overflow-hidden shadow-sm">
+            <div class="p-3 border-bottom">
+              <div class="row g-2 align-items-stretch">
+                <div class="col min-w-0">
+                  <div class="omniv-orders-search-wrap position-relative h-100">
+                    <i class="fa-solid fa-magnifying-glass position-absolute omniv-orders-search-icon"></i>
+                    <input type="text" name="filter_search" value="{{ filter_search }}" class="form-control form-control-lg h-100" placeholder="{{ text_filter_search_placeholder }}" autocomplete="off"/>
+                  </div>
+                </div>
+                <div class="col-auto d-flex">
+                  <button type="submit" class="btn btn-primary h-100 px-4" title="{{ button_search }}">{{ button_search }}</button>
+                </div>
+                <div class="col-auto d-flex">
+                  <button class="btn btn-outline-secondary h-100 px-3" type="button" data-bs-toggle="collapse" data-bs-target="#omnivore-orders-filters" aria-expanded="{{ filters_advanced_open ? 'true' : 'false' }}" aria-controls="omnivore-orders-filters">
+                    <i class="fa-solid fa-sliders me-1"></i> {{ button_filters }}
+                  </button>
+                </div>
+              </div>
+            </div>
+            <div class="collapse bg-light border-top{% if filters_advanced_open %} show{% endif %}" id="omnivore-orders-filters">
+              <div class="p-3 p-md-4">
+                <div class="row g-4">
+                  <div class="col-md-6">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                      <span class="omniv-orders-filter-heading">{{ text_date_range }}</span>
+                      <button type="button" class="btn btn-link btn-sm py-0" id="omniv-clear-dates">{{ text_clear }}</button>
+                    </div>
+                    <div class="row g-2">
+                      <div class="col-sm-6"><input type="date" name="filter_date_from" value="{{ filter_date_from }}" class="form-control"/></div>
+                      <div class="col-sm-6"><input type="date" name="filter_date_to" value="{{ filter_date_to }}" class="form-control"/></div>
+                    </div>
+                  </div>
+                  <div class="col-md-6">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                      <span class="omniv-orders-filter-heading">{{ text_total_range }}</span>
+                      <button type="button" class="btn btn-link btn-sm py-0" id="omniv-clear-totals">{{ text_clear }}</button>
+                    </div>
+                    <div class="row g-2">
+                      <div class="col-sm-6"><input type="text" name="filter_total_min" value="{{ filter_total_min }}" class="form-control" placeholder="{{ entry_total_min }}" inputmode="decimal" autocomplete="off"/></div>
+                      <div class="col-sm-6"><input type="text" name="filter_total_max" value="{{ filter_total_max }}" class="form-control" placeholder="{{ entry_total_max }}" inputmode="decimal" autocomplete="off"/></div>
+                    </div>
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label fw-semibold">{{ entry_item_keyword }}</label>
+                    <div class="input-group">
+                      <span class="input-group-text bg-white"><i class="fa-solid fa-magnifying-glass text-secondary"></i></span>
+                      <input type="text" name="filter_item" value="{{ filter_item }}" class="form-control" placeholder="{{ text_item_keyword_placeholder }}" autocomplete="off"/>
+                    </div>
+                    <div class="form-text">{{ entry_item_keyword_help }}</div>
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label fw-semibold">{{ entry_customer }}</label>
+                    <div class="input-group">
+                      <span class="input-group-text bg-white"><i class="fa-solid fa-magnifying-glass text-secondary"></i></span>
+                      <input type="text" name="filter_customer" value="{{ filter_customer }}" class="form-control" placeholder="{{ entry_customer }}" autocomplete="off"/>
+                    </div>
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label fw-semibold">{{ entry_order_number }}</label>
+                    <input type="text" name="filter_order_number" value="{{ filter_order_number }}" class="form-control" autocomplete="off"/>
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label fw-semibold">{{ entry_order_id }}</label>
+                    <input type="text" name="filter_order_id" value="{{ filter_order_id }}" class="form-control" autocomplete="off"/>
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label fw-semibold">{{ entry_order_status_list }}</label>
+                    <select name="filter_status" class="form-select">
+                      <option value="">{{ text_omnivore_order_status_none }}</option>
+                      {% if filter_status_multiple %}
+                        <option value="{{ filter_status }}" selected>{{ text_filter_status_group }}</option>
+                      {% endif %}
+                      {% for row in omnivore_statuses %}
+                        <option value="{{ row.status }}"{% if row.status == filter_status %} selected{% endif %}>{{ row.name }}</option>
+                      {% endfor %}
+                    </select>
+                  </div>
+                </div>
+                <div class="d-flex flex-wrap align-items-center gap-3 mt-4 pt-3 border-top">
+                  <button type="submit" class="btn btn-primary px-4">{{ button_apply_filter }}</button>
+                  <a href="{{ filter_clear|raw }}" class="link-primary text-decoration-none">{{ text_clear_all_filters }}</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </form>
+
+        <form id="form-omnivore-order" method="post" action="">
+          {% for h in list_return_hidden %}
+          <input type="hidden" name="{{ h.name }}" value="{{ h.value }}"/>
+          {% endfor %}
+        <div class="table-responsive">
+          <table class="table table-bordered table-hover">
+            <thead>
+              <tr>
+                <td class="text-center" style="width: 1px;"><input type="checkbox" id="omnivore-select-all-orders" class="form-check-input" title="{{ column_select }}"/></td>
+                <th class="text-end"><a href="{{ sort_order_id|raw }}"{% if sort == 'oao.omnivore_order_id' %} class="{{ order|lower }}"{% endif %}>{{ column_omnivore_id }}</a></th>
+                <th class="omnivore-order-number-cell"><a href="{{ sort_order_number|raw }}"{% if sort == 'oao.order_number' %} class="{{ order|lower }}"{% endif %}>{{ column_order_number }}</a></th>
+                <th class="omnivore-order-customer-cell"><a href="{{ sort_customer|raw }}"{% if sort == 'oao.customer_name' %} class="{{ order|lower }}"{% endif %}>{{ column_customer }}</a></th>
+                <th><a href="{{ sort_status|raw }}"{% if sort == 'oao.status' %} class="{{ order|lower }}"{% endif %}>{{ column_status }}</a></th>
+                <th class="text-end"><a href="{{ sort_total|raw }}"{% if sort == 'oao.total' %} class="{{ order|lower }}"{% endif %}>{{ column_total }}</a></th>
+                <th><a href="{{ sort_date_added|raw }}"{% if sort == 'oao.created_unix' %} class="{{ order|lower }}"{% endif %}>{{ column_date_added }}</a></th>
+                <th><a href="{{ sort_date_synced|raw }}"{% if sort == 'oao.date_synced' %} class="{{ order|lower }}"{% endif %}>{{ column_synced }}</a></th>
+                <th class="text-start text-nowrap omnivore-order-actions-cell">{{ column_action }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% if orders %}
+                {% for order in orders %}
+                  <tr data-omnivore-order-id="{{ order.omnivore_order_id }}" data-order-status="{{ order.status_code }}">
+                    <td class="text-center">
+                      {% if can_delete_omnivore_orders or order.can_print or order.can_reprint_invoice %}
+                        <input type="checkbox" name="selected[]" value="{{ order.omnivore_order_id }}" class="form-check-input omnivore-order-select{% if order.can_print %} omnivore-order-print-select{% endif %}{% if order.can_reprint_invoice %} omnivore-order-reprint-select{% endif %}"/>
+                      {% endif %}
+                    </td>
+                    <td class="text-end">{% if order.view %}<a href="{{ order.view|raw }}">{{ order.omnivore_order_id }}</a>{% else %}{{ order.omnivore_order_id }}{% endif %}</td>
+                    <td class="omnivore-order-number-cell">{{ order.order_number }}</td>
+                    <td class="omnivore-order-customer-cell"><span class="omnivore-order-customer-name" title="{{ order.customer }}">{{ order.customer }}</span></td>
+                    <td class="omnivore-order-status"><span class="badge omnivore-status-badge omnivore-status-badge--{{ order.status_code|replace({':': '-'}) }}">{{ order.order_status }}</span></td>
+                    <td class="text-end">{{ order.total }}</td>
+                    <td>{{ order.date_added }}</td>
+                    <td>{{ order.date_synced }}</td>
+                    <td class="text-start text-nowrap omnivore-order-actions-cell">
+                      <div class="omnivore-order-actions">
+                        {% if order.can_reprint_invoice %}
+                          <a href="{{ order.reprint_invoice|raw }}" target="_blank" rel="noopener" data-bs-toggle="tooltip" title="{{ button_reprint_invoice }}" class="btn btn-secondary" aria-label="{{ button_reprint_invoice }}"><i class="fa-solid fa-print"></i></a>
+                        {% else %}
+                          <span class="d-inline-flex" data-bs-toggle="tooltip" title="{{ button_reprint_invoice }}">
+                            <button type="button" class="btn btn-secondary" disabled aria-label="{{ button_reprint_invoice }}"><i class="fa-solid fa-print"></i></button>
+                          </span>
+                        {% endif %}
+                        {% if order.view %}
+                          <a href="{{ order.view|raw }}" target="_blank" rel="noopener" data-bs-toggle="tooltip" title="{{ button_view }}" class="btn btn-primary"><i class="fa-solid fa-eye"></i></a>
+                        {% endif %}
+                        {% if order.can_mark_processed_and_label_row or order.can_print_invoice or order.can_mark_processed_row or order.can_mark_shipped or order.view_oc %}
+                          <div class="dropdown omnivore-row-more-wrap">
+                            <button type="button" class="btn btn-primary omnivore-row-more" data-bs-toggle="dropdown" aria-expanded="false" aria-label="{{ button_more_actions }}"><i class="fa-solid fa-chevron-down"></i></button>
+                            <ul class="dropdown-menu omnivore-row-more-menu">
+                              {% if order.can_mark_processed_and_label_row %}
+                                <li><button type="button" class="dropdown-item omnivore-row-process-label" data-order-id="{{ order.omnivore_order_id }}"><i class="fa-solid fa-truck-fast"></i> {{ button_mark_processed_and_label }}</button></li>
+                              {% endif %}
+                              {% if order.can_print_invoice %}
+                                <li><button type="button" class="dropdown-item omnivore-row-print-invoice" data-order-id="{{ order.omnivore_order_id }}"><i class="fa-solid fa-file-invoice"></i> {{ button_print_invoice }}</button></li>
+                              {% endif %}
+                              {% if order.can_mark_processed_row %}
+                                <li><button type="button" class="dropdown-item omnivore-row-mark-processed" data-order-id="{{ order.omnivore_order_id }}"><i class="fa-solid fa-check"></i> {{ button_mark_processed }}</button></li>
+                              {% endif %}
+                              {% if order.can_mark_shipped %}
+                                <li><button type="button" class="dropdown-item omnivore-row-mark-shipped" data-order-id="{{ order.omnivore_order_id }}"><i class="fa-solid fa-truck"></i> {{ button_mark_shipped }}</button></li>
+                              {% endif %}
+                              {% if order.view_oc %}
+                                <li><a href="{{ order.view_oc|raw }}" target="_blank" rel="noopener" class="dropdown-item"><i class="fa-solid fa-bag-shopping"></i> {{ button_view_oc_order }}</a></li>
+                              {% endif %}
+                            </ul>
+                          </div>
+                        {% endif %}
+                      </div>
+                    </td>
+                  </tr>
+                {% endfor %}
+              {% else %}
+                <tr>
+                  <td class="text-center" colspan="9">{{ text_no_results }}</td>
+                </tr>
+              {% endif %}
+            </tbody>
+          </table>
+        </div>
+        </form>
+
+        <div class="row">
+          <div class="col-sm-6 text-start">{{ pagination|raw }}</div>
+          <div class="col-sm-6 text-end">{{ results }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+.omnivore-order-number-cell {
+  width: 1%;
+  white-space: nowrap;
+}
+.omnivore-order-customer-cell {
+  width: 1%;
+}
+.omnivore-order-customer-name {
+  display: inline-block;
+  max-width: 43ch;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: bottom;
+}
+.badge.omnivore-status-badge {
+  background: #6c757d;
+  color: #fff;
+}
+.badge.omnivore-status-badge--processed,
+.badge.omnivore-status-badge--processing {
+  background: #1E88E5;
+}
+.badge.omnivore-status-badge--created,
+.badge.omnivore-status-badge--pending-retailer-confirmation {
+  background: #ff1cef;
+}
+.badge.omnivore-status-badge--invoiced {
+  background: #26A69A;
+}
+.badge.omnivore-status-badge--shipped {
+  background: #00c30f;
+}
+.omnivore-order-actions-cell {
+  white-space: nowrap;
+  vertical-align: middle;
+  position: sticky;
+  right: 0;
+  z-index: 2;
+  background-color: var(--bs-body-bg, #fff);
+}
+.table-hover > tbody > tr:hover > .omnivore-order-actions-cell {
+  background-color: var(--bs-table-hover-bg, #f8f9fa);
+}
+.omnivore-order-actions {
+  display: inline-flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.25rem;
+}
+.omnivore-order-actions > .btn,
+.omnivore-order-actions > .d-inline-flex > .btn,
+.omnivore-order-actions > .dropdown > .btn {
+  flex: 0 0 2.25rem;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+#form-omnivore-order tbody tr:has(.dropdown-menu.show) {
+  position: relative;
+  z-index: 30;
+}
+#form-omnivore-order tbody tr:has(.dropdown-menu.show) > .omnivore-order-actions-cell {
+  z-index: 30;
+}
+.omnivore-row-more-menu {
+  min-width: 14rem;
+  z-index: 31;
+}
+.omnivore-row-more-menu .dropdown-item {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+.omnivore-row-more-menu .dropdown-item i {
+  width: 1rem;
+  text-align: center;
+}
+.omnivore-print-menu .dropdown-toggle-split::after { display: none; }
+.omnivore-print-menu .dropdown-toggle-split {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.omnivore-print-menu .dropdown-toggle-split i {
+  font-size: 0.75rem;
+  line-height: 1;
+}
+.omnivore-print-dropdown {
+  min-width: 22rem;
+  padding: 0.5rem 0 0.65rem;
+  margin-top: 0.35rem !important;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  border-radius: 0.6rem;
+  box-shadow: 0 0.65rem 1.75rem rgba(15, 23, 42, 0.12), 0 0.15rem 0.35rem rgba(15, 23, 42, 0.06);
+}
+.omnivore-print-dropdown-header-wrap {
+  padding: 0.35rem 0.85rem 0.15rem;
+  margin-bottom: 0.1rem;
+}
+.omnivore-print-dropdown .omnivore-print-dropdown-header {
+  margin: 0;
+  padding: 0.35rem 0.5rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #64748b;
+}
+.omnivore-print-dropdown-item-wrap {
+  padding: 0 0.5rem;
+}
+.omnivore-print-dropdown .omnivore-print-choice {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  margin: 0;
+  padding: 0.85rem 1rem;
+  font-size: 1.08rem;
+  font-weight: 500;
+  line-height: 1.35;
+  color: #1e293b;
+  border: none;
+  border-radius: 0.45rem;
+  background: transparent;
+}
+.omnivore-print-dropdown .omnivore-print-choice:disabled,
+.omnivore-print-dropdown .omnivore-print-choice.disabled {
+  opacity: 0.45;
+  pointer-events: none;
+}
+.omnivore-print-dropdown .omnivore-print-choice:hover:not(:disabled),
+.omnivore-print-dropdown .omnivore-print-choice:focus:not(:disabled) {
+  background-color: rgba(13, 110, 253, 0.12);
+  color: #0f172a;
+}
+.omnivore-print-dropdown .omnivore-print-choice-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 2rem;
+  font-size: 1.2rem;
+}
+.omnivore-print-dropdown .omnivore-print-choice-label {
+  flex: 1;
+  text-align: left;
+}
+.omnivore-toolbar-help-card {
+  position: fixed;
+  z-index: 1080;
+  width: 22rem;
+  max-width: calc(100vw - 1rem);
+  background: #fff;
+  border: 1px solid rgba(0, 0, 0, 0.15);
+  border-radius: 0.5rem;
+  box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+}
+.omnivore-toolbar-help-card[hidden] {
+  display: none !important;
+}
+.omnivore-toolbar-help-card-title {
+  font-weight: 600;
+  font-size: 0.925rem;
+  padding: 0.6rem 0.75rem;
+  border-bottom: 1px solid var(--bs-border-color, #dee2e6);
+}
+.omnivore-toolbar-help-card-body {
+  padding: 0.75rem;
+}
+.omnivore-toolbar-help-card-body h6 {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: #6c757d;
+  margin: 0.65rem 0 0.25rem;
+}
+.omnivore-toolbar-help-card-body h6:first-child {
+  margin-top: 0;
+}
+.omnivore-toolbar-help-card-body ol,
+.omnivore-toolbar-help-card-body ul {
+  margin: 0;
+  padding-left: 1.15rem;
+}
+.omnivore-toolbar-help-card-body li + li {
+  margin-top: 0.25rem;
+}
+</style>
+<div id="omnivore-toolbar-help-templates" class="d-none" hidden>
+  <div id="help-omnivore-processed">
+    <h6>{{ help_heading_instructions }}</h6>
+    <ol class="small">
+      <li>{{ help_processed_ins_1 }}</li>
+      <li>{{ help_processed_ins_2 }}</li>
+    </ol>
+    <h6>{{ help_heading_uses }}</h6>
+    <ul class="small"><li>{{ help_processed_use }}</li></ul>
+    <h6>{{ help_heading_notes }}</h6>
+    <ul class="small"><li>{{ help_processed_note }}</li></ul>
+  </div>
+  <div id="help-omnivore-process-label">
+    <h6>{{ help_heading_instructions }}</h6>
+    <ol class="small">
+      <li>{{ help_process_label_ins_1 }}</li>
+      <li>{{ help_process_label_ins_2 }}</li>
+    </ol>
+    <h6>{{ help_heading_uses }}</h6>
+    <ul class="small"><li>{{ help_process_label_use }}</li></ul>
+    <h6>{{ help_heading_notes }}</h6>
+    <ul class="small"><li>{{ help_process_label_note }}</li></ul>
+  </div>
+  <div id="help-omnivore-print">
+    <h6>{{ help_heading_instructions }}</h6>
+    <ol class="small">
+      <li>{{ help_print_ins_1 }}</li>
+      <li>{{ help_print_ins_2 }}</li>
+    </ol>
+    <h6>{{ button_print_selected }}</h6>
+    <ul class="small"><li>{{ help_print_use }}</li><li>{{ help_print_note }}</li></ul>
+    <h6>{{ button_print_checked }}</h6>
+    <ul class="small"><li>{{ help_print_checked_use }}</li><li>{{ help_print_checked_note }}</li></ul>
+    <h6>{{ button_reprint_selected }}</h6>
+    <ul class="small"><li>{{ help_reprint_use }}</li><li>{{ help_reprint_note }}</li></ul>
+  </div>
+  <div id="help-omnivore-sync">
+    <h6>{{ help_heading_instructions }}</h6>
+    <ol class="small">
+      <li>{{ help_sync_ins_1 }}</li>
+      <li>{{ help_sync_ins_2 }}</li>
+    </ol>
+    <h6>{{ help_heading_uses }}</h6>
+    <ul class="small"><li>{{ help_sync_use }}</li></ul>
+    <h6>{{ help_heading_notes }}</h6>
+    <ul class="small"><li>{{ help_sync_note }}</li></ul>
+  </div>
+  <div id="help-omnivore-delete">
+    <h6>{{ help_heading_instructions }}</h6>
+    <ol class="small">
+      <li>{{ help_delete_ins_1 }}</li>
+      <li>{{ help_delete_ins_2 }}</li>
+    </ol>
+    <h6>{{ help_heading_uses }}</h6>
+    <ul class="small"><li>{{ help_delete_use }}</li></ul>
+    <h6>{{ help_heading_notes }}</h6>
+    <ul class="small"><li>{{ help_delete_note }}</li></ul>
+  </div>
+</div>
+{% if can_mark_processed %}
+<div class="modal fade" id="omnivoreOrderProcModal" tabindex="-1" data-bs-backdrop="static" data-bs-keyboard="false" aria-labelledby="omnivoreOrderProcModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="omnivoreOrderProcModalLabel">{{ text_mark_processed_title }}</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div id="omnivore_proc_response" class="mt-2"></div>
+        <label for="omnivore_proc_orderno" class="form-label">{{ entry_mark_processed_order_id }}</label>
+        <input type="text" id="omnivore_proc_orderno" class="form-control" placeholder="{{ entry_mark_processed_order_id }}" autocomplete="off"/>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="modal fade" id="omnivoreOrderProcLabelModal" tabindex="-1" data-bs-backdrop="static" data-bs-keyboard="false" aria-labelledby="omnivoreOrderProcLabelModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="omnivoreOrderProcLabelModalLabel">{{ text_mark_processed_and_label_title }}</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <p class="text-muted small mb-2">{{ text_mark_processed_and_label_help }}</p>
+        <div id="omnivore_proc_label_response" class="mt-2"></div>
+        <label for="omnivore_proc_label_orderno" class="form-label">{{ entry_mark_processed_and_label_order_id }}</label>
+        <input type="text" id="omnivore_proc_label_orderno" class="form-control" placeholder="{{ entry_mark_processed_and_label_order_id }}" autocomplete="off"/>
+        <iframe id="omnivore-shippit-label-print-frame" title="Shippit label print" style="position:absolute;width:0;height:0;border:0;visibility:hidden" aria-hidden="true"></iframe>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<div class="modal fade" id="reprint_selected_confirmation_message" role="dialog" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">{{ text_reprint_selected_title }}</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <p>{{ text_reprint_selected_confirm }}</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="reprint_selected_button" class="btn btn-secondary">Yes</button>
+        <button type="button" data-bs-dismiss="modal" class="btn btn-primary">No</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="print_all_confirmation_message" role="dialog" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">{{ text_print_selected_title }}</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <p>{{ text_print_selected_confirm }}</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="print_all_button" class="btn btn-secondary">Yes</button>
+        <button type="button" data-bs-dismiss="modal" class="btn btn-primary">No</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="print_checked_confirmation_message" role="dialog" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">{{ text_print_checked_title }}</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <p>{{ text_print_checked_confirm }}</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="print_checked_button" class="btn btn-secondary">Yes</button>
+        <button type="button" data-bs-dismiss="modal" class="btn btn-primary">No</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script type="text/javascript"><!--
+$('#omniv-clear-dates').on('click', function(e) {
+  e.preventDefault();
+  $('input[name="filter_date_from"], input[name="filter_date_to"]').val('');
+});
+$('#omniv-clear-totals').on('click', function(e) {
+  e.preventDefault();
+  $('input[name="filter_total_min"], input[name="filter_total_max"]').val('');
+});
+
+function omnivore_get_current_page_pending_retailer_ids() {
+  var ids = [];
+  $('tr[data-order-status="created"], tr[data-order-status="pending-retailer-confirmation"]').each(function() {
+    var id = String($(this).attr('data-omnivore-order-id') || '');
+    if (id) {
+      ids.push(id);
+    }
+  });
+  return ids;
+}
+
+function omnivore_get_selected_print_ids() {
+  var ids = [];
+  $('.omnivore-order-print-select:checked').each(function() {
+    ids.push($(this).val());
+  });
+  return ids;
+}
+
+function omnivore_get_selected_reprint_ids() {
+  var ids = [];
+  $('.omnivore-order-reprint-select:checked').each(function() {
+    ids.push($(this).val());
+  });
+  return ids;
+}
+
+function omnivore_get_selected_order_ids() {
+  var ids = [];
+  $('.omnivore-order-select:checked').each(function() {
+    ids.push($(this).val());
+  });
+  return ids;
+}
+
+function omnivore_update_print_selected_button() {
+  $('#button-print-selected').prop('disabled', false);
+}
+
+function omnivore_update_print_checked_button() {
+  var hasSelection = omnivore_get_selected_print_ids().length > 0;
+  $('#button-print-checked').prop('disabled', !hasSelection);
+}
+
+function omnivore_update_reprint_selected_button() {
+  var hasSelection = omnivore_get_selected_reprint_ids().length > 0;
+  $('#button-reprint-selected').prop('disabled', !hasSelection);
+}
+
+function omnivore_update_toolbar_action_buttons() {
+  omnivore_update_print_selected_button();
+  omnivore_update_print_checked_button();
+  omnivore_update_reprint_selected_button();
+}
+
+function omnivore_sync_select_all_orders() {
+  var $selectable = $('.omnivore-order-select');
+  var $selectAll = $('#omnivore-select-all-orders');
+
+  if ($selectable.length === 0) {
+    $selectAll.prop({ checked: false, indeterminate: false, disabled: true });
+    return;
+  }
+
+  $selectAll.prop('disabled', false);
+  var checkedCount = $selectable.filter(':checked').length;
+
+  if (checkedCount === 0) {
+    $selectAll.prop({ checked: false, indeterminate: false });
+  } else if (checkedCount === $selectable.length) {
+    $selectAll.prop({ checked: true, indeterminate: false });
+  } else {
+    $selectAll.prop({ checked: false, indeterminate: true });
+  }
+}
+
+function omnivore_confirm_delete_orders() {
+  if (omnivore_get_selected_order_ids().length === 0) {
+    alert('{{ error_delete_no_selection|e('js') }}');
+    return false;
+  }
+
+  return window.confirm('{{ text_confirm_delete_omnivore_orders|e('js') }}');
+}
+
+$(document).on('change', '.omnivore-order-select', function() {
+  omnivore_sync_select_all_orders();
+  omnivore_update_toolbar_action_buttons();
+});
+
+$('#omnivore-select-all-orders').on('change', function() {
+  var checked = $(this).is(':checked');
+  $('.omnivore-order-select').prop('checked', checked);
+  $(this).prop('indeterminate', false);
+  omnivore_update_toolbar_action_buttons();
+});
+
+$('#button-print-last').on('click', function(e) {
+  e.preventDefault();
+  window.open(String('{{ last_printed }}').replace(/&amp;/g, '&'), '_blank');
+});
+
+$('#button-print-selected').on('click', function(e) {
+  e.preventDefault();
+  if (omnivore_get_current_page_pending_retailer_ids().length === 0) {
+    alert('{{ error_print_page_none|e('js') }}');
+    return;
+  }
+  $('#print_all_confirmation_message').modal('show');
+});
+
+function omnivore_print_orders(ids) {
+  if (!ids || !ids.length) {
+    alert('{{ error_print_no_selection|e('js') }}');
+    return;
+  }
+
+  var print_all_link = '{{ print_all_new }}';
+  print_all_link = print_all_link.replace(/&amp;/g, '&');
+  print_all_link += (print_all_link.indexOf('?') >= 0 ? '&' : '?') + 'selected=' + encodeURIComponent(ids.join(','));
+  window.open(print_all_link, '_blank');
+}
+
+$('#button-print-checked').on('click', function(e) {
+  e.preventDefault();
+  if (omnivore_get_selected_print_ids().length === 0) {
+    alert('{{ error_print_no_selection|e('js') }}');
+    return;
+  }
+  $('#print_checked_confirmation_message').modal('show');
+});
+
+$('#button-reprint-selected').on('click', function(e) {
+  e.preventDefault();
+  if (omnivore_get_selected_reprint_ids().length === 0) {
+    alert('{{ error_reprint_no_selection|e('js') }}');
+    return;
+  }
+  $('#reprint_selected_confirmation_message').modal('show');
+});
+
+function omnivore_reprint_orders(ids) {
+  if (!ids || !ids.length) {
+    alert('{{ error_reprint_no_selection|e('js') }}');
+    return;
+  }
+
+  var reprint_link = '{{ reprint_selected }}';
+  reprint_link = reprint_link.replace(/&amp;/g, '&');
+  reprint_link += (reprint_link.indexOf('?') >= 0 ? '&' : '?') + 'selected=' + encodeURIComponent(ids.join(','));
+  window.open(reprint_link, '_blank');
+}
+
+$('#reprint_selected_button').on('click', function() {
+  var selected_ids = omnivore_get_selected_reprint_ids();
+
+  if (selected_ids.length === 0) {
+    alert('{{ error_reprint_no_selection|e('js') }}');
+    return;
+  }
+
+  omnivore_reprint_orders(selected_ids);
+  $('#reprint_selected_confirmation_message').modal('hide');
+});
+
+$('#print_all_button').on('click', function() {
+  var ids = omnivore_get_current_page_pending_retailer_ids();
+
+  if (ids.length === 0) {
+    alert('{{ error_print_page_none|e('js') }}');
+    return;
+  }
+
+  var print_all_link = '{{ print_all_new }}';
+  print_all_link = print_all_link.replace(/&amp;/g, '&');
+  print_all_link += (print_all_link.indexOf('?') >= 0 ? '&' : '?') + 'print_all_new=1&selected=' + encodeURIComponent(ids.join(','));
+  window.open(print_all_link, '_blank');
+  $('#print_all_confirmation_message').modal('hide');
+});
+
+$('#print_checked_button').on('click', function() {
+  var selected_ids = omnivore_get_selected_print_ids();
+
+  if (selected_ids.length === 0) {
+    alert('{{ error_print_no_selection|e('js') }}');
+    return;
+  }
+
+  omnivore_print_orders(selected_ids);
+  $('#print_checked_confirmation_message').modal('hide');
+  window.setTimeout(function() { window.location.reload(); }, 1500);
+});
+
+$(document).on('click', '.omnivore-row-print-invoice', function() {
+  var orderId = String($(this).data('order-id') || '');
+  if (!orderId) {
+    return;
+  }
+  if (!window.confirm({{ text_confirm_print_invoice|json_encode|raw }})) {
+    return;
+  }
+  omnivore_print_orders([orderId]);
+  window.setTimeout(function() { window.location.reload(); }, 1500);
+});
+
+function omnivoreSetStatusBadge($row, code, label) {
+  var badgeClass = 'omnivore-status-badge--' + String(code || '').replace(/:/g, '-');
+  var $badge = $('<span class="badge omnivore-status-badge"></span>');
+  $badge.addClass(badgeClass).text(label);
+  $row.find('.omnivore-order-status').empty().append($badge);
+}
+
+var omnivoreMarkProcessedInflight = {};
+
+$(document).on('click', '.omnivore-row-mark-processed', function() {
+  var btn = $(this);
+  var orderId = String(btn.data('order-id') || '');
+  if (!orderId || btn.prop('disabled') || omnivoreMarkProcessedInflight[orderId]) {
+    return;
+  }
+  btn.prop('disabled', true);
+  if (!window.confirm({{ text_confirm_mark_processed_row|json_encode|raw }})) {
+    btn.prop('disabled', false);
+    return;
+  }
+  if (typeof omnivore_mark_processed === 'function') {
+    omnivore_mark_processed(orderId, false, btn);
+  } else {
+    btn.prop('disabled', false);
+  }
+});
+
+$(document).on('click', '.omnivore-row-mark-shipped', function() {
+  var btn = $(this);
+  var orderId = String(btn.data('order-id') || '');
+  if (!orderId || btn.prop('disabled')) {
+    return;
+  }
+  if (!window.confirm({{ text_confirm_mark_shipped|json_encode|raw }})) {
+    return;
+  }
+
+  btn.prop('disabled', true);
+  var actionUrl = '{{ mark_shipped_omnivore_action }}'.replace(/&amp;/g, '&');
+  var url = actionUrl + '&omnivore_order_id=' + encodeURIComponent(orderId);
+
+  $.ajax({
+    url: url,
+    dataType: 'json'
+  }).done(function(result) {
+    var obj = (typeof result === 'string') ? (function() { try { return JSON.parse(result); } catch (e) { return {}; } })() : result;
+    if (obj.success) {
+      window.location.reload();
+      return;
+    }
+    btn.prop('disabled', false);
+    alert(obj.message || 'Error');
+  }).fail(function() {
+    btn.prop('disabled', false);
+    alert('Request failed.');
+  });
+});
+
+omnivore_sync_select_all_orders();
+omnivore_update_toolbar_action_buttons();
+
+document.querySelectorAll('.omnivore-row-more').forEach(function(btn) {
+  if (typeof bootstrap === 'undefined' || !bootstrap.Dropdown) {
+    return;
+  }
+  bootstrap.Dropdown.getOrCreateInstance(btn, {
+    popperConfig: function(config) {
+      config.strategy = 'fixed';
+      return config;
+    }
+  });
+});
+
+{% if can_mark_processed %}
+var omnivoreProcessedStatusLabel = {{ text_status_processed|json_encode|raw }};
+
+$('#omnivoreOrderProcModal').on('shown.bs.modal', function() {
+  $('#omnivore_proc_orderno').trigger('focus');
+});
+
+$('#omnivore_proc_orderno').on('keyup', function(e) {
+  var code = (e.keyCode ? e.keyCode : e.which);
+  if (code == 13) {
+    omnivore_mark_processed($('#omnivore_proc_orderno').val());
+    e.preventDefault();
+  }
+});
+
+function omnivoreMarkListRowProcessed(orderId) {
+  var $row = $('tr[data-omnivore-order-id="' + String(orderId).replace(/"/g, '') + '"]');
+  if (!$row.length) {
+    return;
+  }
+  $row.attr('data-order-status', 'processed');
+  omnivoreSetStatusBadge($row, 'processed', omnivoreProcessedStatusLabel || 'Processed');
+  $row.find('.omnivore-row-mark-processed, .omnivore-row-process-label').closest('li').remove();
+  if (!$row.find('.omnivore-row-more-menu .dropdown-item').length) {
+    $row.find('.omnivore-row-more-wrap').remove();
+  }
+}
+
+function omnivore_mark_processed(order_id, forceConfirm, $rowBtn) {
+  var $proc = $('#omnivore_proc_orderno');
+  var $resp = $('#omnivore_proc_response');
+
+  order_id = String(order_id || '')
+    .replace(/\r\n/g, '')
+    .replace(/\r/g, '')
+    .replace(/\n/g, '')
+    .trim()
+    .replace(/[\x00-\x1F\x7F]+/g, '');
+
+  if (!order_id || omnivoreMarkProcessedInflight[order_id]) {
+    return;
+  }
+
+  omnivoreMarkProcessedInflight[order_id] = true;
+  $proc.prop('disabled', true);
+  if ($rowBtn && $rowBtn.length) {
+    $rowBtn.prop('disabled', true);
+  }
+
+  var release = function(enableRow) {
+    omnivoreMarkProcessedInflight[order_id] = false;
+    $proc.prop('disabled', false);
+    if (enableRow && $rowBtn && $rowBtn.length) {
+      $rowBtn.prop('disabled', false);
+    }
+  };
+
+  var actionUrl = '{{ mark_processed_omnivore_action }}'.replace(/&amp;/g, '&');
+  var url = actionUrl + '&omnivore_order_id=' + encodeURIComponent(order_id);
+  if (forceConfirm) {
+    url += '&confirm_reprocess_shippit=1';
+  }
+  $.ajax({
+    url: url,
+    dataType: 'json',
+    context: document.body
+  }).done(function(result) {
+    var obj = (typeof result === 'string') ? (function() { try { return JSON.parse(result); } catch (e) { return {}; } })() : result;
+    if (obj.success) {
+      $resp.html('<div class="alert alert-success">' + obj.message + '</div>');
+      omnivoreMarkListRowProcessed(order_id);
+      if ($rowBtn && $rowBtn.length) {
+        window.setTimeout(function() { window.location.reload(); }, 800);
+        return;
+      }
+      release(false);
+      $proc.val('').trigger('focus');
+    } else if (obj.confirm_shippit_reprocess) {
+      omnivoreMarkProcessedInflight[order_id] = false;
+      $proc.prop('disabled', false);
+      var q = window.confirm(obj.message || '');
+      if (q) {
+        omnivore_mark_processed(order_id, true, $rowBtn);
+      } else {
+        release(true);
+        $proc.focus();
+        $resp.html('');
+      }
+    } else {
+      release(true);
+      $proc.focus();
+      $resp.html('<div class="alert alert-danger">' + (obj.message || '') + '</div>');
+    }
+  }).fail(function() {
+    release(true);
+    $proc.focus();
+    $resp.html('<div class="alert alert-danger">Request failed.</div>');
+  });
+}
+
+var omnivoreProcLabelInFlight = false;
+var omnivoreProcessedPrintLabelStatus = {{ text_status_processed_print_label|json_encode|raw }};
+
+$('#omnivoreOrderProcLabelModal').on('shown.bs.modal', function() {
+  if (!omnivoreProcLabelInFlight) {
+    $('#omnivore_proc_label_orderno').trigger('focus');
+  }
+});
+
+$('#omnivoreOrderProcLabelModal').on('show.bs.modal', function() {
+  if (!omnivoreProcLabelInFlight) {
+    $('#omnivore_proc_label_response').empty();
+  }
+});
+
+$('#omnivore_proc_label_orderno').on('keydown', function(e) {
+  var code = (e.keyCode ? e.keyCode : e.which);
+  if (code == 13) {
+    e.preventDefault();
+    if (omnivoreProcLabelInFlight) {
+      return;
+    }
+    omnivore_mark_processed_and_print_label($('#omnivore_proc_label_orderno').val(), false, null);
+  }
+});
+
+$(document).on('click', '.omnivore-row-process-label', function() {
+  var btn = $(this);
+  var orderId = String(btn.data('order-id') || '');
+  if (!orderId || btn.prop('disabled') || omnivoreProcLabelInFlight) {
+    return;
+  }
+  if (!window.confirm({{ text_confirm_mark_processed_and_label_row|json_encode|raw }})) {
+    return;
+  }
+  var modalEl = document.getElementById('omnivoreOrderProcLabelModal');
+  if (modalEl && typeof bootstrap !== 'undefined') {
+    bootstrap.Modal.getOrCreateInstance(modalEl).show();
+  }
+  $('#omnivore_proc_label_orderno').val(orderId);
+  omnivore_mark_processed_and_print_label(orderId, false, btn);
+});
+
+function omnivoreMarkListRowLabelReady(orderId) {
+  var $row = $('tr[data-omnivore-order-id="' + String(orderId).replace(/"/g, '') + '"]');
+  if (!$row.length) {
+    return;
+  }
+  omnivoreSetStatusBadge($row, 'processed-print-label', omnivoreProcessedPrintLabelStatus || 'Processed & Print Label');
+  $row.find('.omnivore-row-mark-processed, .omnivore-row-process-label').closest('li').remove();
+  if (!$row.find('.omnivore-row-more-menu .dropdown-item').length) {
+    $row.find('.omnivore-row-more-wrap').remove();
+  }
+}
+
+function omnivoreShippitLabelPrintUrl(orderId) {
+  var actionUrl = '{{ print_shippit_label_action }}'.replace(/&amp;/g, '&');
+  return actionUrl + '&omnivore_order_id=' + encodeURIComponent(orderId);
+}
+
+function omnivorePrintShippitLabel(orderId) {
+  orderId = String(orderId || '').trim();
+  if (!orderId) {
+    return;
+  }
+
+  var printUrl = omnivoreShippitLabelPrintUrl(orderId);
+  var $frame = $('#omnivore-shippit-label-print-frame');
+  if (!$frame.length) {
+    window.open(printUrl, '_blank');
+    return;
+  }
+
+  var printed = false;
+  $frame.off('load.omnivoreShippitPrint error.omnivoreShippitPrint').on('load.omnivoreShippitPrint', function() {
+    if (printed) {
+      return;
+    }
+    try {
+      var frameWindow = this.contentWindow;
+      var href = '';
+      try {
+        href = frameWindow && frameWindow.location ? String(frameWindow.location.href || '') : '';
+      } catch (hrefErr) {
+        href = printUrl;
+      }
+      if (!href || href === 'about:blank') {
+        return;
+      }
+      if (frameWindow) {
+        printed = true;
+        frameWindow.focus();
+        frameWindow.print();
+      }
+    } catch (e) {
+      console.error('Shippit label print failed:', e);
+    }
+  }).on('error.omnivoreShippitPrint', function() {
+    console.error('Shippit label iframe failed to load:', printUrl);
+  });
+
+  $frame.attr('src', printUrl);
+}
+
+function omnivoreParseProcLabelResponse(text) {
+  text = String(text || '').replace(/^\uFEFF/, '').trim();
+  if (!text) {
+    return null;
+  }
+  try {
+    return JSON.parse(text);
+  } catch (e) {
+  }
+  var match = text.match(/\{[\s\S]*\}/);
+  if (match) {
+    try {
+      return JSON.parse(match[0]);
+    } catch (e2) {
+    }
+  }
+  return null;
+}
+
+function omnivoreProcLabelInvalidResponseMessage(text) {
+  var msg = {{ error_mark_processed_and_label_request|json_encode|raw }};
+  text = String(text || '').trim();
+  if (!text) {
+    return msg;
+  }
+  var plain = text.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+  if (plain.length > 0 && plain.length < 600) {
+    return plain;
+  }
+  return msg;
+}
+
+function omnivore_mark_processed_and_print_label(order_id, forceConfirm, $rowBtn) {
+  var $proc = $('#omnivore_proc_label_orderno');
+  var $resp = $('#omnivore_proc_label_response');
+  var loadingHtml = '<div class="alert alert-info mb-0"><i class="fa-solid fa-spinner fa-spin me-1" aria-hidden="true"></i> {{ text_mark_processed_and_label_loading|e('js') }}</div>';
+
+  order_id = String(order_id || '')
+    .replace(/\r\n/g, '')
+    .replace(/\r/g, '')
+    .replace(/\n/g, '')
+    .trim()
+    .replace(/[\x00-\x1F\x7F]+/g, '');
+
+  if (!order_id || omnivoreProcLabelInFlight) {
+    return;
+  }
+
+  omnivoreProcLabelInFlight = true;
+  $proc.prop('disabled', true);
+  $resp.html(loadingHtml);
+  if ($rowBtn && $rowBtn.length) {
+    $rowBtn.prop('disabled', true);
+  }
+
+  var continueReprocess = false;
+  var actionUrl = '{{ mark_processed_and_label_action }}'.replace(/&amp;/g, '&');
+
+  $.ajax({
+    url: actionUrl,
+    type: 'POST',
+    data: {
+      omnivore_order_id: order_id,
+      confirm_reprocess_shippit: forceConfirm ? 1 : 0
+    },
+    dataType: 'text',
+    cache: false,
+    timeout: 120000
+  }).done(function(result) {
+    var obj = omnivoreParseProcLabelResponse(result);
+    if (!obj) {
+      $proc.focus();
+      $resp.html('<div class="alert alert-danger">' + omnivoreProcLabelInvalidResponseMessage(result) + '</div>');
+      if ($rowBtn && $rowBtn.length) {
+        $rowBtn.prop('disabled', false);
+      }
+      return;
+    }
+    if (obj.success) {
+      $proc.val('');
+      $proc.focus();
+      $resp.html('<div class="alert alert-success">' + (obj.message || '') + '</div>');
+      omnivoreMarkListRowLabelReady(order_id);
+      if (obj.label_url || order_id) {
+        omnivorePrintShippitLabel(order_id);
+      }
+    } else if (obj.confirm_shippit_reprocess) {
+      if (window.confirm(obj.message || '')) {
+        continueReprocess = true;
+        return;
+      }
+      $proc.focus();
+      $resp.html('');
+      if ($rowBtn && $rowBtn.length) {
+        $rowBtn.prop('disabled', false);
+      }
+    } else {
+      $proc.focus();
+      var errMsg = (obj && obj.message) ? obj.message : {{ error_mark_processed_and_label_request|json_encode|raw }};
+      $resp.html('<div class="alert alert-danger">' + errMsg + '</div>');
+      if ($rowBtn && $rowBtn.length) {
+        $rowBtn.prop('disabled', false);
+      }
+    }
+  }).fail(function(xhr) {
+    $proc.focus();
+    var obj = omnivoreParseProcLabelResponse(xhr.responseText);
+    var errMsg = (obj && obj.message) ? obj.message : omnivoreProcLabelInvalidResponseMessage(xhr.responseText);
+    $resp.html('<div class="alert alert-danger">' + errMsg + '</div>');
+    if ($rowBtn && $rowBtn.length) {
+      $rowBtn.prop('disabled', false);
+    }
+  }).always(function() {
+    omnivoreProcLabelInFlight = false;
+    $proc.prop('disabled', false);
+    if (continueReprocess) {
+      omnivore_mark_processed_and_print_label(order_id, true, $rowBtn);
+    }
+  });
+}
+{% endif %}
+
+function omnivoreInitToolbarHelpCards() {
+  var hosts = document.querySelectorAll('.omnivore-toolbar-help[data-omnivore-help]');
+  if (!hosts.length) {
+    return;
+  }
+
+  var card = document.getElementById('omnivore-toolbar-help-card');
+  if (!card) {
+    card = document.createElement('div');
+    card.id = 'omnivore-toolbar-help-card';
+    card.className = 'omnivore-toolbar-help-card';
+    card.hidden = true;
+    card.setAttribute('role', 'tooltip');
+    document.body.appendChild(card);
+  }
+
+  var hideTimer = null;
+  var showTimer = null;
+
+  var hideCard = function () {
+    card.hidden = true;
+    card.innerHTML = '';
+  };
+
+  var placeCard = function (host) {
+    var rect = host.getBoundingClientRect();
+    var gap = 8;
+    card.style.top = (rect.bottom + gap) + 'px';
+    card.style.left = rect.left + 'px';
+    var cr = card.getBoundingClientRect();
+    if (cr.right > window.innerWidth - 8) {
+      card.style.left = Math.max(8, window.innerWidth - cr.width - 8) + 'px';
+    }
+    cr = card.getBoundingClientRect();
+    if (cr.bottom > window.innerHeight - 8) {
+      card.style.top = Math.max(8, rect.top - cr.height - gap) + 'px';
+    }
+  };
+
+  var showCard = function (host) {
+    var helpId = host.getAttribute('data-omnivore-help');
+    var source = helpId ? document.getElementById(helpId) : null;
+    if (!source) {
+      return;
+    }
+    var labelEl = host.querySelector('[aria-label]');
+    var title = (labelEl && labelEl.getAttribute('aria-label')) || host.textContent.trim();
+    card.innerHTML = '<div class="omnivore-toolbar-help-card-title"></div><div class="omnivore-toolbar-help-card-body"></div>';
+    card.querySelector('.omnivore-toolbar-help-card-title').textContent = title;
+    card.querySelector('.omnivore-toolbar-help-card-body').innerHTML = source.innerHTML;
+    card.hidden = false;
+    placeCard(host);
+  };
+
+  hosts.forEach(function (host) {
+    if (host.getAttribute('data-omnivore-help-bound') === '1') {
+      return;
+    }
+    host.setAttribute('data-omnivore-help-bound', '1');
+    host.addEventListener('mouseenter', function () {
+      if (host.querySelector('.dropdown-menu.show')) {
+        return;
+      }
+      clearTimeout(hideTimer);
+      clearTimeout(showTimer);
+      showTimer = setTimeout(function () {
+        if (host.querySelector('.dropdown-menu.show')) {
+          return;
+        }
+        showCard(host);
+      }, 120);
+    });
+    host.addEventListener('mouseleave', function () {
+      clearTimeout(showTimer);
+      hideTimer = setTimeout(hideCard, 180);
+    });
+  });
+
+  card.addEventListener('mouseenter', function () {
+    clearTimeout(hideTimer);
+  });
+  card.addEventListener('mouseleave', function () {
+    hideTimer = setTimeout(hideCard, 120);
+  });
+}
+
+omnivoreInitToolbarHelpCards();
+var omnivorePrintLabel = document.getElementById('button-print-label');
+var omnivorePrintMenu = document.getElementById('button-print-menu');
+if (omnivorePrintLabel && omnivorePrintMenu) {
+  omnivorePrintLabel.addEventListener('click', function (e) {
+    e.preventDefault();
+    bootstrap.Dropdown.getOrCreateInstance(omnivorePrintMenu).toggle();
+  });
+}
+if (omnivorePrintMenu) {
+  omnivorePrintMenu.addEventListener('show.bs.dropdown', function () {
+    var card = document.getElementById('omnivore-toolbar-help-card');
+    if (card) {
+      card.hidden = true;
+    }
+  });
+}
+//--></script>
+{{ footer }}

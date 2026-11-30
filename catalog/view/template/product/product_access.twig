@@ -1,0 +1,91 @@
+<div>
+  <div class="product-special-option col-sm-12 rounded bg-white mt-2 mb-3"> 
+    
+    <!-- Header -->
+
+    <div class="product-special-option-title fw-bold">Access Verification</div>
+
+    <!-- Body -->
+    <div class="product-special-option-details cdarkgray">
+    {% if nicotine_vaping %}
+      <p class="access-text px-2 mb-4">
+        Please upload a valid prescription or book consultation for nicotine vaping products.
+        Once approved, you will unlock access to the restricted vape section.
+      </p>
+      {% else %}
+      <p class="access-text px-2 mb-4">
+        In order to purchase this product, please provide a copy of your prescription below. Once approved, you will be notified via email and you will then be able to purchase this product online.
+      </p>
+      {% endif %}
+
+      <!-- Upload Button -->
+       <form id="access-request-form2" action="{{ access_request_action }}" method="post">
+            <input type="file" id="oc-upload-input2" class="d-none">
+            <input type="hidden" id="upload_code2" name="upload_code" value="">
+            <button id="button-upload-access" class="btn btn-primary w-100 mb-3 fw-semibold access-btn-outline">CLICK TO UPLOAD SCRIPT</button>
+        </form>
+        {% if nicotine_vaping %}
+      <!-- Book Button -->
+      <a href="#" class="btn btn-primary w-100 fw-semibold access-btn-outline">
+        CLICK TO BOOK CONSULTATION
+      </a>
+      {% endif %}
+    </div>
+  </div>
+</div>
+<script>
+$(document).on('click', 'button[id^="button-upload-access"]', function (e) {
+    e.preventDefault();
+    const button = this;
+    $('#oc-upload-input2').trigger('click');
+    const upload_token = '{{ upload_token }}';
+    $('#oc-upload-input2').off('change').on('change', function () {
+        const formData = new FormData();
+        formData.append('file', this.files[0]);
+        button.disabled = true;
+        button.innerHTML = '<span style="color:#035090; font-size:14px;" class="w-100"> <span class="spinner-border spinner-border-sm me-2"></span>Uploading </span>';
+        $.ajax({
+            url: 'index.php?route=tool/upload&upload_token=' + upload_token,
+            type: 'POST',
+            dataType: 'json',
+            data: formData,
+            processData: false,
+            contentType: false,
+            success: function (json) {
+                $('.text-danger').remove();
+
+                if (json.error) {
+                    Swal.fire({
+                        html: "<p>"+ json.error +" </p>",
+                        width: 400,
+                        confirmButtonColor: "#229ac8",
+                        scrollbarPadding: true,
+                        icon: "warning"
+                    });
+                }
+
+                if (json.success) {
+                    $('#button-upload-access').addClass('d-none');
+                    $('#upload_code2').val(json.code);
+                    $('#access-request-form2').submit();
+                    Swal.fire({
+                        html: "<h3> Upload Received</h3> <p> Approval is required before you can purchase this item. </p>",
+                        width: 400,
+                        confirmButtonColor: "#229ac8",
+                        scrollbarPadding: true,
+                        icon: "warning"
+                    });
+                }
+            },
+            error: function (xhr) {
+                alert(xhr.responseText);
+            },
+            complete: function () {
+                button.disabled = false;
+                button.innerHTML = '<i class="fa fa-upload me-2"></i>Upload';
+                $('#oc-upload-input2').val('');
+            }
+        });
+    });
+});
+</script>

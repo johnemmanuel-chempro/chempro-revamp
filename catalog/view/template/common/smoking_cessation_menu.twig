@@ -1,0 +1,133 @@
+<style>
+    .smoking-cessation-menu {
+        display: flex;
+        flex-wrap: wrap;
+        width: 100%;
+        gap: 15px;
+    }
+
+    .smoking-cessation-menu > a {
+        flex: 1 1 calc(33.333% - 10px);
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        border: 2px solid transparent;
+        border-radius: 5px;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        color: inherit;
+    }
+
+    @media (max-width: 767.98px) {
+        .smoking-cessation-menu > a {
+            flex: 1 1 100%;
+        }
+    }
+    .smoking-cessation-menu-item {
+        position: relative;
+        border-radius: 5px 5px 0 0;
+        overflow: hidden;
+    }
+
+    .smoking-cessation-menu > a:hover,
+    .smoking-cessation-menu > a.active {
+       border: 2px solid #035090;
+       background-color: #035090 ;
+    }
+
+    .smoking-cessation-menu > a:hover .smoking-cessation-menu-item-title h2,
+    .smoking-cessation-menu > a.active .smoking-cessation-menu-item-title h2,
+    .smoking-cessation-menu > a:hover .smoking-cessation-menu-item-title p,
+    .smoking-cessation-menu > a.active .smoking-cessation-menu-item-title p {
+       color: #fff;
+    }
+
+    .smoking-cessation-menu-item img{
+        width: 100%;
+    }
+
+    .smoking-cessation-menu-item-title {
+        padding: 10px;
+        width: 100%;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .smoking-cessation-menu-item-title h2{
+        font-size: 16px;
+        font-weight: 600;
+        margin: 0;
+        color: #035090;
+    }
+
+    .smoking-cessation-menu-item-title p{
+        font-size: 14px;
+        font-weight: 400;
+        margin: 0;
+        color: #333;
+        line-height: 1.5;
+    }
+
+    .smoking-cessation-menu-btn {
+        display: inline-block;
+        margin-top: auto;
+        padding-top: 12px;
+        align-self: flex-start;
+        font-size: 13px;
+        font-weight: 600;
+        padding: 8px 14px;
+        border-radius: 4px;
+        border: 2px solid #035090;
+        background: #035090;
+        color: #fff;
+        line-height: 1.2;
+    }
+
+    .smoking-cessation-menu > a:hover .smoking-cessation-menu-btn,
+    .smoking-cessation-menu > a.active .smoking-cessation-menu-btn {
+        background: #fff;
+        border-color: #fff;
+        color: #035090;
+    }
+
+    .smoking-cessation-alternative-therapy .text-primary{
+        color: #035090 !important;
+    }
+
+</style>
+
+<div class="smoking-cessation-menu w-100 ">
+    <a href="{{ AT_url }}" class="{% if smoking_cessation_selected == 'AT' %} active{% endif %}">
+        <div class="smoking-cessation-menu-item">
+            <img src="{{ AT_menu_image }}" alt="AT">
+        </div>
+        <div class="smoking-cessation-menu-item-title">
+            <h2>Nicotine Vaping Products & Consultation</h2>
+            <p class="p-0 m-0 mt-2">Book a consultation or upload your valid prescription to access products.</p>
+            <span class="smoking-cessation-menu-btn mt-2">{% if has_access_to_smoking_cessation %}View Products{% else %}Book now{% endif %}</span>
+        </div>
+    </a>
+
+    <a href="{{ NRT_url }}" class="{% if smoking_cessation_selected == 'NRT' %} active{% endif %}">
+        <div class="smoking-cessation-menu-item">
+            <img src="{{ NRT_menu_image }}" alt="NRT">
+        </div>
+        <div class="smoking-cessation-menu-item-title">
+            <h2>Nicotine Replacement Therapy</h2>
+            <p class="p-0 m-0 mt-2">Find nicotine patches, gum, lozenges, and mouth spray to support your quit journey.</p>
+            <span class="smoking-cessation-menu-btn mt-2">View Products</span>
+        </div>
+    </a>
+
+    <a href="{{ SDC_url }}" class="{% if smoking_cessation_selected == 'SDC' %} active{% endif %}">
+        <div class="smoking-cessation-menu-item">
+            <img src="{{ SDC_menu_image }}" alt="SDC">
+        </div>
+        <div class="smoking-cessation-menu-item-title">
+            <h2>Vape Devices</h2>
+            <p class="p-0 m-0 mt-2">Select from different devices, batteries, and other accessories to suit your preferences.</p>
+            <span class="smoking-cessation-menu-btn mt-2">View Products</span>
+        </div>
+    </a>
+</div>

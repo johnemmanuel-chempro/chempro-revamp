@@ -1,0 +1,154 @@
+{% if products %}
+  {% if error_warning %}
+    <div class="alert alert-danger alert-dismissible"><i class="fa-solid fa-circle-exclamation"></i> {{ error_warning }} <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
+  {% endif %}
+  {% if error_stock %}
+    <div class="alert alert-danger alert-dismissible"><i class="fa-solid fa-circle-exclamation"></i> {{ error_stock }} <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
+  {% endif %}
+  {% if success %}
+    <div class="alert alert-success alert-dismissible"><i class="fa-solid fa-circle-check"></i> {{ success }} <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
+  {% endif %}
+  {% if attention %}
+    <div class="alert alert-info"><i class="fa-solid fa-circle-info"></i> {{ attention }} <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
+  {% endif %}
+  <h1>{{ heading_title }}{% if weight %} ({{ weight }}){% endif %}</h1>
+  <div id="output-cart" class="table-responsive">
+    <table class="table table-bordered">
+      <thead>
+        <tr>
+          <th class="text-center">{{ column_image }}</th>
+          <th>{{ column_name }}</th>
+          <th>{{ column_quantity }}</th>
+          <th class="text-end">{{ column_price }}</th>
+          <th class="text-end">{{ column_total }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for product in products %}
+          <tr>
+            <td class="text-center">{% if product.thumb %}<a href="{{ product.href }}"><img src="{{ product.thumb }}" alt="{{ product.name }}" title="{{ product.name }}" class="img-thumbnail"/></a>{% endif %}</td>
+            <td class="text-start text-wrap">
+              {% if product.is_freebie %}
+                  {{ product.name }} {% if not product.stock %} <span class="text-danger">***</span>{% endif %}
+                
+              {% else %}
+                <a href="{{ product.href }}">{{ product.name }}</a>{% if not product.stock %} <span class="text-danger">***</span>{% endif %}
+              {% endif %}
+               {% if product.dangerous_good > 0 %}<br/> <span class="text-danger fw-bold"> Dangerous goods </span> {% endif %}
+              <ul class="list-unstyled mb-0">
+                
+                <li style='line-height:1;'>
+                  <small> - {{ text_model }}: {{ product.model }}</small>
+                </li>
+                {% for option in product.option %}
+                  <li style='line-height:1;'>
+                    <small> - {{ option.name }}: {{ option.value }}</small>
+                  </li>
+                {% endfor %}
+                {% if product.subscription %}
+                  <li>
+                    <small> - {{ text_subscription }}: {{ product.subscription }}</small>
+                  </li>
+                {% endif %}
+                {% if product.reward %}
+                  <li>
+                    <small> - {{ text_points }}: {{ product.reward }}</small>
+                  </li>
+                {% endif %}
+              </ul>
+            </td>
+            <td>
+              {% if product.is_freebie %}
+              <center><span class="text-muted text">{{ product.quantity }}</span> </center>
+              {% else %}
+              <div class="input-group">
+  <div class="d-flex align-items-center qty-group">
+
+    <form action="{{ decrement_quantity }}" method="post" data-oc-toggle="ajax">
+      <input type="hidden" name="key" value="{{ product.cart_id }}">
+      <button type="submit" data-bs-toggle="tooltip" title="Minus Quantity" class="btn btn-decrement">
+        <i class="fa-solid fa-minus"></i>
+      </button>
+    </form>
+
+    <form action="{{ increment_quantity }}" class="sbmt-qty-frm" method="post" data-oc-toggle="ajax">
+      <input type="hidden" name="key" value="{{ product.cart_id }}">
+      <input type="hidden" name="key_product_id" value="{{ product.product_id }}">
+      <input
+        type="text"
+        name="quantity"
+        value="{{ product.quantity }}"
+        size="1"
+        class="sbmt-qty {% if product.minimum %} is-invalid{% endif %} qty text-center"
+        aria-label="Quantity"
+      />
+    </form>
+
+                  <form action="{{ increment_quantity }}" method="post" data-oc-toggle="ajax">
+                    <input type="hidden" name="key" value="{{ product.cart_id }}">
+                    <input type="hidden" name="key_product_id" value="{{ product.product_id }}">
+                    <button type="submit" data-bs-toggle="tooltip" title="Add Quantity" class="btn btn-increment">
+                      <i class="fa-solid fa-plus"></i>
+                    </button>
+                  </form>
+                  <form
+                    class="btn-trash-cart"
+                    action="{{ remove_cart }}"
+                    method="post"
+                    data-oc-toggle="ajax"
+                    data-oc-load="{{ list }}"
+                    data-oc-target="#cart"
+                    {% if gtm_remove_from_cart %}data-gtm-remove-from-cart="{{ gtm_remove_from_cart|json_encode|e('html_attr') }}"{% endif %}
+                  >
+                    <input type="hidden" name="key" value="{{ product.cart_id }}">
+                    <input type="hidden" name="key_product_id" value="{{ product.product_id }}">
+                    <button
+                      type="submit"
+                      data-bs-toggle="tooltip"
+                      title="{{ button_remove }}"
+                      class="btn-remove bg-transparent p-0 border-0"
+                    >
+                      <i class="sprite sprite-remove"></i>
+                    </button>
+                  </form>
+
+                </div>
+              </div>
+
+             
+              {% if product.minimum %}
+                <small class="invalid-feedback d-block">{{ product.minimum }}</small>
+              {% endif %}
+              {% endif %}</td>
+            <td class="text-end"><span class='cdarkblue'><strong>{{ product.price }}</strong></span>{% if product.is_freebie %} <span class="badge bg-success">{{ text_free_label }}</span>{% endif %} {% if product.retail_price_int > 0 and not product.is_freebie %} <span class='cdarkgray text-decoration-line-through'> {{ product.retail_price }} </span> {% endif %}</td>
+            <td class="text-end"><span class='cdarkblue'><strong>{{ product.total }}</strong></span></td>
+          </tr>
+        {% endfor %}
+      </tbody>
+      <tfoot id="checkout-total">
+        {% for total in totals %}
+          <tr>
+            <td colspan="4" class="text-end"><span class='cdarkblue'><strong>{{ total.title }}</strong></span></td>
+            <td class="text-end"><span class='cdarkblue'><strong>{{ total.text }}</strong></span></td>
+          </tr>
+        {% endfor %}
+        {% if total_saved_price_int > 0 %}
+        <tr>
+          <td colspan="4" style='color: #009900 !important; font-size: 14px; font-weight: bold;' class="text-end"><strong>Your Direct Savings</strong></td>
+          <td style='color: #009900 !important; font-size: 14px; font-weight: bold;' class="text-end">{{ total_saved_price }}</td>
+        </tr>
+        {% endif %}
+      </tfoot>
+    </table>
+  </div>
+
+  <br/>
+  <div class="row">
+    <div class="col"><a href="{{ continue }}" class="btn btn-light">{{ button_shopping }}</a></div>
+    <div class="col text-end"><a href="{{ checkout }}" class="btn btn-primary">{{ button_checkout }}</a></div>
+  </div>
+{% else %}
+  <h1>{{ heading_title }}</h1>
+  <p>{{ text_no_results }}</p>
+  <div class="text-end"><a href="{{ continue }}" class="btn btn-primary">{{ button_continue }}</a></div>
+{% endif %}

@@ -1,0 +1,11 @@
+<script type="text/javascript">
+var zip_widget_merchantId = "{{ merchant_public_key }}";
+var zip_widget_env = "{{ environment }}";
+var zip_widget_region = "{{ region }}";
+var zip_widget_product_price = "{{ price }}";
+var zip_widget_currency_symbol = "{{ currency_symbol }}";
+// var zip_widget_display_inline = false; //AU must be false other region fine
+var zip_widget_currency_code = "{{ currency_code }}";
+{{ zipmoney_page_script|replace({'&lt;': '<', '&quot;':'"','&gt;':'>'})}};
+</script>
+<script defer async src="https://static.zipmoney.com.au/lib/js/zm-widget-js/dist/zip-widget.min.js"></script>

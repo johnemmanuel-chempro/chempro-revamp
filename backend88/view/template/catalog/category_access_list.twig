@@ -1,0 +1,131 @@
+<main class="col-lg-12">
+
+<div class="card border-0">
+
+  <div class="card-body p-0">
+    <form id="form-category" method="post">
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>{{ column_customer }}</th>
+              <th class="text-center">{{ column_status }}</th>
+              <th>{{ column_requested }}</th>
+              <th>{{ column_approved }}</th>
+              <th class="text-end">{{ column_action }}</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            {% for record in records %}
+            <tr>
+
+              <!-- Customer -->
+              <td>
+                <div class="d-flex align-items-start gap-3">
+                  <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center"
+                       style="width:38px;height:38px;font-weight:600;">
+                    {{ record.fullname|first|upper }}
+                  </div>
+
+                  <div>
+                    <div class="fw-semibold">{{ record.fullname }}</div>
+                     <div class="small text-muted">
+                      <i class="fa fa-phone me-1"></i>
+                      <a href="tel:{{ record.telephone }}">{{ record.telephone }}</a>
+                    </div>
+                    <div class="small text-muted">
+                      <i class="fa fa-envelope me-1"></i>
+                      <a href="mailto:{{ record.email }}">{{ record.email }}</a>
+                    </div>
+                  </div>
+                </div>
+              </td>
+
+              <!-- Status -->
+              <td class="text-center">
+                {% if record.status == '-1' %}
+                  <span class="badge bg-warning text-white">
+                    <i class="fa fa-clock me-1"></i> Pending
+                  </span>
+                {% elseif record.status == '0' %}
+                  <span class="badge bg-danger">
+                    <i class="fa fa-ban me-1"></i> Revoked
+                  </span>
+                {% else %}
+                  <span class="badge bg-success">
+                    <i class="fa fa-check me-1"></i> Approved
+                  </span>
+                {% endif %}
+              </td>
+
+              <!-- Requested -->
+              <td>
+                <span class="small">{{ record.requested }}</span>
+              </td>
+
+              <!-- Approved -->
+              <td>
+                <span class="small">
+                  {{ record.approved_when ?: '-' }}
+                </span>
+              </td>
+
+              <!-- Actions -->
+              <td class="text-end">
+                <div class="btn-group btn-group-sm">
+                  {% if record.status == '-1' %}
+                    <a href="#"
+                       class="btn btn-success"
+                       data-bs-toggle="modal"
+                       data-bs-target="#confirm-approve"
+                       data-href="{{ record.approve }}"
+                       title="Approve">
+                      <i class="fa fa-check"></i>
+                    </a>
+                    &nbsp;
+                    <a href="#"
+                       class="btn btn-outline-danger"
+                       data-bs-toggle="modal"
+                       data-bs-target="#confirm-revoke"
+                       data-href="{{ record.revoke }}"
+                       title="Revoke">
+                      <i class="fa fa-times"></i>
+                    </a>
+                  {% else %}
+                    <a href="#"
+                       class="btn btn-outline-danger"
+                       data-bs-toggle="modal"
+                       data-bs-target="#confirm-delete"
+                       data-href="{{ record.delete }}"
+                       title="Delete">
+                      <i class="fa fa-trash"></i>
+                    </a>
+                  {% endif %}
+                </div>
+              </td>
+
+            </tr>
+            {% else %}
+            <tr>
+              <td colspan="5" class="text-center py-4 text-muted">
+                <i class="fa fa-info-circle me-1"></i>
+                {{ text_no_results }}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </form>
+  </div>
+
+  <div class="card-footer bg-white">
+    <div class="row align-items-center">
+      <div class="col-sm-6">{{ pagination }}</div>
+      <div class="col-sm-6 text-end text-muted">{{ results }}</div>
+    </div>
+  </div>
+</div>
+
+</main>

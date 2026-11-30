@@ -1,0 +1,87 @@
+{% if user_info %}
+<div class="row mb-3">
+	<div class="col-sm-3">
+		<div class="card">
+			<div class="card-body">
+				{% if user_info.image %}
+				<div class="col-md-4"><img class="img-thumbnail" src="{{ user_info.image }}" /></div>
+				{% endif %}
+				<div class="col-md-8">
+					<p><i class="fa fa-user"></i> <strong>{{ user_info.name }}</strong></p>
+					<p><i class="fa fa-key"></i> {{ user_info.username }}</p>
+					<p><i class="fa fa-users"></i> {{ user_info.user_group }}</p>
+					<p><i class="fa fa-envelope"></i> {{ user_info.email }}</p>
+					<div><i class="fa fa-calendar"></i> {{ user_info.date_added }}</div>
+				</div>
+			</div>
+		</div>
+	</div>
+	{% if tiles %}
+	{% for tile in tiles %}
+	<div class="col-sm-3">
+		<div class="tile tile-primary">
+			<div class="tile-heading">{{ tile.label|capitalize }} {{ tile.item|capitalize }}</div>
+			<div class="tile-body"><i class="fa fa-history"></i>
+				<h2 class="float-end">{{ tile.total }}</h2>
+			</div>
+			<div class="tile-footer"><a href="{{ tile.view }}">{{ text_view }}</a></div>
+		</div>
+	</div>
+	{% endfor %}
+	{% endif %}
+</div>
+{% endif %}
+<form action="{{ delete }}" method="post" enctype="multipart/form-data" id="form-activity">
+	<div class="table-responsive">
+		<table class="table table-bordered">
+			<thead>
+				<tr>
+					<td style="width: 1px;" class="text-center"><input type="checkbox" onclick="$('input[name*=\'selected\']').prop('checked', this.checked);" /></td>
+					<td class="text-start">{{ column_user }}</td>
+					<td class="text-start">{{ column_user_group }}</td>
+					<td class="text-start">{{ column_item }}</td>
+					<td class="text-start">{{ column_label }}</td>
+					<td class="text-start">{{ column_item_id }}</td>
+					<td class="text-start">{{ column_name }}</td>
+					<td class="text-start">{{ column_model }}</td>
+					<td class="text-start">{{ column_ip }}</td>
+					<td class="text-start">{{ column_date_added }}</td>
+				</tr>
+			</thead>
+			<tbody>
+				{% if activities %}
+				{% for activity in activities %}
+				<tr>
+					<td class="text-center">
+						<input type="checkbox" name="selected[]" value="{{ activity.user_activity_id }}" {% if activity.user_activity_id in selected %}checked="checked"{% endif %} />
+					</td>
+					<td class="text-start">{{ activity.user }}</td>
+					<td class="text-start">{{ activity.user_group }}</td>
+					<td class="text-start">{{ activity.item }}</td>
+					<td class="text-start">{{ activity.label }}</td>
+					<td class="text-start">{{ activity.item_id }}</td>
+					<td class="text-start">{{ activity.name }}</td>
+					<td class="text-start">{{ activity.model }}</td>
+					<td class="text-start">{{ activity.ip }}</td>
+					<td class="text-start">{{ activity.date_added }}</td>
+				</tr>
+				{% endfor %}
+				{% else %}
+				<tr>
+					<td class="text-center" colspan="10">{{ text_no_results }}</td>
+				</tr>
+				{% endif %}
+			</tbody>
+			<tfoot>
+				<tr>
+					<td colspan="10" class="text-end"><button type="button" class="btn btn-sm btn-danger" id="button-delete-all"><i class="fa fa-trash-o"></i> {{ button_delete_all }}</button></td>
+				</tr>
+			</tfoot>
+		</table>
+	</div>
+</form>
+<form action="{{ clear }}" method="post" id="form-clear"><input type="hidden" name="clear" value="1" /></form>
+<div class="row">
+	<div class="col-sm-6 text-start">{{ pagination }}</div>
+	<div class="col-sm-6 text-end">{{ results }}</div>
+</div>

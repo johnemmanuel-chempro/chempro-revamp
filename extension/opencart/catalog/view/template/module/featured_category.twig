@@ -1,0 +1,102 @@
+<div class="pt-5 pb-5">
+<div class="container">
+  <h3 class="fw-bold mb-3">{{ module_title }}</h3>
+
+  <!-- Swiper -->
+  <div class="swiper category-swiper">
+    <div class="swiper-wrapper">
+
+      {% for category in categories %}
+        <div class="swiper-slide">
+          <a href="{{ category.href }}" class="text-decoration-none">
+            <div class="card border-0 rounded-4 overflow-hidden h-100 shadow-sm">
+
+              <!-- Image -->
+              <div class="ratio ratio-1x1">
+                <img
+                  src="{{ category.thumb }}"
+                  alt="{{ category.thumb_alt }}"
+                  class="img-fluid object-fit-cover"
+                >
+              </div>
+
+              <!-- Bottom label -->
+              <div class="position-absolute bottom-0 start-0 w-100
+                bg-white bg-opacity-50
+                text-home-blue fs-4 text-center fw-semibold py-2">
+                {{ category.name }}
+              </div>
+
+            </div>
+          </a>
+        </div>
+      {% endfor %}
+
+    </div>
+
+    <!-- Optional controls -->
+    <div class="swiper-button-next cat-next"></div>
+    <div class="swiper-button-prev cat-prev"></div>
+    
+  </div>
+</div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  var totalCategories = {{ categories|length }};
+
+  pdLazySwiper('.category-swiper', {
+    slidesPerView: 2,
+    spaceBetween: 15,
+    loop: totalCategories > 2,
+    autoHeight: false,
+
+    navigation: {
+      nextEl: '.cat-next',
+      prevEl: '.cat-prev',
+    },
+
+    breakpoints: {
+      576: {
+        slidesPerView: 3,
+      },
+      768: {
+        slidesPerView: 4,
+      },
+      1200: {
+        slidesPerView: 4,
+      }
+    },
+
+    on: {
+      init: function () {
+        toggleNavigation(this);
+      },
+      resize: function () {
+        toggleNavigation(this);
+      },
+      breakpoint: function () {
+        toggleNavigation(this);
+      }
+    }
+  });
+
+  function toggleNavigation(swiper) {
+    var perView = swiper.params.slidesPerView;
+
+    if (totalCategories <= perView) {
+      swiper.el.classList.add('swiper-nav-hidden');
+    } else {
+      swiper.el.classList.remove('swiper-nav-hidden');
+    }
+  }
+});
+</script>
+
+<style>
+.category-swiper.swiper-nav-hidden .swiper-button-next,
+.category-swiper.swiper-nav-hidden .swiper-button-prev {
+  display: none !important;
+}
+</style>

@@ -1,0 +1,1853 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<modification>
+	<id>Pro Email Template</id>
+	<name>Pro Email Template</name>
+	<code>pro_email</code>
+	<version>2.1.0</version>
+	<vqmver>2.4.0</vqmver>
+	<author><![CDATA[<b style="color:#83a411">Geeko<b style="color:#5f5f5f">Dev</b></b>]]></author>
+  <link>https://geekodev.com</link>
+	
+  <file path="catalog/controller/mail/order.php" v="3" error="skip">
+    <operation>
+			<search position="replace" index="1"><![CDATA[$mail->send();]]></search>
+			<add position="replace" index="1"><![CDATA[ 
+				/*
+				$mail->send();
+        */
+        
+				
+        if (!empty($data['payment_instruction']) && strpos($order_info['payment_code'],'xpayment.') !== false) {
+          $comment = $data['payment_instruction'];
+        }
+        
+        $email_params = array(
+          'type' => 'order.confirm',
+          'mail' => $mail,
+          'order_info' => $order_info,
+          'order_status_id' => $order_status_id,
+          'order_comment' => nl2br($comment),
+        );
+        
+       if (version_compare(VERSION, '4', '>=')) {
+        $this->load->model('extension/pro_email/tool/pro_email');
+        $this->model_extension_pro_email_tool_pro_email->generate($email_params);
+      } else {
+        $this->load->model('tool/pro_email');
+        $this->model_tool_pro_email->generate($email_params);
+      }
+			]]></add>
+		</operation>
+    <operation>
+			<search position="replace" index="3"><![CDATA[$mail->send();]]></search>
+			<add position="replace" index="3"><![CDATA[
+				/*
+				$mail->send();
+        */
+        
+				
+        $email_params = array(
+          'type' => 'admin.order.confirm',
+          'mail' => &$mail,
+          'reply_to' => $order_info['email'],
+          'order_info' => $order_info,
+          'order_status_id' => $order_status_id,
+          'order_comment' => nl2br($comment),
+        );
+        
+       if (version_compare(VERSION, '4', '>=')) {
+        $this->load->model('extension/pro_email/tool/pro_email');
+        $this->model_extension_pro_email_tool_pro_email->generate($email_params);
+      } else {
+        $this->load->model('tool/pro_email');
+        $this->model_tool_pro_email->generate($email_params);
+      }
+			]]></add>
+		</operation>
+		<operation>
+			<search position="replace" index="2"><![CDATA[$mail->send();]]></search>
+			<add position="replace" index="2"><![CDATA[
+						/*
+				$mail->send();
+        */
+        
+            
+            $email_params = array(
+              'type' => 'order.update',
+              'mail' => $mail,
+              'order_info' => $order_info,
+              'order_status_id' => (int)$order_status_id,
+              'order_status_name' => $order_status_query->num_rows ? $order_status_query->row['name'] : '',
+              'data' => array(
+                'order_status' => $order_status_query->num_rows ? $order_status_query->row['name'] : '',
+                'message' => nl2br($comment),
+               ),
+              'conditions' => array(
+                'message' => $comment ? 1 : 0,
+               ),
+            );
+            
+           if (version_compare(VERSION, '4', '>=')) {
+        $this->load->model('extension/pro_email/tool/pro_email');
+        $this->model_extension_pro_email_tool_pro_email->generate($email_params);
+      } else {
+        $this->load->model('tool/pro_email');
+        $this->model_tool_pro_email->generate($email_params);
+      }
+			]]></add>
+		</operation>
+  </file>
+  
+	<file path="catalog/model/checkout/order.php" v="2">
+		<operation error="skip">
+			<search position="replace" index="1"><![CDATA[$mail->send();]]></search>
+			<add position="replace" index="1"><![CDATA[
+				/*
+				$mail->send();
+        */
+        
+				
+        if (!empty($data['payment_instruction']) && strpos($order_info['payment_code'],'xpayment.') !== false) {
+          $comment = $data['payment_instruction'];
+        }
+        
+        $email_params = array(
+          'type' => 'order.confirm',
+          'mail' => $mail,
+          'order_info' => $order_info,
+          'order_status_id' => $order_status_id,
+          'order_comment' => nl2br($comment),
+        );
+        
+       if (version_compare(VERSION, '4', '>=')) {
+        $this->load->model('extension/pro_email/tool/pro_email');
+        $this->model_extension_pro_email_tool_pro_email->generate($email_params);
+      } else {
+        $this->load->model('tool/pro_email');
+        $this->model_tool_pro_email->generate($email_params);
+      }
+			]]></add>
+		</operation>
+    <operation error="skip">
+			<search position="replace" index="2"><![CDATA[$mail->send();]]></search>
+			<add position="replace" index="2"><![CDATA[
+				/*
+				$mail->send();
+        */
+        
+				
+        $email_params = array(
+          'type' => 'admin.order.confirm',
+          'mail' => &$mail,
+          'reply_to' => $order_info['email'],
+          'order_info' => $order_info,
+          'order_status_id' => $order_status_id,
+          'order_comment' => nl2br($comment),
+        );
+        
+       if (version_compare(VERSION, '4', '>=')) {
+        $this->load->model('extension/pro_email/tool/pro_email');
+        $this->model_extension_pro_email_tool_pro_email->generate($email_params);
+      } else {
+        $this->load->model('tool/pro_email');
+        $this->model_tool_pro_email->generate($email_params);
+      }
+			]]></add>
+		</operation>
+		<operation error="skip">
+			<search position="replace" index="4"><![CDATA[$mail->send();]]></search>
+			<add position="replace" index="4"><![CDATA[
+						/*
+				$mail->send();
+        */
+        
+            
+            $email_params = array(
+              'type' => 'order.update',
+              'mail' => $mail,
+              'order_info' => $order_info,
+              'order_status_id' => (int)$order_status_id,
+              'order_status_name' => $order_status_query->num_rows ? $order_status_query->row['name'] : '',
+              'data' => array(
+                'order_status' => $order_status_query->num_rows ? $order_status_query->row['name'] : '',
+                'message' => nl2br($comment),
+               ),
+              'conditions' => array(
+                'message' => $comment ? 1 : 0,
+               ),
+            );
+            
+           if (version_compare(VERSION, '4', '>=')) {
+        $this->load->model('extension/pro_email/tool/pro_email');
+        $this->model_extension_pro_email_tool_pro_email->generate($email_params);
+      } else {
+        $this->load->model('tool/pro_email');
+        $this->model_tool_pro_email->generate($email_params);
+      }
+			]]></add>
+		</operation>
+	</file>
+  
+  <file path="admin/model/gkd_import/order.php" error="skip">
+		<operation error="skip">
+			<search position="replace" index="1"><![CDATA[$mail->send();]]></search>
+			<add position="replace" index="1"><![CDATA[
+				/*
+				$mail->send();
+        */
+        
+				
+        if (!empty($data['payment_instruction']) && strpos($order_info['payment_code'],'xpayment.') !== false) {
+          $comment = $data['payment_instruction'];
+        }
+        
+        $email_params = array(
+          'type' => 'order.confirm',
+          'mail' => $mail,
+          'order_info' => $order_info,
+          'order_status_id' => $order_status_id,
+          'order_comment' => nl2br($comment),
+        );
+        
+       if (version_compare(VERSION, '4', '>=')) {
+        $this->load->model('extension/pro_email/tool/pro_email');
+        $this->model_extension_pro_email_tool_pro_email->generate($email_params);
+      } else {
+        $this->load->model('tool/pro_email');
+        $this->model_tool_pro_email->generate($email_params);
+      }
+			]]></add>
+		</operation>
+    <operation error="skip">
+			<search position="replace" index="2"><![CDATA[$mail->send();]]></search>
+			<add position="replace" index="2"><![CDATA[
+				/*
+				$mail->send();
+        */
+        
+				
+        $email_params = array(
+          'type' => 'admin.order.confirm',
+          'mail' => &$mail,
+          'reply_to' => $order_info['email'],
+          'order_info' => $order_info,
+          'order_status_id' => $order_status_id,
+          'order_comment' => nl2br($comment),
+        );
+        
+       if (version_compare(VERSION, '4', '>=')) {
+        $this->load->model('extension/pro_email/tool/pro_email');
+        $this->model_extension_pro_email_tool_pro_email->generate($email_params);
+      } else {
+        $this->load->model('tool/pro_email');
+        $this->model_tool_pro_email->generate($email_params);
+      }
+			]]></add>
+		</operation>
+		<operation error="skip">
+			<search position="replace" index="4"><![CDATA[$mail->send();]]></search>
+			<add position="replace" index="4"><![CDATA[
+						/*
+				$mail->send();
+        */
+        
+            
+            $email_params = array(
+              'type' => 'order.update',
+              'mail' => $mail,
+              'order_info' => $order_info,
+              'order_status_id' => (int)$order_status_id,
+              'order_status_name' => $order_status_query->num_rows ? $order_status_query->row['name'] : '',
+              'data' => array(
+                'order_status' => $order_status_query->num_rows ? $order_status_query->row['name'] : '',
+                'message' => nl2br($comment),
+               ),
+              'conditions' => array(
+                'message' => $comment ? 1 : 0,
+               ),
+            );
+            
+           if (version_compare(VERSION, '4', '>=')) {
+        $this->load->model('extension/pro_email/tool/pro_email');
+        $this->model_extension_pro_email_tool_pro_email->generate($email_params);
+      } else {
+        $this->load->model('tool/pro_email');
+        $this->model_tool_pro_email->generate($email_params);
+      }
+			]]></add>
+		</operation>
+	</file>
+  
+  <file path="admin/model/tool/quick_status_updater.php" error="skip">
+		<operation error="skip">
+			<search position="replace" index="1"><![CDATA[$mail->send();]]></search>
+			<add position="replace" index="1"><![CDATA[
+				/*
+				$mail->send();
+        */
+        
+				
+        if (!empty($data['payment_instruction']) && strpos($order_info['payment_code'],'xpayment.') !== false) {
+          $comment = $data['payment_instruction'];
+        }
+        
+        $email_params = array(
+          'type' => 'order.confirm',
+          'mail' => $mail,
+          'order_info' => $order_info,
+          'order_status_id' => $order_status_id,
+          'order_comment' => nl2br($comment),
+        );
+        
+       if (version_compare(VERSION, '4', '>=')) {
+        $this->load->model('extension/pro_email/tool/pro_email');
+        $this->model_extension_pro_email_tool_pro_email->generate($email_params);
+      } else {
+        $this->load->model('tool/pro_email');
+        $this->model_tool_pro_email->generate($email_params);
+      }
+			]]></add>
+		</operation>
+    <operation error="skip">
+			<search position="replace" index="2"><![CDATA[$mail->send();]]></search>
+			<add position="replace" index="2"><![CDATA[
+				/*
+				$mail->send();
+        */
+        
+				
+        $email_params = array(
+          'type' => 'admin.order.confirm',
+          'mail' => &$mail,
+          'reply_to' => $order_info['email'],
+          'order_info' => $order_info,
+          'order_status_id' => $order_status_id,
+          'order_comment' => nl2br($comment),
+        );
+        
+       if (version_compare(VERSION, '4', '>=')) {
+        $this->load->model('extension/pro_email/tool/pro_email');
+        $this->model_extension_pro_email_tool_pro_email->generate($email_params);
+      } else {
+        $this->load->model('tool/pro_email');
+        $this->model_tool_pro_email->generate($email_params);
+      }
+			]]></add>
+		</operation>
+		<operation error="skip">
+			<search position="replace" index="4"><![CDATA[$mail->send();]]></search>
+			<add position="replace" index="4"><![CDATA[
+						/*
+				$mail->send();
+        */
+        
+            
+            $email_params = array(
+              'type' => 'order.update',
+              'mail' => $mail,
+              'order_info' => $order_info,
+              'order_status_id' => (int)$order_status_id,
+              'order_status_name' => $order_status_query->num_rows ? $order_status_query->row['name'] : '',
+              'data' => array(
+                'order_status' => $order_status_query->num_rows ? $order_status_query->row['name'] : '',
+                'message' => nl2br($comment),
+               ),
+              'conditions' => array(
+                'message' => $comment ? 1 : 0,
+               ),
+            );
+            
+           if (version_compare(VERSION, '4', '>=')) {
+        $this->load->model('extension/pro_email/tool/pro_email');
+        $this->model_extension_pro_email_tool_pro_email->generate($email_params);
+      } else {
+        $this->load->model('tool/pro_email');
+        $this->model_tool_pro_email->generate($email_params);
+      }
+			]]></add>
+		</operation>
+	</file>
+	
+	<!--mail on order update (1.5 only, in c/m/c/o for v2)-->
+	<file path="admin/model/sale/order.php">
+		<operation error="skip">
+			<search position="replace"><![CDATA[$mail->send();]]></search>
+			<add position="replace"><![CDATA[
+			/*
+				$mail->send();
+        */
+  
+      
+      $email_params = array(
+        'type' => 'order.update',
+        'mail' => $mail,
+        'order_info' => $order_info,
+        'order_status_id' => $data['order_status_id'],
+        'data' => array(
+          'order_status' => $order_status_query->num_rows ? $order_status_query->row['name'] : '',
+          'message' => nl2br($data['comment']),
+         ),
+        'conditions' => array(
+          'message' => $data['comment'] ? 1 : 0,
+         ),
+      );
+      
+     if (version_compare(VERSION, '4', '>=')) {
+        $this->load->model('extension/pro_email/tool/pro_email');
+        $this->model_extension_pro_email_tool_pro_email->generate($email_params);
+      } else {
+        $this->load->model('tool/pro_email');
+        $this->model_tool_pro_email->generate($email_params);
+      }
+			]]></add>
+		</operation>
+	</file>
+  
+  <file path="catalog/model/openbay/ebay_order.php" error="skip">
+		<operation>
+			<search position="replace" index="1"><![CDATA[$mail->send();]]></search>
+			<add position="replace" index="1"><![CDATA[
+				/*
+				$mail->send();
+        */
+        
+				
+        if (!empty($data['payment_instruction']) && strpos($order_info['payment_code'],'xpayment.') !== false) {
+          $comment = $data['payment_instruction'];
+        }
+        
+        $email_params = array(
+          'type' => 'order.confirm',
+          'mail' => $mail,
+          'order_info' => $order_info,
+        );
+        
+       if (version_compare(VERSION, '4', '>=')) {
+        $this->load->model('extension/pro_email/tool/pro_email');
+        $this->model_extension_pro_email_tool_pro_email->generate($email_params);
+      } else {
+        $this->load->model('tool/pro_email');
+        $this->model_tool_pro_email->generate($email_params);
+      }
+			]]></add>
+		</operation>
+  </file>
+	
+  <file path="admin/model/sale/return.php" error="skip" v="2">
+		<operation error="skip">
+			<search position="replace"><![CDATA[$mail->send();]]></search>
+			<add position="replace"><![CDATA[
+			/*
+				$mail->send();
+        */
+  
+            $this->load->model('sale/order');
+      
+      if (isset($return_info['order_id'])) {
+        $order_info = $this->model_sale_order->getOrder($return_info['order_id']);
+      } else if (isset($return_query->row['order_id'])) {
+        $order_info = $this->model_sale_order->getOrder($return_query->row['order_id']);
+      } else {
+        $order_info = false;
+      }
+      
+      /*
+      if (isset($return_info['customer_id'])) {
+        $store_query = $this->db->query("SELECT store_id FROM `" . DB_PREFIX . "customer` WHERE customer_id = '" . (int)$return_info['customer_id'] . "'")->row;
+      } else if (isset($return_query->row['customer_id'])) {
+        $store_query = $this->db->query("SELECT store_id FROM `" . DB_PREFIX . "customer` WHERE customer_id = '" . (int)$return_query->row['customer_id'] . "'")->row;
+      }
+      */
+      
+      if (isset($return_info['return_status'])) {
+        $return_status = $return_info['return_status'];
+      } else if (isset($return_query->row['status'])) {
+        $return_status = $return_query->row['status'];
+      } else if (isset($return_status_id)) {
+        $return_status = $return_status_id;
+      }
+      
+      $email_params = array(
+        'type' => 'order.return',
+        'mail' => $mail,
+        'store_id' => isset($order_info['store_id']) ? $order_info['store_id'] : 0,
+        'order_info' => $order_info,
+        'data' => array(
+          'return_id' => $return_id,
+          'order_status' => $return_status,
+          'return_status' => $return_status,
+          'message' => $data['comment'],
+         ),
+        'conditions' => array(
+          'message' => !empty($data['comment']),
+         ),
+      );
+      
+     if (version_compare(VERSION, '4', '>=')) {
+        $this->load->model('extension/pro_email/tool/pro_email');
+        $this->model_extension_pro_email_tool_pro_email->generate($email_params);
+      } else {
+        $this->load->model('tool/pro_email');
+        $this->model_tool_pro_email->generate($email_params);
+      }
+			]]></add>
+		</operation>
+	</file>
+  
+  <file path="admin/controller/mail/return.php" error="skip" v="3">
+		<operation error="skip">
+			<search position="replace"><![CDATA[$mail->send();]]></search>
+			<add position="replace"><![CDATA[
+			/*
+				$mail->send();
+        */
+  
+      
+      $order_id = $return_info['order_id'];
+ 
+      $this->load->model('sale/order');
+
+      if (isset($return_info['order_id'])) {
+        $order_info = $this->model_sale_order->getOrder($return_info['order_id']);
+      } else if (isset($return_query->row['order_id'])) {
+        $order_info = $this->model_sale_order->getOrder($return_query->row['order_id']);
+      } else {
+        $order_info = false;
+      }
+      
+      /*
+      if (isset($return_info['customer_id'])) {
+        $store_query = $this->db->query("SELECT store_id FROM `" . DB_PREFIX . "customer` WHERE customer_id = '" . (int)$return_info['customer_id'] . "'")->row;
+      } else if (isset($return_query->row['customer_id'])) {
+        $store_query = $this->db->query("SELECT store_id FROM `" . DB_PREFIX . "customer` WHERE customer_id = '" . (int)$return_query->row['customer_id'] . "'")->row;
+      }
+      */
+      
+      if (isset($return_info['return_status'])) {
+        $return_status = $return_info['return_status'];
+      } else if (isset($return_query->row['status'])) {
+        $return_status = $return_query->row['status'];
+      } else if (isset($return_status_id)) {
+        $return_status = $return_status_id;
+      }
+      
+      $email_params = array(
+        'type' => 'order.return',
+        'mail' => $mail,
+        'store_id' => isset($order_info['store_id']) ? $order_info['store_id'] : 0,
+        'order_info' => $order_info,
+        'data' => array(
+          'return_id' => $return_id,
+          'order_status' => $return_status,
+          'return_status' => $return_status,
+          'message' => $data['comment'],
+         ),
+        'conditions' => array(
+          'message' => !empty($data['comment']),
+         ),
+      );
+      
+     if (version_compare(VERSION, '4', '>=')) {
+        $this->load->model('extension/pro_email/tool/pro_email');
+        $this->model_extension_pro_email_tool_pro_email->generate($email_params);
+      } else {
+        $this->load->model('tool/pro_email');
+        $this->model_tool_pro_email->generate($email_params);
+      }
+			]]></add>
+		</operation>
+	</file>
+  
+  <file path="catalog/controller/mail/register.php" error="skip" v="3">
+		<operation error="skip">
+			<search position="replace" index="1"><![CDATA[$mail->send();]]></search>
+			<add position="replace" index="1"><![CDATA[
+			/*
+				$mail->send();
+        */
+  
+            
+      //$this->load->model('account/customer');
+      //$customer = $this->model_account_customer->getCustomerByEmail($args[0]['email']);
+      $customer = $this->db->query("SELECT * FROM " . DB_PREFIX . "customer WHERE LOWER(email) = '" . $this->db->escape(mb_strtolower($args[0]['email'])) . "'")->row;
+      
+      $email_params = array(
+        'type' => 'customer.register',
+        'mail' => $mail,
+        'data' => $data,
+        'customer_id' => isset($customer['customer_id']) ? $customer['customer_id'] : false,
+        'conditions' => array('approval' => isset($customer_group_info['approval']) ? $customer_group_info['approval'] : false),
+      );
+      
+     if (version_compare(VERSION, '4', '>=')) {
+        $this->load->model('extension/pro_email/tool/pro_email');
+        $this->model_extension_pro_email_tool_pro_email->generate($email_params);
+      } else {
+        $this->load->model('tool/pro_email');
+        $this->model_tool_pro_email->generate($email_params);
+      }
+			]]></add>
+		</operation>
+    
+    <operation error="skip">
+			<search position="replace" index="2"><![CDATA[$mail->send();]]></search>
+			<add position="replace" index="2"><![CDATA[
+			/*
+				$mail->send();
+        */
+  
+            
+      //$this->load->model('account/customer');
+      //$customer = $this->model_account_customer->getCustomerByEmail($args[0]['email']);
+      $customer = $this->db->query("SELECT * FROM " . DB_PREFIX . "customer WHERE LOWER(email) = '" . $this->db->escape(mb_strtolower($args[0]['email'])) . "'")->row;
+      
+      $email_params = array(
+        'type' => 'admin.customer.register',
+        'mail' => $mail,
+        'reply_to' => $data['email'],
+        'customer_id' => isset($customer['customer_id']) ? $customer['customer_id'] : false,
+        'data' => array(),
+      );
+      
+     if (version_compare(VERSION, '4', '>=')) {
+        $this->load->model('extension/pro_email/tool/pro_email');
+        $this->model_extension_pro_email_tool_pro_email->generate($email_params);
+      } else {
+        $this->load->model('tool/pro_email');
+        $this->model_tool_pro_email->generate($email_params);
+      }
+			]]></add>
+		</operation>
+	</file>
+  
+  <file path="catalog/model/account/customer.php">
+		<operation error="skip">
+			<search position="replace" index="1"><![CDATA[$mail->send();]]></search>
+			<add position="replace" index="1"><![CDATA[
+			/*
+				$mail->send();
+        */
+  
+      
+      $email_params = array(
+        'type' => 'customer.register',
+        'mail' => $mail,
+        'data' => $data,
+        'customer_id' => isset($customer_id) ? $customer_id : false,
+        'conditions' => array('approval' => isset($customer_group_info['approval']) ? $customer_group_info['approval'] : false),
+      );
+      
+     if (version_compare(VERSION, '4', '>=')) {
+        $this->load->model('extension/pro_email/tool/pro_email');
+        $this->model_extension_pro_email_tool_pro_email->generate($email_params);
+      } else {
+        $this->load->model('tool/pro_email');
+        $this->model_tool_pro_email->generate($email_params);
+      }
+			]]></add>
+		</operation>
+    
+    <operation error="skip">
+			<search position="replace" index="2"><![CDATA[$mail->send();]]></search>
+			<add position="replace" index="2"><![CDATA[
+			/*
+				$mail->send();
+        */
+  
+      
+      $email_params = array(
+        'type' => 'admin.customer.register',
+        'mail' => $mail,
+        'reply_to' => $data['email'],
+        'customer_id' => isset($customer_id) ? $customer_id : false,
+        'data' => array(),
+      );
+      
+     if (version_compare(VERSION, '4', '>=')) {
+        $this->load->model('extension/pro_email/tool/pro_email');
+        $this->model_extension_pro_email_tool_pro_email->generate($email_params);
+      } else {
+        $this->load->model('tool/pro_email');
+        $this->model_tool_pro_email->generate($email_params);
+      }
+			]]></add>
+		</operation>
+	</file>
+  
+  <file path="admin/model/sale/customer.php" error="skip" v="1.5">
+		<operation>
+			<search position="replace" index="1"><![CDATA[$mail->send();]]></search>
+			<add position="replace" index="1"><![CDATA[
+			/*
+				$mail->send();
+        */
+  
+      
+      $email_params = array(
+        'type' => 'customer.approve',
+        'mail' => $mail,
+        'store_id' => isset($store_info['store_id']) ? $store_info['store_id'] : 0,
+        'customer_id' => isset($customer_info['customer_id']) ? $customer_info['customer_id'] : false,
+        'data' => array(),
+      );
+      
+     if (version_compare(VERSION, '4', '>=')) {
+        $this->load->model('extension/pro_email/tool/pro_email');
+        $this->model_extension_pro_email_tool_pro_email->generate($email_params);
+      } else {
+        $this->load->model('tool/pro_email');
+        $this->model_tool_pro_email->generate($email_params);
+      }
+			]]></add>
+		</operation>
+    
+		<operation>
+			<search position="replace" index="2"><![CDATA[$mail->send();]]></search>
+			<add position="replace" index="2"><![CDATA[
+			/*
+				$mail->send();
+        */
+  
+      
+      $email_params = array(
+        'type' => 'customer.credit',
+        'mail' => $mail,
+        'store_id' => isset($store_info['store_id']) ? $store_info['store_id'] : 0,
+        'data' => array(
+          'firstname' => $customer_info['firstname'],
+          'amount' => $this->currency->format($amount, $this->config->get('config_currency')),
+          'total' => $this->currency->format($this->getTransactionTotal($customer_id)),
+         ),
+      );
+      
+     if (version_compare(VERSION, '4', '>=')) {
+        $this->load->model('extension/pro_email/tool/pro_email');
+        $this->model_extension_pro_email_tool_pro_email->generate($email_params);
+      } else {
+        $this->load->model('tool/pro_email');
+        $this->model_tool_pro_email->generate($email_params);
+      }
+			]]></add>
+		</operation>
+    
+    <operation>
+			<search position="replace" index="3"><![CDATA[$mail->send();]]></search>
+			<add position="replace" index="3"><![CDATA[
+			/*
+				$mail->send();
+        */
+  
+      
+      $email_params = array(
+        'type' => 'customer.reward',
+        'mail' => $mail,
+        'store_id' => isset($store_info['store_id']) ? $store_info['store_id'] : 0,
+        'customer_id' => isset($customer_info['customer_id']) ? $customer_info['customer_id'] : false,
+        'data' => array(
+          'amount' => $points,
+          'total' => $this->getRewardTotal($customer_id),
+         ),
+      );
+      
+     if (version_compare(VERSION, '4', '>=')) {
+        $this->load->model('extension/pro_email/tool/pro_email');
+        $this->model_extension_pro_email_tool_pro_email->generate($email_params);
+      } else {
+        $this->load->model('tool/pro_email');
+        $this->model_tool_pro_email->generate($email_params);
+      }
+			]]></add>
+		</operation>
+	</file>
+  
+  <file path="admin/controller/mail/reward.php" error="skip" v="3">
+  
+    <operation error="skip">
+			<search position="replace"><![CDATA[$mail->send();]]></search>
+			<add position="replace"><![CDATA[
+			/*
+				$mail->send();
+        */
+      
+      if (!empty($order_id)) {
+        $this->load->model('sale/order');
+        $order_info = $this->model_sale_order->getOrder($order_id);
+        $store_info = $this->model_setting_store->getStore($order_info['store_id']);
+      }
+  
+      
+      $email_params = array(
+        'type' => 'customer.reward',
+        'mail' => $mail,
+        'order_id' => $order_id ? $order_id : '',
+        'store_id' => isset($store_info['store_id']) ? $store_info['store_id'] : 0,
+        'customer_id' => isset($customer_info['customer_id']) ? $customer_info['customer_id'] : false,
+        'data' => array(
+          'amount' => $points,
+          'total' => $this->model_customer_customer->getRewardTotal($customer_id),
+         ),
+      );
+      
+     if (version_compare(VERSION, '4', '>=')) {
+        $this->load->model('extension/pro_email/tool/pro_email');
+        $this->model_extension_pro_email_tool_pro_email->generate($email_params);
+      } else {
+        $this->load->model('tool/pro_email');
+        $this->model_tool_pro_email->generate($email_params);
+      }
+			]]></add>
+		</operation>
+    
+  </file>
+  
+  <file path="catalog/controller/mail/transaction.php" error="skip" v="3">
+  
+    <operation error="skip">
+			<search position="replace" index="1"><![CDATA[$mail->send();]]></search>
+			<add position="replace" index="1"><![CDATA[
+			/*
+				$mail->send();
+        */
+  
+      
+      $email_params = array(
+        'type' => 'customer.transaction',
+        'mail' => $mail,
+        'store_id' => isset($store_info['store_id']) ? $store_info['store_id'] : 0,
+        'customer_id' => isset($customer_info['customer_id']) ? $customer_info['customer_id'] : false,
+        'data' => array(
+          'amount' => $data['text_received'],
+          'total' => $data['text_total'],
+         ),
+      );
+      
+     if (version_compare(VERSION, '4', '>=')) {
+        $this->load->model('extension/pro_email/tool/pro_email');
+        $this->model_extension_pro_email_tool_pro_email->generate($email_params);
+      } else {
+        $this->load->model('tool/pro_email');
+        $this->model_tool_pro_email->generate($email_params);
+      }
+			]]></add>
+		</operation>
+    
+  </file>
+  
+  <file path="admin/controller/mail/transaction.php" error="skip" v="3">
+  
+    <operation error="skip">
+			<search position="replace" index="1"><![CDATA[$mail->send();]]></search>
+			<add position="replace" index="1"><![CDATA[
+			/*
+				$mail->send();
+        */
+  
+      
+      $email_params = array(
+        'type' => 'customer.credit',
+        'mail' => $mail,
+        'store_id' => isset($store_info['store_id']) ? $store_info['store_id'] : 0,
+        'customer_id' => isset($customer_info['customer_id']) ? $customer_info['customer_id'] : false,
+        'data' => array(
+          'amount' => $this->currency->format($amount, $this->config->get('config_currency')),
+          'total' => $this->currency->format($this->model_customer_customer->getTransactionTotal($customer_id), $this->config->get('config_currency')),
+         ),
+      );
+      
+     if (version_compare(VERSION, '4', '>=')) {
+        $this->load->model('extension/pro_email/tool/pro_email');
+        $this->model_extension_pro_email_tool_pro_email->generate($email_params);
+      } else {
+        $this->load->model('tool/pro_email');
+        $this->model_tool_pro_email->generate($email_params);
+      }
+			]]></add>
+		</operation>
+    
+  </file>
+  
+  <file path="admin/controller/mail/customer.php" error="skip" v="3">
+		<operation error="skip">
+			<search position="replace" index="1"><![CDATA[$mail->send();]]></search>
+			<add position="replace" index="1"><![CDATA[
+			/*
+				$mail->send();
+        */
+  
+      
+      $email_params = array(
+        'type' => 'customer.approve',
+        'lang' => $customer_info['language_id'],
+        'mail' => $mail,
+        'store_id' => isset($store_info['store_id']) ? $store_info['store_id'] : 0,
+        'customer_id' => isset($customer_info['customer_id']) ? $customer_info['customer_id'] : false,
+        'data' => array(),
+      );
+      
+     if (version_compare(VERSION, '4', '>=')) {
+        $this->load->model('extension/pro_email/tool/pro_email');
+        $this->model_extension_pro_email_tool_pro_email->generate($email_params);
+      } else {
+        $this->load->model('tool/pro_email');
+        $this->model_tool_pro_email->generate($email_params);
+      }
+			]]></add>
+		</operation>
+    
+    <operation error="skip">
+			<search position="replace" index="2"><![CDATA[$mail->send();]]></search>
+			<add position="replace" index="2"><![CDATA[
+			/*
+				$mail->send();
+        */
+  
+      
+      $email_params = array(
+        'type' => 'customer.deny',
+        'mail' => $mail,
+        'store_id' => isset($store_info['store_id']) ? $store_info['store_id'] : 0,
+        'customer_id' => isset($customer_info['customer_id']) ? $customer_info['customer_id'] : false,
+        'data' => array(),
+      );
+      
+     if (version_compare(VERSION, '4', '>=')) {
+        $this->load->model('extension/pro_email/tool/pro_email');
+        $this->model_extension_pro_email_tool_pro_email->generate($email_params);
+      } else {
+        $this->load->model('tool/pro_email');
+        $this->model_tool_pro_email->generate($email_params);
+      }
+			]]></add>
+		</operation>
+	</file>
+  
+  <file path="admin/model/customer/customer.php" error="skip" v="2.x">
+		<operation error="skip">
+			<search position="replace" index="1"><![CDATA[$mail->send();]]></search>
+			<add position="replace" index="1"><![CDATA[
+			/*
+				$mail->send();
+        */
+  
+      
+      $email_params = array(
+        'type' => 'customer.approve',
+        'lang' => $customer_info['language_id'],
+        'mail' => $mail,
+        'store_id' => isset($store_info['store_id']) ? $store_info['store_id'] : 0,
+        'customer_id' => isset($customer_info['customer_id']) ? $customer_info['customer_id'] : false,
+        'data' => array(),
+      );
+      
+     if (version_compare(VERSION, '4', '>=')) {
+        $this->load->model('extension/pro_email/tool/pro_email');
+        $this->model_extension_pro_email_tool_pro_email->generate($email_params);
+      } else {
+        $this->load->model('tool/pro_email');
+        $this->model_tool_pro_email->generate($email_params);
+      }
+			]]></add>
+		</operation>
+    
+    <operation error="skip">
+			<search position="replace" index="2"><![CDATA[$mail->send();]]></search>
+			<add position="replace" index="2"><![CDATA[
+			/*
+				$mail->send();
+        */
+  
+      
+      $email_params = array(
+        'type' => 'customer.credit',
+        'mail' => $mail,
+        'store_id' => isset($store_info['store_id']) ? $store_info['store_id'] : 0,
+        'customer_id' => isset($customer_info['customer_id']) ? $customer_info['customer_id'] : false,
+        'data' => array(
+          'amount' => $this->currency->format($amount, $this->config->get('config_currency')),
+          'total' => $this->currency->format($this->getTransactionTotal($customer_id)),
+         ),
+      );
+      
+     if (version_compare(VERSION, '4', '>=')) {
+        $this->load->model('extension/pro_email/tool/pro_email');
+        $this->model_extension_pro_email_tool_pro_email->generate($email_params);
+      } else {
+        $this->load->model('tool/pro_email');
+        $this->model_tool_pro_email->generate($email_params);
+      }
+			]]></add>
+		</operation>
+    
+    <operation error="skip">
+			<search position="replace" index="3"><![CDATA[$mail->send();]]></search>
+			<add position="replace" index="3"><![CDATA[
+			/*
+				$mail->send();
+        */
+  
+      
+      $email_params = array(
+        'type' => 'customer.reward',
+        'mail' => $mail,
+        'store_id' => isset($store_info['store_id']) ? $store_info['store_id'] : 0,
+        'customer_id' => isset($customer_info['customer_id']) ? $customer_info['customer_id'] : false,
+        'data' => array(
+          'amount' => $points,
+          'total' => $this->getRewardTotal($customer_id),
+         ),
+      );
+      
+     if (version_compare(VERSION, '4', '>=')) {
+        $this->load->model('extension/pro_email/tool/pro_email');
+        $this->model_extension_pro_email_tool_pro_email->generate($email_params);
+      } else {
+        $this->load->model('tool/pro_email');
+        $this->model_tool_pro_email->generate($email_params);
+      }
+			]]></add>
+		</operation>
+	</file>
+  
+  <file path="catalog/controller/account/forgotten.php">
+		<operation error="skip">
+			<search position="replace"><![CDATA[$mail->send();]]></search>
+			<add position="replace"><![CDATA[
+			/*
+				$mail->send();
+        */
+  
+      
+      $email_params = array(
+        'type' => 'customer.forgotten',
+        'mail' => $mail,
+        'data' => array(
+          'password' => !empty($password) ? $password : '',
+          'reset_link' => !empty($code) ? $this->url->link('account/reset', 'code=' . $code, true) : ''),
+      );
+      
+     if (version_compare(VERSION, '4', '>=')) {
+        $this->load->model('extension/pro_email/tool/pro_email');
+        $this->model_extension_pro_email_tool_pro_email->generate($email_params);
+      } else {
+        $this->load->model('tool/pro_email');
+        $this->model_tool_pro_email->generate($email_params);
+      }
+			]]></add>
+		</operation>
+	</file>
+  
+  <file path="catalog/controller/mail/affiliate.php" v="3" error="skip">
+    <operation>
+     <search position="replace" index="1"><![CDATA[$mail->send();]]></search>
+     <add position="replace" index="1"><![CDATA[
+     /*
+				$mail->send();
+        */
+    
+        
+        $email_params = array(
+          'type' => 'affiliate.register',
+          'mail' => $mail,
+          'data' => $data,
+          'conditions' => array('approval' => $this->config->get('config_affiliate_approval')),
+        );
+        
+       if (version_compare(VERSION, '4', '>=')) {
+        $this->load->model('extension/pro_email/tool/pro_email');
+        $this->model_extension_pro_email_tool_pro_email->generate($email_params);
+      } else {
+        $this->load->model('tool/pro_email');
+        $this->model_tool_pro_email->generate($email_params);
+      }
+     ]]></add>
+    </operation>
+      
+      <operation error="skip">
+     <search position="replace" index="2"><![CDATA[$mail->send();]]></search>
+     <add position="replace" index="2"><![CDATA[
+     /*
+				$mail->send();
+        */
+    
+        
+        $email_params = array(
+          'type' => 'admin.affiliate.register',
+          'mail' => $mail,
+          'reply_to' => $data['email'],
+          'affiliate_id' => isset($affiliate_id) ? $affiliate_id : false,
+          'data' => array(
+              'firstname' => $data['firstname'],
+              'lastname' => $data['lastname'],
+              'company' => $data['company'],
+              'website' => $data['website'],
+              'email' => $data['email'],
+              'telephone' => $data['telephone'],
+          ),
+        );
+        
+       if (version_compare(VERSION, '4', '>=')) {
+        $this->load->model('extension/pro_email/tool/pro_email');
+        $this->model_extension_pro_email_tool_pro_email->generate($email_params);
+      } else {
+        $this->load->model('tool/pro_email');
+        $this->model_tool_pro_email->generate($email_params);
+      }
+     ]]></add>
+    </operation>
+   </file>
+  
+  <file path="catalog/model/affiliate/affiliate.php" v="2" error="skip">
+		<operation>
+			<search position="replace" index="1"><![CDATA[$mail->send();]]></search>
+			<add position="replace" index="1"><![CDATA[
+			/*
+				$mail->send();
+        */
+  
+      
+      $email_params = array(
+        'type' => 'affiliate.register',
+        'mail' => $mail,
+        'data' => $data,
+        'conditions' => array('approval' => $this->config->get('config_affiliate_approval')),
+      );
+      
+     if (version_compare(VERSION, '4', '>=')) {
+        $this->load->model('extension/pro_email/tool/pro_email');
+        $this->model_extension_pro_email_tool_pro_email->generate($email_params);
+      } else {
+        $this->load->model('tool/pro_email');
+        $this->model_tool_pro_email->generate($email_params);
+      }
+			]]></add>
+		</operation>
+    
+    <operation error="skip">
+			<search position="replace" index="2"><![CDATA[$mail->send();]]></search>
+			<add position="replace" index="2"><![CDATA[
+			/*
+				$mail->send();
+        */
+  
+      
+      $email_params = array(
+        'type' => 'admin.affiliate.register',
+        'mail' => $mail,
+        'reply_to' => $data['email'],
+        'affiliate_id' => isset($affiliate_id) ? $affiliate_id : false,
+        'data' => array(),
+      );
+      
+     if (version_compare(VERSION, '4', '>=')) {
+        $this->load->model('extension/pro_email/tool/pro_email');
+        $this->model_extension_pro_email_tool_pro_email->generate($email_params);
+      } else {
+        $this->load->model('tool/pro_email');
+        $this->model_tool_pro_email->generate($email_params);
+      }
+			]]></add>
+		</operation>
+	</file>
+  
+  <file path="admin/model/sale/affiliate.php" error="skip" v="1.5">
+		<operation>
+			<search position="replace" index="1"><![CDATA[$mail->send();]]></search>
+			<add position="replace" index="1"><![CDATA[
+			/*
+				$mail->send();
+        */
+  
+      
+      $email_params = array(
+        'type' => 'affiliate.approve',
+        'mail' => $mail,
+        'data' => array(
+          'firstname' => $affiliate_info['firstname'],
+         ),
+      );
+      
+     if (version_compare(VERSION, '4', '>=')) {
+        $this->load->model('extension/pro_email/tool/pro_email');
+        $this->model_extension_pro_email_tool_pro_email->generate($email_params);
+      } else {
+        $this->load->model('tool/pro_email');
+        $this->model_tool_pro_email->generate($email_params);
+      }
+			]]></add>
+		</operation>
+    
+		<operation>
+			<search position="replace" index="2"><![CDATA[$mail->send();]]></search>
+			<add position="replace" index="2"><![CDATA[
+			/*
+				$mail->send();
+        */
+  
+      
+      $email_params = array(
+        'type' => 'affiliate.transaction',
+        'mail' => $mail,
+        'data' => array(
+          'firstname' => $affiliate_info['firstname'],
+          'amount' => $this->currency->format($amount, $this->config->get('config_currency')),
+          'total' => $this->currency->format($this->getTransactionTotal($affiliate_id), $this->config->get('config_currency')),
+         ),
+      );
+      
+     if (version_compare(VERSION, '4', '>=')) {
+        $this->load->model('extension/pro_email/tool/pro_email');
+        $this->model_extension_pro_email_tool_pro_email->generate($email_params);
+      } else {
+        $this->load->model('tool/pro_email');
+        $this->model_tool_pro_email->generate($email_params);
+      }
+			]]></add>
+		</operation>
+	</file>
+  
+  <file path="admin/controller/mail/affiliate.php" error="skip" v="3">
+		<operation>
+			<search position="replace" index="1"><![CDATA[$mail->send();]]></search>
+			<add position="replace" index="1"><![CDATA[
+			/*
+				$mail->send();
+        */
+  
+      
+      $email_params = array(
+        'type' => 'affiliate.approve',
+        'mail' => $mail,
+        'data' => array(
+          'firstname' => $customer_info['firstname'],
+         ),
+      );
+      
+     if (version_compare(VERSION, '4', '>=')) {
+        $this->load->model('extension/pro_email/tool/pro_email');
+        $this->model_extension_pro_email_tool_pro_email->generate($email_params);
+      } else {
+        $this->load->model('tool/pro_email');
+        $this->model_tool_pro_email->generate($email_params);
+      }
+			]]></add>
+		</operation>
+    
+    <operation>
+			<search position="replace" index="2"><![CDATA[$mail->send();]]></search>
+			<add position="replace" index="2"><![CDATA[
+			/*
+				$mail->send();
+        */
+  
+      
+      $email_params = array(
+        'type' => 'affiliate.deny',
+        'mail' => $mail,
+        'data' => array(
+          'firstname' => $customer_info['firstname'],
+         ),
+      );
+      
+     if (version_compare(VERSION, '4', '>=')) {
+        $this->load->model('extension/pro_email/tool/pro_email');
+        $this->model_extension_pro_email_tool_pro_email->generate($email_params);
+      } else {
+        $this->load->model('tool/pro_email');
+        $this->model_tool_pro_email->generate($email_params);
+      }
+			]]></add>
+		</operation>
+	</file>
+  
+  <file path="admin/model/marketing/affiliate.php" error="skip" v="2.x">
+		<operation>
+			<search position="replace" index="1"><![CDATA[$mail->send();]]></search>
+			<add position="replace" index="1"><![CDATA[
+			/*
+				$mail->send();
+        */
+  
+      
+      $email_params = array(
+        'type' => 'affiliate.approve',
+        'mail' => $mail,
+        'data' => array(
+          'firstname' => $affiliate_info['firstname'],
+         ),
+      );
+      
+     if (version_compare(VERSION, '4', '>=')) {
+        $this->load->model('extension/pro_email/tool/pro_email');
+        $this->model_extension_pro_email_tool_pro_email->generate($email_params);
+      } else {
+        $this->load->model('tool/pro_email');
+        $this->model_tool_pro_email->generate($email_params);
+      }
+			]]></add>
+		</operation>
+    
+    <operation>
+			<search position="replace" index="2"><![CDATA[$mail->send();]]></search>
+			<add position="replace" index="2"><![CDATA[
+			/*
+				$mail->send();
+        */
+  
+      
+      $email_params = array(
+        'type' => 'affiliate.transaction',
+        'mail' => $mail,
+        'data' => array(
+          'firstname' => $affiliate_info['firstname'],
+          'amount' => $this->currency->format($amount, $this->config->get('config_currency')),
+          'total' => $this->currency->format($this->getTransactionTotal($affiliate_id), $this->config->get('config_currency')),
+         ),
+      );
+      
+     if (version_compare(VERSION, '4', '>=')) {
+        $this->load->model('extension/pro_email/tool/pro_email');
+        $this->model_extension_pro_email_tool_pro_email->generate($email_params);
+      } else {
+        $this->load->model('tool/pro_email');
+        $this->model_tool_pro_email->generate($email_params);
+      }
+			]]></add>
+		</operation>
+	</file>
+  
+  <!--file path="admin/controller/mail/forgotten.php" error="skip" v="3">
+		<operation>
+			<search position="replace"><![CDATA[$mail->send();]]></search>
+			<add position="replace"><![CDATA[
+			/*
+				$mail->send();
+        */
+  
+      
+      $email_params = array(
+        'type' => 'admin.forgotten',
+        'mail' => $mail,
+        'data' => array(
+          'password' => !empty($password) ? $password : '',
+          'reset_link' => !empty($code) ? $this->url->link('account/reset', 'code=' . $code, true) : ''),
+      );
+      
+     if (version_compare(VERSION, '4', '>=')) {
+        $this->load->model('extension/pro_email/tool/pro_email');
+        $this->model_extension_pro_email_tool_pro_email->generate($email_params);
+      } else {
+        $this->load->model('tool/pro_email');
+        $this->model_tool_pro_email->generate($email_params);
+      }
+			]]></add>
+		</operation>
+	</file-->
+  
+  <file path="catalog/controller/mail/forgotten.php" error="skip" v="3">
+		<operation>
+			<search position="replace"><![CDATA[$mail->send();]]></search>
+			<add position="replace"><![CDATA[
+			/*
+				$mail->send();
+        */
+  
+      
+      if (!isset($code)) {
+        $code = $args[1];
+      }
+      
+      $resetLink = '';
+      
+      if (version_compare(VERSION, '4', '>=')) {
+        $resetLink = $data['reset'];
+      } else if (!empty($code)) {
+        $resetLink = $this->url->link('account/reset', 'code=' . $code, true);
+      }
+      
+      $email_params = array(
+        'type' => 'customer.forgotten',
+        'mail' => $mail,
+        'data' => array(
+          'password' => !empty($password) ? $password : '',
+          'reset_link' => $resetLink,
+        )
+      );
+      
+     if (version_compare(VERSION, '4', '>=')) {
+        $this->load->model('extension/pro_email/tool/pro_email');
+        $this->model_extension_pro_email_tool_pro_email->generate($email_params);
+      } else {
+        $this->load->model('tool/pro_email');
+        $this->model_tool_pro_email->generate($email_params);
+      }
+			]]></add>
+		</operation>
+	</file>
+  
+  <file path="catalog/controller/affiliate/forgotten.php" error="skip" v="2">
+		<operation error="skip">
+			<search position="replace"><![CDATA[$mail->send();]]></search>
+			<add position="replace"><![CDATA[
+			/*
+				$mail->send();
+        */
+  
+      
+      $email_params = array(
+        'type' => 'affiliate.forgotten',
+        'mail' => $mail,
+        'data' => array(
+          'password' => !empty($password) ? $password : '',
+          'reset_link' => !empty($code) ? $this->url->link('account/reset', 'code=' . $code, true) : ''),
+      );
+      
+     if (version_compare(VERSION, '4', '>=')) {
+        $this->load->model('extension/pro_email/tool/pro_email');
+        $this->model_extension_pro_email_tool_pro_email->generate($email_params);
+      } else {
+        $this->load->model('tool/pro_email');
+        $this->model_tool_pro_email->generate($email_params);
+      }
+			]]></add>
+		</operation>
+	</file>
+  
+  <file path="catalog/model/checkout/voucher.php" error="skip">
+		<operation error="skip">
+			<search position="replace"><![CDATA[$mail->send();]]></search>
+			<add position="replace"><![CDATA[
+			/*
+				$mail->send();
+        */
+  
+      
+      if (isset($voucher)) {
+        $voucher_info = $voucher;
+      }
+      
+      if (isset($template->data)) {
+        $data = $template->data;
+      }
+      
+      $email_params = array(
+        'type' => 'customer.voucher',
+        'mail' => $mail,
+        'data' => array(
+          'image' => '<img src="'.$data['image'].'" alt="" class="center"/>',
+          'message' => $data['message'],
+          'amount' => $this->currency->format($voucher_info['amount'], $order_info['currency_code'], $order_info['currency_value']),
+          'from' => $voucher_info['from_name'],
+          'code' => $voucher_info['code'],
+         ),
+        'conditions' => array(
+          'image' => $data['image'],
+          'message' => nl2br($voucher_info['message']),
+         ),
+      );
+      
+     if (version_compare(VERSION, '4', '>=')) {
+        $this->load->model('extension/pro_email/tool/pro_email');
+        $this->model_extension_pro_email_tool_pro_email->generate($email_params);
+      } else {
+        $this->load->model('tool/pro_email');
+        $this->model_tool_pro_email->generate($email_params);
+      }
+			]]></add>
+		</operation>
+	</file>
+  
+  <file path="catalog/controller/total/voucher.php" error="skip">
+    <operation error="skip">
+     <search position="replace"><![CDATA[$mail->send();]]></search>
+     <add position="replace"><![CDATA[
+     /*
+          $mail->send();
+          */
+    
+        
+        if (isset($voucher)) {
+          $voucher_info = $voucher;
+        }
+        
+        $email_params = array(
+          'type' => 'customer.voucher',
+          'mail' => $mail,
+          'data' => array(
+            'image' => '<img src="'.$data['image'].'" alt="" class="center"/>',
+            'message' => $data['message'],
+            'amount' => $this->currency->format($voucher_info['amount'], $order_info['currency_code'], $order_info['currency_value']),
+            'from' => $voucher_info['from_name'],
+            'code' => $voucher_info['code'],
+           ),
+          'conditions' => array(
+            'image' => $data['image'],
+            'message' => nl2br($voucher_info['message']),
+           ),
+        );
+        
+       if (version_compare(VERSION, '4', '>=')) {
+        $this->load->model('extension/pro_email/tool/pro_email');
+        $this->model_extension_pro_email_tool_pro_email->generate($email_params);
+      } else {
+        $this->load->model('tool/pro_email');
+        $this->model_tool_pro_email->generate($email_params);
+      }
+     ]]></add>
+    </operation>
+   </file>
+ 
+  <file path="catalog/controller/extension/total/voucher.php" error="skip">
+  <operation error="skip">
+   <search position="replace"><![CDATA[$mail->send();]]></search>
+   <add position="replace"><![CDATA[
+   /*
+				$mail->send();
+        */
+  
+      
+      if (isset($voucher)) {
+        $voucher_info = $voucher;
+      }
+      
+      $email_params = array(
+        'type' => 'customer.voucher',
+        'mail' => $mail,
+        'data' => array(
+          'image' => '<img src="'.$data['image'].'" alt="" class="center"/>',
+          'message' => $data['message'],
+          'amount' => $this->currency->format($voucher_info['amount'], $order_info['currency_code'], $order_info['currency_value']),
+          'from' => $voucher_info['from_name'],
+          'code' => $voucher_info['code'],
+         ),
+        'conditions' => array(
+          'image' => $data['image'],
+          'message' => nl2br($voucher_info['message']),
+         ),
+      );
+      
+     if (version_compare(VERSION, '4', '>=')) {
+        $this->load->model('extension/pro_email/tool/pro_email');
+        $this->model_extension_pro_email_tool_pro_email->generate($email_params);
+      } else {
+        $this->load->model('tool/pro_email');
+        $this->model_tool_pro_email->generate($email_params);
+      }
+   ]]></add>
+  </operation>
+ </file>
+  
+  <file path="admin/controller/sale/voucher.php" error="skip" v="3">
+    <operation error="skip">
+     <search position="replace"><![CDATA[$mail->send();]]></search>
+     <add position="replace"><![CDATA[
+        /*
+				$mail->send();
+        */
+    
+        
+        if (isset($voucher)) {
+          $voucher_info = $voucher;
+        }
+        
+        if (isset($template->data)) {
+          $data = $template->data;
+        }
+        
+        $email_params = array(
+          'type' => 'customer.voucher',
+          'mail' => $mail,
+          'data' => array(
+            'image' => '<img src="'.$data['image'].'" alt="" class="center"/>',
+            'message' => $data['message'],
+            'amount' => $this->currency->format($voucher_info['amount'], (!empty($order_info['currency_code']) ? $order_info['currency_code'] : $this->config->get('config_currency')), (!empty($order_info['currency_value']) ? $order_info['currency_value'] : $this->currency->getValue($this->config->get('config_currency')))),
+            'from' => $voucher_info['from_name'],
+            'code' => $voucher_info['code'],
+           ),
+          'conditions' => array(
+            'image' => $data['image'],
+            'message' => nl2br($voucher_info['message']),
+           ),
+        );
+        
+       if (version_compare(VERSION, '4', '>=')) {
+        $this->load->model('extension/pro_email/tool/pro_email');
+        $this->model_extension_pro_email_tool_pro_email->generate($email_params);
+      } else {
+        $this->load->model('tool/pro_email');
+        $this->model_tool_pro_email->generate($email_params);
+      }
+     ]]></add>
+    </operation>
+  </file>
+  
+  <file path="admin/controller/extension/total/voucher.php" error="skip">
+		<operation error="skip">
+			<search position="replace"><![CDATA[$mail->send();]]></search>
+			<add position="replace"><![CDATA[
+			/*
+				$mail->send();
+        */
+  
+      
+      if (isset($voucher)) {
+        $voucher_info = $voucher;
+      }
+      
+      $email_params = array(
+        'type' => 'customer.voucher',
+        'mail' => $mail,
+        'data' => array(
+          'image' => '<img src="'.$data['image'].'" alt="" class="center"/>',
+          'message' => $data['message'],
+          'amount' => $this->currency->format($voucher_info['amount'], $order_info['currency_code'], $order_info['currency_value']),
+          'from' => $voucher_info['from_name'],
+          'code' => $voucher_info['code'],
+         ),
+        'conditions' => array(
+          'image' => $data['image'],
+          'message' => nl2br($voucher_info['message']),
+         ),
+      );
+      
+     if (version_compare(VERSION, '4', '>=')) {
+        $this->load->model('extension/pro_email/tool/pro_email');
+        $this->model_extension_pro_email_tool_pro_email->generate($email_params);
+      } else {
+        $this->load->model('tool/pro_email');
+        $this->model_tool_pro_email->generate($email_params);
+      }
+			]]></add>
+		</operation>
+	</file>
+  
+  <file path="admin/model/sale/voucher.php" error="skip">
+		<operation error="skip">
+			<search position="replace"><![CDATA[$mail->send();]]></search>
+			<add position="replace"><![CDATA[
+			/*
+				$mail->send();
+        */
+  
+      
+      if (isset($voucher)) {
+        $voucher_info = $voucher;
+      }
+      
+      if (isset($template->data)) {
+        $data = $template->data;
+      }
+      
+      $email_params = array(
+        'type' => 'customer.voucher',
+        'mail' => $mail,
+        'data' => array(
+          'image' => '<img src="'.$data['image'].'" alt="" class="center"/>',
+          'message' => $data['message'],
+          'amount' => $this->currency->format($voucher_info['amount'], $order_info['currency_code'], $order_info['currency_value']),
+          'from' => $voucher_info['from_name'],
+          'code' => $voucher_info['code'],
+         ),
+        'conditions' => array(
+          'image' => $data['image'],
+          'message' => nl2br($voucher_info['message']),
+         ),
+      );
+      
+     if (version_compare(VERSION, '4', '>=')) {
+        $this->load->model('extension/pro_email/tool/pro_email');
+        $this->model_extension_pro_email_tool_pro_email->generate($email_params);
+      } else {
+        $this->load->model('tool/pro_email');
+        $this->model_tool_pro_email->generate($email_params);
+      }
+			]]></add>
+		</operation>
+	</file>
+  
+  <file path="admin/controller/sale/contact.php" error="skip" v="1.5">
+		<operation error="skip">
+			<search position="replace"><![CDATA[$mail->send();]]></search>
+			<add position="replace"><![CDATA[
+			/*
+				$mail->send();
+        */
+  
+      
+      $email_params = array(
+        'type' => 'sale.contact',
+        'mail' => $mail,
+        'data' => array(
+          'message' => $message,
+         ),
+      );
+      
+     if (version_compare(VERSION, '4', '>=')) {
+        $this->load->model('extension/pro_email/tool/pro_email');
+        $this->model_extension_pro_email_tool_pro_email->generate($email_params);
+      } else {
+        $this->load->model('tool/pro_email');
+        $this->model_tool_pro_email->generate($email_params);
+      }
+			]]></add>
+		</operation>
+	</file>
+  
+  <file path="admin/controller/marketing/contact.php" error="skip" v="2.x">
+		<operation error="skip">
+			<search position="after"><![CDATA[$emails = array();]]></search>
+			<add position="after"><![CDATA[
+			$customer_infos = array();
+			]]></add>
+		</operation>
+    
+    <operation error="skip">
+			<search position="after"><![CDATA[$emails[] = $customer_info['email'];]]></search>
+			<add position="after"><![CDATA[
+			$customer_infos[$customer_info['email']] = $customer_info;
+			]]></add>
+		</operation>
+    
+    <operation error="skip">
+			<search position="after"><![CDATA[$emails[] = $result['email'];]]></search>
+			<add position="after"><![CDATA[
+			$customer_infos[$result['email']] = $result;
+			]]></add>
+		</operation>
+    
+		<operation error="skip">
+			<search position="replace"><![CDATA[$mail->send();]]></search>
+			<add position="replace"><![CDATA[
+			/*
+				$mail->send();
+        */
+  
+      
+      $mailData = array();
+      
+      if (isset($customer_infos[$email])) {
+        $mailData = $customer_infos[$email];
+      }
+      
+      $mailData['message'] = $message;
+      
+      $email_params = array(
+        'type' => 'sale.contact',
+        'mail' => $mail,
+        'data' => $mailData,
+      );
+      
+      if (version_compare(VERSION, '4', '>=')) {
+        $this->load->model('extension/pro_email/tool/pro_email');
+        $this->model_extension_pro_email_tool_pro_email->generate($email_params);
+      } else {
+        $this->load->model('tool/pro_email');
+        $this->model_tool_pro_email->generate($email_params);
+      }
+			]]></add>
+		</operation>
+	</file>
+  
+  <file path="catalog/controller/information/contact.php">
+		<operation error="skip">
+			<search position="replace" index="1"><![CDATA[$mail->send();]]></search>
+			<add position="replace" index="1"><![CDATA[
+			/*
+				$mail->send();
+        */
+  
+      
+      $email_params = array(
+        'type' => 'admin.information.contact',
+        'mail' => $mail,
+        'reply_to' => $this->request->post['email'],
+        'data' => array(
+            'enquiry_name' => html_entity_decode($this->request->post['name'], ENT_QUOTES, 'UTF-8'),
+            'enquiry_mail' => html_entity_decode($this->request->post['email'], ENT_QUOTES, 'UTF-8'),
+            'enquiry_message' => nl2br(html_entity_decode($this->request->post['enquiry'], ENT_QUOTES, 'UTF-8')),
+          ),
+      );
+      
+     if (version_compare(VERSION, '4', '>=')) {
+        $this->load->model('extension/pro_email/tool/pro_email');
+        $this->model_extension_pro_email_tool_pro_email->generate($email_params);
+      } else {
+        $this->load->model('tool/pro_email');
+        $this->model_tool_pro_email->generate($email_params);
+      }
+			]]></add>
+		</operation>
+	</file>
+  
+  <file path="catalog/controller/journal3/mail.php" error="skip">
+  
+    <operation error="skip">
+     <search position="replace"><![CDATA[$mail->send();]]></search>
+     <add position="replace"><![CDATA[
+        /*
+				$mail->send();
+        */
+    
+                
+        if (!empty($data['reply_to'])) {
+          $email_params = array(
+            'type' => 'admin.information.contact',
+            'mail' => $mail,
+            //'content' => html_entity_decode($data['message'], ENT_QUOTES, 'UTF-8'), // force content
+            'data' => array(
+              'message' => html_entity_decode($data['message'], ENT_QUOTES, 'UTF-8'),
+              'enquiry_name' => html_entity_decode($data['subject'], ENT_QUOTES, 'UTF-8'),
+              'enquiry_mail' => '', // not available for journal
+              'enquiry_message' => html_entity_decode($data['message'], ENT_QUOTES, 'UTF-8'),
+            ),
+          );
+        } else {
+          $email_params = array(
+            //'type' => 'admin.information.contact',
+            'mail' => $mail,
+            'content' => html_entity_decode($data['message'], ENT_QUOTES, 'UTF-8'), // force content
+          );
+        }
+        
+       if (version_compare(VERSION, '4', '>=')) {
+        $this->load->model('extension/pro_email/tool/pro_email');
+        $this->model_extension_pro_email_tool_pro_email->generate($email_params);
+      } else {
+        $this->load->model('tool/pro_email');
+        $this->model_tool_pro_email->generate($email_params);
+      }
+     ]]></add>
+    </operation>
+    
+  </file>
+  
+	<file path="system/library/mail.php" error="skip">
+		<operation error="skip">
+			<search position="before"><![CDATA[function setTo(]]></search>
+			<add position="before"><![CDATA[
+			public function proEmailGetData($param) {
+        if (isset($this->{$param})) {
+          return $this->{$param};
+        }
+      }
+			]]></add>
+		</operation>
+	</file>
+  
+	<!-- Admin -->
+  
+  <file path="admin/controller/common/column_left.php" error="skip" v="3">
+  
+    <operation error="skip">
+      <search position="before"><![CDATA[if ($this->user->hasPermission('access', 'marketplace/event')) {]]></search>
+      <add position="before"><![CDATA[
+				$marketplace[] = array(
+					'name'	   => '<img style="vertical-align:text-top" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAACXBIWXMAAAsTAAALEwEAmpwYAAA7hGlUWHRYTUw6Y29tLmFkb2JlLnhtcAAAAAAAPD94cGFja2V0IGJlZ2luPSLvu78iIGlkPSJXNU0wTXBDZWhpSHpyZVN6TlRjemtjOWQiPz4KPHg6eG1wbWV0YSB4bWxuczp4PSJhZG9iZTpuczptZXRhLyIgeDp4bXB0az0iQWRvYmUgWE1QIENvcmUgNS41LWMwMTQgNzkuMTUxNDgxLCAyMDEzLzAzLzEzLTEyOjA5OjE1ICAgICAgICAiPgogICA8cmRmOlJERiB4bWxuczpyZGY9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkvMDIvMjItcmRmLXN5bnRheC1ucyMiPgogICAgICA8cmRmOkRlc2NyaXB0aW9uIHJkZjphYm91dD0iIgogICAgICAgICAgICB4bWxuczp4bXA9Imh0dHA6Ly9ucy5hZG9iZS5jb20veGFwLzEuMC8iCiAgICAgICAgICAgIHhtbG5zOmRjPSJodHRwOi8vcHVybC5vcmcvZGMvZWxlbWVudHMvMS4xLyIKICAgICAgICAgICAgeG1sbnM6cGhvdG9zaG9wPSJodHRwOi8vbnMuYWRvYmUuY29tL3Bob3Rvc2hvcC8xLjAvIgogICAgICAgICAgICB4bWxuczp4bXBNTT0iaHR0cDovL25zLmFkb2JlLmNvbS94YXAvMS4wL21tLyIKICAgICAgICAgICAgeG1sbnM6c3RFdnQ9Imh0dHA6Ly9ucy5hZG9iZS5jb20veGFwLzEuMC9zVHlwZS9SZXNvdXJjZUV2ZW50IyIKICAgICAgICAgICAgeG1sbnM6dGlmZj0iaHR0cDovL25zLmFkb2JlLmNvbS90aWZmLzEuMC8iCiAgICAgICAgICAgIHhtbG5zOmV4aWY9Imh0dHA6Ly9ucy5hZG9iZS5jb20vZXhpZi8xLjAvIj4KICAgICAgICAgPHhtcDpDcmVhdG9yVG9vbD5BZG9iZSBQaG90b3Nob3AgQ0MgKFdpbmRvd3MpPC94bXA6Q3JlYXRvclRvb2w+CiAgICAgICAgIDx4bXA6Q3JlYXRlRGF0ZT4yMDE1LTA0LTEzVDE5OjEwOjE4KzAyOjAwPC94bXA6Q3JlYXRlRGF0ZT4KICAgICAgICAgPHhtcDpNb2RpZnlEYXRlPjIwMTUtMDQtMTNUMTk6MTM6MzYrMDI6MDA8L3htcDpNb2RpZnlEYXRlPgogICAgICAgICA8eG1wOk1ldGFkYXRhRGF0ZT4yMDE1LTA0LTEzVDE5OjEzOjM2KzAyOjAwPC94bXA6TWV0YWRhdGFEYXRlPgogICAgICAgICA8ZGM6Zm9ybWF0PmltYWdlL3BuZzwvZGM6Zm9ybWF0PgogICAgICAgICA8cGhvdG9zaG9wOkNvbG9yTW9kZT4zPC9waG90b3Nob3A6Q29sb3JNb2RlPgogICAgICAgICA8eG1wTU06SW5zdGFuY2VJRD54bXAuaWlkOmEzNDBlMzNjLTM2YjYtNTM0Zi04NDk3LTU0NjY4YjQ4NGFhOTwveG1wTU06SW5zdGFuY2VJRD4KICAgICAgICAgPHhtcE1NOkRvY3VtZW50SUQ+eG1wLmRpZDowZGVmZmNmYi1jMWExLWUwNDYtYWZhNi02Mjg4YzJiYjgyMzg8L3htcE1NOkRvY3VtZW50SUQ+CiAgICAgICAgIDx4bXBNTTpPcmlnaW5hbERvY3VtZW50SUQ+eG1wLmRpZDowZGVmZmNmYi1jMWExLWUwNDYtYWZhNi02Mjg4YzJiYjgyMzg8L3htcE1NOk9yaWdpbmFsRG9jdW1lbnRJRD4KICAgICAgICAgPHhtcE1NOkhpc3Rvcnk+CiAgICAgICAgICAgIDxyZGY6U2VxPgogICAgICAgICAgICAgICA8cmRmOmxpIHJkZjpwYXJzZVR5cGU9IlJlc291cmNlIj4KICAgICAgICAgICAgICAgICAgPHN0RXZ0OmFjdGlvbj5jcmVhdGVkPC9zdEV2dDphY3Rpb24+CiAgICAgICAgICAgICAgICAgIDxzdEV2dDppbnN0YW5jZUlEPnhtcC5paWQ6MGRlZmZjZmItYzFhMS1lMDQ2LWFmYTYtNjI4OGMyYmI4MjM4PC9zdEV2dDppbnN0YW5jZUlEPgogICAgICAgICAgICAgICAgICA8c3RFdnQ6d2hlbj4yMDE1LTA0LTEzVDE5OjEwOjE4KzAyOjAwPC9zdEV2dDp3aGVuPgogICAgICAgICAgICAgICAgICA8c3RFdnQ6c29mdHdhcmVBZ2VudD5BZG9iZSBQaG90b3Nob3AgQ0MgKFdpbmRvd3MpPC9zdEV2dDpzb2Z0d2FyZUFnZW50PgogICAgICAgICAgICAgICA8L3JkZjpsaT4KICAgICAgICAgICAgICAgPHJkZjpsaSByZGY6cGFyc2VUeXBlPSJSZXNvdXJjZSI+CiAgICAgICAgICAgICAgICAgIDxzdEV2dDphY3Rpb24+c2F2ZWQ8L3N0RXZ0OmFjdGlvbj4KICAgICAgICAgICAgICAgICAgPHN0RXZ0Omluc3RhbmNlSUQ+eG1wLmlpZDpmNGQ1NjBlNC00NzNiLWE3NGYtOTI4Yy01YWNiZDhkNDkyNzA8L3N0RXZ0Omluc3RhbmNlSUQ+CiAgICAgICAgICAgICAgICAgIDxzdEV2dDp3aGVuPjIwMTUtMDQtMTNUMTk6MTI6MzIrMDI6MDA8L3N0RXZ0OndoZW4+CiAgICAgICAgICAgICAgICAgIDxzdEV2dDpzb2Z0d2FyZUFnZW50PkFkb2JlIFBob3Rvc2hvcCBDQyAoV2luZG93cyk8L3N0RXZ0OnNvZnR3YXJlQWdlbnQ+CiAgICAgICAgICAgICAgICAgIDxzdEV2dDpjaGFuZ2VkPi88L3N0RXZ0OmNoYW5nZWQ+CiAgICAgICAgICAgICAgIDwvcmRmOmxpPgogICAgICAgICAgICAgICA8cmRmOmxpIHJkZjpwYXJzZVR5cGU9IlJlc291cmNlIj4KICAgICAgICAgICAgICAgICAgPHN0RXZ0OmFjdGlvbj5zYXZlZDwvc3RFdnQ6YWN0aW9uPgogICAgICAgICAgICAgICAgICA8c3RFdnQ6aW5zdGFuY2VJRD54bXAuaWlkOmEzNDBlMzNjLTM2YjYtNTM0Zi04NDk3LTU0NjY4YjQ4NGFhOTwvc3RFdnQ6aW5zdGFuY2VJRD4KICAgICAgICAgICAgICAgICAgPHN0RXZ0OndoZW4+MjAxNS0wNC0xM1QxOToxMzozNiswMjowMDwvc3RFdnQ6d2hlbj4KICAgICAgICAgICAgICAgICAgPHN0RXZ0OnNvZnR3YXJlQWdlbnQ+QWRvYmUgUGhvdG9zaG9wIENDIChXaW5kb3dzKTwvc3RFdnQ6c29mdHdhcmVBZ2VudD4KICAgICAgICAgICAgICAgICAgPHN0RXZ0OmNoYW5nZWQ+Lzwvc3RFdnQ6Y2hhbmdlZD4KICAgICAgICAgICAgICAgPC9yZGY6bGk+CiAgICAgICAgICAgIDwvcmRmOlNlcT4KICAgICAgICAgPC94bXBNTTpIaXN0b3J5PgogICAgICAgICA8dGlmZjpPcmllbnRhdGlvbj4xPC90aWZmOk9yaWVudGF0aW9uPgogICAgICAgICA8dGlmZjpYUmVzb2x1dGlvbj43MjAwMDAvMTAwMDA8L3RpZmY6WFJlc29sdXRpb24+CiAgICAgICAgIDx0aWZmOllSZXNvbHV0aW9uPjcyMDAwMC8xMDAwMDwvdGlmZjpZUmVzb2x1dGlvbj4KICAgICAgICAgPHRpZmY6UmVzb2x1dGlvblVuaXQ+MjwvdGlmZjpSZXNvbHV0aW9uVW5pdD4KICAgICAgICAgPGV4aWY6Q29sb3JTcGFjZT42NTUzNTwvZXhpZjpDb2xvclNwYWNlPgogICAgICAgICA8ZXhpZjpQaXhlbFhEaW1lbnNpb24+MTY8L2V4aWY6UGl4ZWxYRGltZW5zaW9uPgogICAgICAgICA8ZXhpZjpQaXhlbFlEaW1lbnNpb24+MTY8L2V4aWY6UGl4ZWxZRGltZW5zaW9uPgogICAgICA8L3JkZjpEZXNjcmlwdGlvbj4KICAgPC9yZGY6UkRGPgo8L3g6eG1wbWV0YT4KICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAKPD94cGFja2V0IGVuZD0idyI/PkNYpA8AAAAgY0hSTQAAeiUAAICDAAD5/wAAgOkAAHUwAADqYAAAOpgAABdvkl/FRgAAAa9JREFUeNrEk89qU0EUxn/nzGR7S6mGgCAuXPoHS0xiS6sWRAXfyfsCPoBL30Fw4aK2mJCkScW9xeKfhaXSRpPem5s7My5ubJqFm3bhgY8Dw/m+M3O+MxJC4CKhXDDsi5evngPxOfmxBeLr165yf6X27zIBQeaO3rU6fPr8JVYA5z3b7R4B5oAIooqKFnmK7fYOzvnZDNYad0nTlK1Wl4nzTJzH+YDzAe89PgTCNG82O4xOEh6s1mcCHlipVxmdJLxv7xQk7/GhIPkQCMBWq8vx4BcPVxuo6kwgy3OCCLXqHX4cHNLs9PmdpAyTMaM0IxlnbDY77H/9zr3aMsZanC+eYAGSNCPLHVmec/PWDfr9D6TjMdXl2xhVersfOTj8yeONNRYXIkTg7/pYgGE6Pp1uFEU06lXanR6v37wFoFQq8WRjnUtLixgRkJkjds4tARVYiCKePX3E0dExRpUrlTLWGqwqRhURoZjKVKBkDBPnCq9FkGmH8uUlSsYgKqgIqooxilEhnL3BcDCgUikjItOCMzCKVcGowRjBqOK9Z2//26lA3Or2zr3K8t9/458BAG06tWUa/WtWAAAAAElFTkSuQmCC"/> Pro Email Template',
+					'href'     => $this->url->link('extension/pro_email/module/pro_email', 'user_token=' . $this->session->data['user_token'], true),
+					'children' => array()		
+				);
+      ]]></add>
+    </operation>
+    
+  </file>
+  
+</modification>

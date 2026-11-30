@@ -1,0 +1,132 @@
+<div id="flash-sale" class="bg-flash pt-5 pb-5">
+  <div class="container">
+    <div class="row align-items-center text-white rounded-3 overflow-hidden">
+      <div class="flash-banner">
+        <!-- Left section -->
+        <div class="flash-left">
+          <img src="image/catalog/elements/alarm.png" alt="clock" class="icon">
+          <span class="flash-text">Flash Sale</span>
+          <img src="image/catalog/elements/lightning.png" alt="lightning" class="lightning">
+        </div>
+        <!-- Middle section -->
+        <div class="flash-middle">
+          <div class="fw-semibold">UP TO <span class="text-flash ms-2 me-2"> {{ highest_discount }}% </span> OFF </div>
+        </div>
+        <!-- Right section -->
+        <div class="flash-right">
+          <div class="d-flex justify-content-end gap-2 fw-semibold text-white w-100" data-countdown="{{ date_end }}T23:59:59">
+            <div>
+              <span class='fs-2 me-4'> Ends in </span>
+            </div>
+            <div>
+              <span class="text-flash fs-2">
+                <span class="counter" data-days>00 </span>
+              </span> DAY
+            </div>
+            <div>
+              <span class="text-flash fs-2">
+                <span class="counter" data-hours>00</span>
+              </span> HOUR
+            </div>
+            <div>
+              <span class="text-flash fs-2">
+                <span class="counter" data-minutes>00</span>
+              </span> MIN
+            </div>
+            <div>
+              <span class="text-flash fs-2">
+                <span class="counter" data-seconds>00</span>
+              </span> SEC
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="container pt-4">
+    <div class="row">
+    <div class="swiper product-swiper">
+      <div class="swiper-wrapper"> {% for product in products %} <div class="swiper-slide pp-2">
+          {{ product }}
+        </div> {% endfor %} </div>
+      <!-- Controls -->
+      <div class="swiper-button-next"></div>
+      <div class="swiper-button-prev"></div>
+    </div>
+    </div>
+  </div>
+</div>
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    pdLazySwiper('.product-swiper', {
+      slidesPerView: 5,
+      spaceBetween: 15,
+      loop: false,
+      navigation: {
+        nextEl: '.swiper-button-next',
+        prevEl: '.swiper-button-prev',
+      },
+      breakpoints: {
+        0: {
+          slidesPerView: 2
+        },
+        576: {
+          slidesPerView: 2
+        },
+        768: {
+          slidesPerView: 3
+        },
+        992: {
+          slidesPerView: 4
+        },
+        1200: {
+          slidesPerView: 5
+        }
+      }
+    });
+  });
+  
+  document.addEventListener('DOMContentLoaded', function () {
+  const countdownEls = document.querySelectorAll('[data-countdown]');
+
+  countdownEls.forEach(el => {
+    const endTime = new Date(el.getAttribute('data-countdown')).getTime();
+
+    const daysEl = el.querySelector('[data-days]');
+    const hoursEl = el.querySelector('[data-hours]');
+    const minutesEl = el.querySelector('[data-minutes]');
+    const secondsEl = el.querySelector('[data-seconds]');
+
+    let timer;
+
+    function updateCountdown() {
+      const now = new Date().getTime();
+      const diff = endTime - now;
+
+      if (diff <= 0) {
+        daysEl.textContent = '00';
+        hoursEl.textContent = '00';
+        minutesEl.textContent = '00';
+        secondsEl.textContent = '00';
+        if (timer) {
+          clearInterval(timer);
+        }
+        return;
+      }
+
+      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+      const minutes = Math.floor((diff / (1000 * 60)) % 60);
+      const seconds = Math.floor((diff / 1000) % 60);
+
+      daysEl.textContent = String(days).padStart(2, '0');
+      hoursEl.textContent = String(hours).padStart(2, '0');
+      minutesEl.textContent = String(minutes).padStart(2, '0');
+      secondsEl.textContent = String(seconds).padStart(2, '0');
+    }
+
+    updateCountdown();
+    timer = setInterval(updateCountdown, 1000);
+  });
+});
+</script>

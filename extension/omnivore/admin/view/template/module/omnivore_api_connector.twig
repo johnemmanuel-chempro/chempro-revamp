@@ -1,0 +1,101 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="float-end">
+        <button type="submit" form="form-module" data-bs-toggle="tooltip" title="{{ button_save }}" class="btn btn-primary"><i class="fa-solid fa-save"></i></button>
+        <a href="{{ back }}" data-bs-toggle="tooltip" title="{{ button_back }}" class="btn btn-light"><i class="fa-solid fa-reply"></i></a>
+      </div>
+      <h1>{{ heading_title }}</h1>
+      <ol class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+          <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+        {% endfor %}
+      </ol>
+    </div>
+  </div>
+  <div class="container-fluid">
+    <div class="card">
+      <div class="card-header"><i class="fa-solid fa-pencil"></i> {{ text_edit }}</div>
+      <div class="card-body">
+        <form id="form-module" action="{{ save }}" method="post" data-oc-toggle="ajax">
+          <div class="row mb-3">
+            <label for="input-api-base-url" class="col-sm-2 col-form-label">{{ entry_api_base_url }}</label>
+            <div class="col-sm-10">
+              <input type="url" name="module_omnivore_api_connector_api_base_url" value="{{ module_omnivore_api_connector_api_base_url }}" placeholder="{{ omnivore_default_api_base_url }}" id="input-api-base-url" class="form-control" autocomplete="off"/>
+              <div class="form-text">{{ help_api_base_url }}</div>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <label for="input-client-id" class="col-sm-2 col-form-label">{{ entry_client_id }}</label>
+            <div class="col-sm-10">
+              <input type="text" name="module_omnivore_api_connector_client_id" value="{{ module_omnivore_api_connector_client_id }}" placeholder="{{ entry_client_id }}" id="input-client-id" class="form-control"/>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <label for="input-client-secret" class="col-sm-2 col-form-label">{{ entry_client_secret }}</label>
+            <div class="col-sm-10">
+              <input type="text" name="module_omnivore_api_connector_client_secret" value="{{ module_omnivore_api_connector_client_secret }}" placeholder="{{ entry_client_secret }}" id="input-client-secret" class="form-control"/>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <label for="input-order-webhook-url" class="col-sm-2 col-form-label">{{ entry_order_webhook_url }}</label>
+            <div class="col-sm-10">
+              <input type="text" readonly class="form-control" id="input-order-webhook-url" value="{{ omnivore_order_webhook_url }}" autocomplete="off"/>
+              <div class="form-text">{{ help_order_webhook_url }}</div>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <label for="input-webhook-secret" class="col-sm-2 col-form-label">{{ entry_order_webhook_secret }}</label>
+            <div class="col-sm-10">
+              <input type="text" name="module_omnivore_api_connector_webhook_secret" value="{{ module_omnivore_api_connector_webhook_secret }}" id="input-webhook-secret" class="form-control" autocomplete="off"/>
+              <div class="form-text">{{ help_order_webhook_secret }}</div>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <label for="input-retailer-code" class="col-sm-2 col-form-label">{{ entry_retailer_code }}</label>
+            <div class="col-sm-10">
+              <input type="text" name="module_omnivore_api_connector_retailer_code" value="{{ module_omnivore_api_connector_retailer_code }}" placeholder="chempro-test" id="input-retailer-code" class="form-control" autocomplete="off"/>
+              <div class="form-text">{{ help_retailer_code }}</div>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <label for="input-session-cookie" class="col-sm-2 col-form-label">{{ entry_session_cookie }}</label>
+            <div class="col-sm-10">
+              <textarea name="module_omnivore_api_connector_session_cookie" rows="2" id="input-session-cookie" class="form-control" autocomplete="off" placeholder="JSESSIONID=...">{{ module_omnivore_api_connector_session_cookie }}</textarea>
+              <div class="form-text">{{ help_session_cookie }}</div>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <label class="col-sm-2 col-form-label">{{ entry_status }}</label>
+            <div class="col-sm-10">
+              <div class="form-check form-switch form-switch-lg">
+                <input type="hidden" name="module_omnivore_api_connector_status" value="0"/>
+                <input type="checkbox" name="module_omnivore_api_connector_status" value="1" id="input-status" class="form-check-input"{% if module_omnivore_api_connector_status %} checked{% endif %}/>
+              </div>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <label class="col-sm-2 col-form-label">{{ entry_push_order_history }}</label>
+            <div class="col-sm-10">
+              <div class="form-check form-switch form-switch-lg">
+                <input type="hidden" name="module_omnivore_api_connector_push_order_history" value="0"/>
+                <input type="checkbox" name="module_omnivore_api_connector_push_order_history" value="1" id="input-push-order-history" class="form-check-input"{% if module_omnivore_api_connector_push_order_history %} checked{% endif %}/>
+              </div>
+              <div class="form-text">{{ help_push_order_history }}</div>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <label for="input-order-history-status-map" class="col-sm-2 col-form-label">{{ entry_order_history_status_map }}</label>
+            <div class="col-sm-10">
+              <textarea name="module_omnivore_api_connector_order_history_status_map" rows="4" id="input-order-history-status-map" class="form-control" spellcheck="false">{{ module_omnivore_api_connector_order_history_status_map }}</textarea>
+              <div class="form-text">{{ help_order_history_status_map }}</div>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{{ footer }}
+

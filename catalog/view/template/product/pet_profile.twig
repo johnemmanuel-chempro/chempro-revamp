@@ -1,0 +1,43 @@
+<div id="patient_profile" class="product-special-option col-sm-12 rounded bg-white mt-3 mb-3">
+    <!-- Header -->
+    <div class="product-special-option-title fw-bold">Create or add your pet’s profile</div>
+    <!-- Body -->
+    <div class="product-special-option-details cdarkgray">
+      <p class='px-2'> Set up a profile for your pet, including their name, breed, age and other relevant health information. This will allow our pharmacist to review your order correctly, ensure correct dosing and match prescriptions correctly to your orders. </p>
+      <!-- Select -->
+      <div class="mb-3 px-2">
+        <select name="patient_profile" id="input-patient-profile" class="form-select patient-profile-select fw-bold" onchange="show_profile_message($(this).val());">
+          <option selected disabled>Please select patient profile</option>
+            {% for profile in patientprofiles %}
+                <option value="{{ profile.profile_id }}">{{ profile.pet_name }}</option>
+            {% endfor %}
+        </select>
+      </div>
+      <!-- Create -->
+      <div class="no-profile-text px-2 mb-2"><strong>No existing pet profile?</strong><br> Click below to set one up before continuing. </div>
+      <p class='px-2'><a href="{{ new_profile  }}" type="button" class="btn btn-primary w-100 create-profile-btn fw-bold"> CREATE PET PROFILE </a></p>
+    </div>
+  </div>
+
+<script>
+$(document).ready(function () {
+    $('#div-cart').addClass('d-none');
+});
+
+function show_profile_message(val) {
+  if(val !== ""){
+    $('#patient_profile').addClass('d-none');
+    $('#send_pres_main').removeClass('d-none');
+    $('#div-cart').removeClass('d-none');
+    
+  } else {
+    Swal.fire({
+      html: `<p> Please select pet profile </p>`,
+      icon: 'warning',
+      confirmButtonText: 'Close',
+      confirmButtonColor: '#0d6efd',
+      width: 500
+    });
+  }
+}
+  </script>

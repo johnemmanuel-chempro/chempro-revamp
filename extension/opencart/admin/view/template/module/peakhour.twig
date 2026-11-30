@@ -1,0 +1,107 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="float-end">
+        <a href="{{ purge_all }}" class="btn btn-warning" data-bs-toggle="tooltip" title="{{ button_purge_all }}"><i class="fa-solid fa-trash"></i></a>
+        <button type="submit" form="form-module" data-bs-toggle="tooltip" title="{{ button_save }}" class="btn btn-primary"><i class="fa-solid fa-save"></i></button>
+        <a href="{{ back }}" data-bs-toggle="tooltip" title="{{ button_back }}" class="btn btn-light"><i class="fa-solid fa-reply"></i></a>
+      </div>
+      <h1>{{ heading_title }}</h1>
+      <ol class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+          <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+        {% endfor %}
+      </ol>
+    </div>
+  </div>
+  <div class="container-fluid">
+    {% if error_warning %}
+      <div class="alert alert-danger alert-dismissible"><i class="fa-solid fa-circle-exclamation"></i> {{ error_warning }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+      </div>
+    {% endif %}
+    {% if success %}
+      <div class="alert alert-success alert-dismissible"><i class="fa-solid fa-circle-check"></i> {{ success }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+      </div>
+    {% endif %}
+    <div class="card">
+      <div class="card-header"><i class="fa-solid fa-pencil"></i> {{ text_edit }}</div>
+      <div class="card-body">
+        <form id="form-module" action="{{ save }}" method="post" data-oc-toggle="ajax">
+          <input type="hidden" name="peakhour_action" id="input-peakhour-action" value=""/>
+          <div class="row mb-3">
+            <label class="col-sm-2 col-form-label">{{ entry_status }}</label>
+            <div class="col-sm-10">
+              <div class="form-check form-switch form-switch-lg">
+                <input type="hidden" name="module_peakhour_status" value="0"/>
+                <input type="checkbox" name="module_peakhour_status" value="1" class="form-check-input"{% if module_peakhour_status %} checked{% endif %}/>
+              </div>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <label class="col-sm-2 col-form-label">{{ entry_api_key }}</label>
+            <div class="col-sm-10">
+              <input type="text" name="module_peakhour_api_key" value="{{ module_peakhour_api_key }}" class="form-control"/>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <label class="col-sm-2 col-form-label">{{ entry_domain }}</label>
+            <div class="col-sm-10">
+              <input type="text" name="module_peakhour_peakhour_domain" value="{{ module_peakhour_peakhour_domain }}" class="form-control"/>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <label class="col-sm-2 col-form-label">{{ entry_api_url }}</label>
+            <div class="col-sm-10">
+              <input type="text" name="module_peakhour_peakhour_url" value="{{ module_peakhour_peakhour_url }}" class="form-control"/>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <label class="col-sm-2 col-form-label">{{ entry_public_ttl }}</label>
+            <div class="col-sm-10">
+              <input type="text" name="module_peakhour_public_ttl" value="{{ module_peakhour_public_ttl }}" class="form-control"/>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <label class="col-sm-2 col-form-label" data-bs-toggle="tooltip" title="{{ help_vary_login }}">{{ entry_vary_login }}</label>
+            <div class="col-sm-10">
+              <div class="form-check form-switch form-switch-lg">
+                <input type="hidden" name="module_peakhour_vary_login" value="0"/>
+                <input type="checkbox" name="module_peakhour_vary_login" value="1" class="form-check-input"{% if module_peakhour_vary_login %} checked{% endif %}/>
+              </div>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <label class="col-sm-2 col-form-label" data-bs-toggle="tooltip" title="{{ help_include_urls }}">{{ entry_include_urls }}</label>
+            <div class="col-sm-10">
+              <textarea name="module_peakhour_include_urls" rows="4" class="form-control">{{ module_peakhour_include_urls }}</textarea>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <label class="col-sm-2 col-form-label" data-bs-toggle="tooltip" title="{{ help_exclude_login_urls }}">{{ entry_exclude_login_urls }}</label>
+            <div class="col-sm-10">
+              <textarea name="module_peakhour_exclude_login_urls" rows="4" class="form-control">{{ module_peakhour_exclude_login_urls }}</textarea>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <label class="col-sm-2 col-form-label" data-bs-toggle="tooltip" title="{{ help_exclude_urls }}">{{ entry_exclude_urls }}</label>
+            <div class="col-sm-10">
+              <textarea name="module_peakhour_exclude_urls" rows="4" class="form-control">{{ module_peakhour_exclude_urls }}</textarea>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <label class="col-sm-2 col-form-label" data-bs-toggle="tooltip" title="{{ help_purge_urls }}">{{ entry_purge_urls }}</label>
+            <div class="col-sm-10">
+              <textarea name="module_peakhour_purge_urls" rows="4" class="form-control">{{ module_peakhour_purge_urls }}</textarea>
+              <button type="submit" class="btn btn-warning mt-2" onclick="document.getElementById('input-peakhour-action').value='purge_urls';"><i class="fa-solid fa-trash"></i> {{ button_purge_urls }}</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{{ footer }}
+

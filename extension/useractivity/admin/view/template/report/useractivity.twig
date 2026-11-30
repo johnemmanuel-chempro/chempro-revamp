@@ -1,0 +1,281 @@
+<div id="filter-report" class="mb-3">
+	<div class="card">
+		<div class="card-header"><i class="fa fa-filter"></i> {{ text_filter }}</div>
+		<div class="card-body">
+			<div class="row">
+				<div class="col-sm-3">
+					<div class="mb-3">
+						<label class="form-label" for="input-user-id">{{ entry_user }}</label>
+						<select name="filter_user_id" id="input-user-id" class="form-control">
+							<option value=""></option>
+							{% for user in users %}
+							<option value="{{ user.user_id }}" {% if filter_user_id == user.user_id %}selected="selected"{% endif %}>{{ user.name }}</option>
+							{% endfor %}
+						</select>
+					</div>
+				</div>
+				<div class="col-sm-3">
+					<div class="mb-3">
+						<label class="form-label" for="input-user-group-id">{{ entry_user_group }}</label>
+						<select name="filter_user_group_id" id="input-user-group-id" class="form-control">
+							<option value=""></option>
+							{% for user_group in user_groups %}
+							<option value="{{ user_group.user_group_id }}" {% if filter_user_group_id == user_group.user_group_id %}selected="selected"{% endif %}>{{ user_group.name }}</option>
+							{% endfor %}
+						</select>
+					</div>
+				</div>
+				<div class="col-sm-3">
+					<div class="mb-3">
+						<label class="form-label" for="input-item">{{ entry_item }}</label>
+						<select name="filter_item" id="input-item" class="form-control">
+							<option value=""></option>
+							{% for item in items %}
+							<option value="{{ item }}" {% if filter_item == item %}selected="selected"{% endif %}>{{ item|capitalize }}</option>
+							{% endfor %}
+						</select>
+					</div>
+				</div>
+				<div class="col-sm-3">
+					<div class="mb-3">
+						<label class="form-label" for="input-label">{{ entry_label }}</label>
+						<select name="filter_label" id="input-label" class="form-control">
+							<option value=""></option>
+							{% for label in labels %}
+							<option value="{{ label }}" {% if filter_label == label %}selected="selected"{% endif %}>{{ label|capitalize }}</option>
+							{% endfor %}
+						</select>
+					</div>
+				</div>
+				<div class="col-sm-3">
+					<div class="mb-3">
+						<label class="form-label" for="input-item-id">{{ entry_item_id }}</label>
+						<input type="text" name="filter_item_id" value="{{ filter_item_id }}" placeholder="{{ entry_item_id }}" id="input-item-id" class="form-control" />
+					</div>
+				</div>
+				<div class="col-sm-3">
+					<div class="mb-3">
+						<label class="form-label" for="input-name">{{ entry_name }}</label>
+						<input type="text" name="filter_name" value="{{ filter_name }}" placeholder="{{ entry_name }}" id="input-name" class="form-control" />
+					</div>
+				</div>
+				<div class="col-sm-3">
+					<div class="mb-3">
+						<label class="form-label" for="input-model">{{ entry_model }}</label>
+						<input type="text" name="filter_model" value="{{ filter_model }}" placeholder="{{ entry_model }}" id="input-model" class="form-control" />
+					</div>
+				</div>
+				<div class="col-sm-3">
+					<div class="mb-3">
+						<label class="form-label" for="input-ip">{{ entry_ip }}</label>
+						<input type="text" name="filter_ip" value="{{ filter_ip }}" placeholder="{{ entry_ip }}" id="input-ip" class="form-control" />
+					</div>
+				</div>
+				<div class="col-sm-3">
+					<div class="mb-3">
+						<label class="form-label" for="input-date-start">{{ entry_date_start }}</label>
+						<div class="input-group date">
+							<input type="text" name="filter_date_start" value="{{ filter_date_start }}" placeholder="{{ entry_date_start }}" data-date-format="YYYY-MM-DD" id="input-date-start" class="form-control" />
+							<span class="input-group-btn">
+							<button type="button" class="btn btn-light"><i class="fa fa-calendar"></i></button>
+							</span>
+						</div>
+					</div>
+				</div>
+				<div class="col-sm-3">
+					<div class="mb-3">
+						<label class="form-label" for="input-date-end">{{ entry_date_end }}</label>
+						<div class="input-group date">
+							<input type="text" name="filter_date_end" value="{{ filter_date_end }}" placeholder="{{ entry_date_end }}" data-date-format="YYYY-MM-DD" id="input-date-end" class="form-control" />
+							<span class="input-group-btn">
+							<button type="button" class="btn btn-light"><i class="fa fa-calendar"></i></button>
+							</span>
+						</div>
+					</div>
+				</div>
+				<div class="col-sm-6">
+					<div class="mb-3">
+						<label class="form-label"></label>
+						<div class="text-end">
+							<button type="button" id="button-clear" class="btn btn-light"><i class="fa fa-eraser"></i> {{ button_clear }}</button>
+							<button type="button" id="button-filter" class="btn btn-primary"><i class="fa fa-filter"></i> {{ button_filter }}</button>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+<div id="report">
+	<div class="card">
+		<div class="card-header"><i class="fa fa-bar-chart"></i> {{ heading_title }}
+			<div class="float-end" style="margin-top: -5px;"><button type="button" class="btn btn-sm btn-danger" id="button-delete"><i class="fa fa-trash-o"></i> {{ button_delete }}</button> <a id="button-csv" class="btn btn-sm btn-info"><i class="fa fa-file"></i> {{ button_csv }}</a></div>
+		</div>
+		<div id="user-activity" class="card-body">{{ list }}</div>
+	</div>
+</div>
+<script type="text/javascript"><!--
+$('#button-filter').on('click', function() {
+	var url = '';
+
+	var filter_user_id = $('[name=\'filter_user_id\']').val();
+
+	if (filter_user_id) {
+		url += '&filter_user_id=' + encodeURIComponent(filter_user_id);
+	}
+
+	var filter_user_group_id = $('[name=\'filter_user_group_id\']').val();
+
+	if (filter_user_group_id) {
+		url += '&filter_user_group_id=' + encodeURIComponent(filter_user_group_id);
+	}
+
+	var filter_item = $('[name=\'filter_item\']').val();
+
+	if (filter_item) {
+		url += '&filter_item=' + encodeURIComponent(filter_item);
+	}
+
+	var filter_label = $('[name=\'filter_label\']').val();
+
+	if (filter_label) {
+		url += '&filter_label=' + encodeURIComponent(filter_label);
+	}
+
+	var filter_name = $('[name=\'filter_name\']').val();
+
+	if (filter_name) {
+		url += '&filter_name=' + encodeURIComponent(filter_name);
+	}
+
+	var filter_model = $('[name=\'filter_model\']').val();
+
+	if (filter_model) {
+		url += '&filter_model=' + encodeURIComponent(filter_model);
+	}
+
+	var filter_item_id = $('[name=\'filter_item_id\']').val();
+
+	if (filter_item_id) {
+		url += '&filter_item_id=' + encodeURIComponent(filter_item_id);
+	}
+
+	var filter_ip = $('input[name=\'filter_ip\']').val();
+
+	if (filter_ip) {
+		url += '&filter_ip=' + encodeURIComponent(filter_ip);
+	}
+
+	var filter_date_start = $('input[name=\'filter_date_start\']').val();
+
+	if (filter_date_start) {
+		url += '&filter_date_start=' + encodeURIComponent(filter_date_start);
+	}
+
+	var filter_date_end = $('input[name=\'filter_date_end\']').val();
+
+	if (filter_date_end) {
+		url += '&filter_date_end=' + encodeURIComponent(filter_date_end);
+	}
+	
+	$('#user-activity').load('index.php?route=extension/useractivity/report/useractivity.list&user_token={{ user_token }}' + url);
+});
+
+$(document).on('click', '#user-activity .pagination a[href*="useractivity.list"]', function(e) {
+	e.preventDefault();
+	$('#user-activity').load(this.href);
+});
+
+$('#button-csv').on('click', function() {
+	var url = '';
+
+	var filter_user_id = $('[name=\'filter_user_id\']').val();
+
+	if (filter_user_id) {
+		url += '&filter_user_id=' + encodeURIComponent(filter_user_id);
+	}
+
+	var filter_user_group_id = $('[name=\'filter_user_group_id\']').val();
+
+	if (filter_user_group_id) {
+		url += '&filter_user_group_id=' + encodeURIComponent(filter_user_group_id);
+	}
+
+	var filter_item = $('[name=\'filter_item\']').val();
+
+	if (filter_item) {
+		url += '&filter_item=' + encodeURIComponent(filter_item);
+	}
+
+	var filter_label = $('[name=\'filter_label\']').val();
+
+	if (filter_label) {
+		url += '&filter_label=' + encodeURIComponent(filter_label);
+	}
+
+	var filter_name = $('[name=\'filter_name\']').val();
+
+	if (filter_name) {
+		url += '&filter_name=' + encodeURIComponent(filter_name);
+	}
+
+	var filter_model = $('[name=\'filter_model\']').val();
+
+	if (filter_model) {
+		url += '&filter_model=' + encodeURIComponent(filter_model);
+	}
+
+	var filter_item_id = $('[name=\'filter_item_id\']').val();
+
+	if (filter_item_id) {
+		url += '&filter_item_id=' + encodeURIComponent(filter_item_id);
+	}
+
+	var filter_ip = $('input[name=\'filter_ip\']').val();
+
+	if (filter_ip) {
+		url += '&filter_ip=' + encodeURIComponent(filter_ip);
+	}
+
+	var filter_date_start = $('input[name=\'filter_date_start\']').val();
+
+	if (filter_date_start) {
+		url += '&filter_date_start=' + encodeURIComponent(filter_date_start);
+	}
+
+	var filter_date_end = $('input[name=\'filter_date_end\']').val();
+
+	if (filter_date_end) {
+		url += '&filter_date_end=' + encodeURIComponent(filter_date_end);
+	}
+	
+	location = 'index.php?route=extension/useractivity/report/useractivity.csv&user_token={{ user_token }}' + url;
+});
+
+$('#button-clear').on('click', function() {
+	$('#filter-report :input').val('');
+
+	$('#user-activity').load('index.php?route=extension/useractivity/report/useractivity.list&user_token={{ user_token }}');
+});
+
+$('#button-delete').on('click', function() {
+	if (confirm('{{ text_confirm }}')) {
+		$('#form-activity').submit()
+	}
+
+	return false;
+});
+
+$(document).on('click', '#button-delete-all', function() {
+	if (confirm('{{ text_confirm }}')) {
+		$('#form-clear').submit();
+	}
+
+	return false;
+});
+
+$('.date').datetimepicker({
+	language: '{{ datepicker }}',
+	pickTime: false
+});
+//--></script>

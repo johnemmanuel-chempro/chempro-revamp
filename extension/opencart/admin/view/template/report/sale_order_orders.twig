@@ -1,0 +1,60 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="float-end">
+        <a href="{{ back }}" data-bs-toggle="tooltip" title="{{ button_back }}" class="btn btn-light"><i class="fa-solid fa-reply"></i></a>
+      </div>
+      <h1>{{ heading_title }}</h1>
+      <ol class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+          <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+        {% endfor %}
+      </ol>
+    </div>
+  </div>
+  <div class="container-fluid">
+    <div class="card">
+      <div class="card-header"><i class="fa-solid fa-list"></i> {{ heading_title }}</div>
+      <div class="card-body">
+        <div class="table-responsive">
+          <table class="table table-bordered">
+            <thead>
+              <tr>
+                <th class="text-end">{{ column_order_id }}</th>
+                <th class="text-start">{{ column_customer }}</th>
+                <th class="text-start">{{ column_email }}</th>
+                <th class="text-start">{{ column_status }}</th>
+                <th class="text-start">{{ column_date_added }}</th>
+                <th class="text-end">{{ column_total }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% if orders %}
+                {% for order in orders %}
+                  <tr>
+                    <td class="text-end"><a href="{{ order.view }}">{{ order.order_id }}</a></td>
+                    <td class="text-start">{{ order.customer }}</td>
+                    <td class="text-start">{{ order.email }}</td>
+                    <td class="text-start">{{ order.order_status }}</td>
+                    <td class="text-start">{{ order.date_added }}</td>
+                    <td class="text-end">{{ order.total }}</td>
+                  </tr>
+                {% endfor %}
+              {% else %}
+                <tr>
+                  <td class="text-center" colspan="6">{{ text_no_results }}</td>
+                </tr>
+              {% endif %}
+            </tbody>
+          </table>
+        </div>
+        <div class="row">
+          <div class="col-sm-6 text-start">{{ pagination }}</div>
+          <div class="col-sm-6 text-end">{{ results }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{{ footer }}

@@ -1,0 +1,129 @@
+{{ header }}{{ column_left }}
+
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <h1>{{ heading_title }}</h1>
+      <ol class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+          <li class="breadcrumb-item">
+            <a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a>
+          </li>
+        {% endfor %}
+      </ol>
+    </div>
+  </div>
+
+  <div class="container-fluid">
+
+    {% if error_warning %}
+      <div class="alert alert-danger alert-dismissible fade show">
+        <i class="fa fa-exclamation-circle"></i> {{ error_warning }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+      </div>
+    {% endif %}
+
+    {% if success %}
+      <div class="alert alert-success alert-dismissible fade show">
+        <i class="fa fa-check-circle"></i> {{ success }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+      </div>
+    {% endif %}
+
+    <form action="{{ action }}" method="post" enctype="multipart/form-data" id="form-catalogue">
+
+      <div class="card">
+        <div class="card-header">
+          <h5 class="mb-0">
+            <i class="fa fa-list"></i> {{ text_list }}
+          </h5>
+        </div>
+
+        <div class="card-body">
+
+          <table class="table table-bordered align-middle">
+            <thead class="table-light">
+              <tr>
+                <th class="text-center">
+                  Uploaded Catalogue PDF
+                  
+                </th>
+                <th class="text-center">Start Date</th>
+                <th class="text-center">End Date</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              <tr>
+                <td>
+                 
+                  {% if catalogue_pdf %}
+                    <input type="file" name="pdf_upload" class="form-control"><br/>
+                    <div class='text-left'>
+                      <strong> Current File: </strong> 
+                      <div class="small text-danger" id="pdf-trigger" style="cursor:pointer;">
+                        <strong>{{ filename }} </strong>
+                      </div> 
+                    
+                    </div>
+                  {% else %}
+                     <input type="file" name="pdf_upload" class="form-control">
+                  {% endif %}
+                </td>
+
+                <td>
+                  <input
+                    type="datetime-local"
+                    name="pdf_upload_date_start"
+                    value="{{ pdf_upload_date_start }}"
+                    class="form-control"
+                  >
+                </td>
+
+                <td>
+                  <input
+                    type="datetime-local"
+                    name="pdf_upload_date_end"
+                    value="{{ pdf_upload_date_end }}"
+                    class="form-control"
+                  >
+                </td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="text-end">
+          <!--{% if filename != "" %}
+            <a href="{{ catalogue_pdf }}" target="_blank" class="my-6 btn btn-outline-primary"><i class="fa fa-eye"></i> View Uploaded PDF</a>
+          {% endif %}-->
+            <button type="submit" class="btn btn-primary">
+              <i class="fa fa-save"></i> {{ button_save }}
+            </button>
+          </div>
+
+        </div>
+      </div>
+
+    </form>
+
+    {# ================= PDF Flip Viewer ================= #}
+    <link href="view/javascript/dflip/css/themify-icons.min.css" rel="stylesheet">
+    <link href="view/javascript/dflip/css/dflip.min.css" rel="stylesheet">
+
+    <div class="_df_book mt-4"
+         webgl="true"
+         source="{{ catalogue_pdf }}"
+         id="df_manual_book">
+    </div>
+
+    <script src="view/javascript/dflip/js/dflip.min.js"></script>
+
+  </div>
+</div>
+<script>
+$('body').on('click', '#pdf-trigger', function () {
+    $(this).next('input[type="file"]').trigger('click');
+});
+</<script>
+
+{{ footer }}

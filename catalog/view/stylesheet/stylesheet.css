@@ -1,0 +1,59 @@
+@font-face {
+  font-family: 'Outfit';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../fonts/outfit-v15-latin-regular.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Outfit';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('../fonts/outfit-v15-latin-500.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Outfit';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('../fonts/outfit-v15-latin-600.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'WorkSans-Regular';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../fonts/WorkSans-Regular.woff2') format('woff2');
+}
+
+:root {
+  --primary-color: #00375C;
+  --secondary-color: #0099D8;
+}
+
+body {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  font-family: 'Outfit', 'WorkSans-Regular', sans-serif;
+  background: #F7F7F7;
+  font-size: 14px !important;
+}
+
+html {
+  scrollbar-gutter: stable;
+  padding: 0;
+  margin: 0;
+}
+
+.primary-background {
+  background: var(--primary-color);
+}
+
+.secondary-background {
+  background: var(--secondary-color);
+}

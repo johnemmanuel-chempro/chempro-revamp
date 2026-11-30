@@ -1,0 +1,53 @@
+<div class="pt-5 pb-5">
+<div class="container">
+<h3>{{ heading_title }}</h3>
+<div class="swiper featured-product-swiper product-swiper">
+  <div class="swiper-wrapper">
+    {% for product in products %}
+      <div class="swiper-slide">
+        <div class="pp-2">
+          {{ product }}
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+
+  <!-- Optional controls -->
+  <div class="swiper-button-next"></div>
+  <div class="swiper-button-prev"></div>
+  <div class="swiper-pagination"></div>
+</div>
+</div>
+</div>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  var swiperOptions = {
+    slidesPerView: 1,
+    spaceBetween: 15,
+    loop: false,
+    autoHeight: false,
+    navigation: {
+      nextEl: '.featured-product-swiper .swiper-button-next',
+      prevEl: '.featured-product-swiper .swiper-button-prev',
+    },
+    breakpoints: {
+      0: { slidesPerView: 2 },
+      576: { slidesPerView: 2 },
+      768: { slidesPerView: 3 },
+      1200: { slidesPerView: 5 }
+    },
+    preventClicks: false,
+    preventClicksPropagation: false,
+  };
+
+  pdEnsureSwiper(function () {
+    document.querySelectorAll('.featured-product-swiper').forEach(function (el) {
+      if (el.swiper) {
+        return;
+      }
+
+      new Swiper(el, swiperOptions);
+    });
+  });
+});
+</script>

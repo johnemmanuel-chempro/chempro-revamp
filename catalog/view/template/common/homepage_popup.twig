@@ -1,0 +1,153 @@
+<script>
+(function () {
+    const popups = [
+        {% for popup in popups %}
+        {
+            id: {{ popup.homepage_popup_id }},
+            image_web: "{{ popup.image_web|e('js') }}",
+            image_mobile: "{{ popup.image_mobile|e('js') }}",
+            image_web_width: {{ popup.image_web_width|default(0) }},
+            image_web_height: {{ popup.image_web_height|default(0) }},
+            image_mobile_width: {{ popup.image_mobile_width|default(0) }},
+            image_mobile_height: {{ popup.image_mobile_height|default(0) }},
+            title: "{{ popup.title|e('js') }}",
+            link: "{{ popup.link|e('js') }}"
+        }{% if not loop.last %},{% endif %}
+        {% endfor %}
+    ];
+
+    if (!popups.length) {
+        return;
+    }
+
+    function showHomepagePopup() {
+        const allDismissed = popups.every(function (popup) {
+            return sessionStorage.getItem('homepage_popup_dismissed_' + popup.id) === 'true';
+        });
+
+        if (allDismissed) {
+            return;
+        }
+
+        let popupHtml = '<div class="container"><div class="row m-0 p-0">';
+
+        popups.forEach(function (popup) {
+            if (!popup.image_web || !popup.image_mobile) {
+                return;
+            }
+
+            if (sessionStorage.getItem('homepage_popup_dismissed_' + popup.id) === 'true') {
+                return;
+            }
+
+            const mobileWidth = popup.image_mobile_width || 1080;
+            const mobileHeight = popup.image_mobile_height || 1080;
+            const webWidth = popup.image_web_width || 1920;
+            const webHeight = popup.image_web_height || 1080;
+
+            popupHtml += `
+                <div class="col-xl-6 col-lg-6 col-md-6 col-sm-12 mb-3 p-2 mx-auto popup-container popup-container_${popup.id}">
+                    <div class="bg-light rounded-3 p-1 p-md-2 position-relative">
+                        <button type="button" data-popup-id="${popup.id}" class="popup-close-button btn btn-sm btn-close btn-close-dark bg-light rounded-circle p-2 position-absolute border border-dark border-2top-0 end-0 popup-close" aria-label="Close ${popup.title}" style="z-index: 9;margin-right: -10px;margin-top: -20px;"></button>
+                        <div class="row w-100 m-0 p-0 popup-redirect" data-popup-id="${popup.id}" data-popup-link="${popup.link}">
+                            <div class="col-md-12 text-center d-md-none m-0 p-0">
+                                <img src="${popup.image_mobile}"
+                                    alt="${popup.title}"
+                                    class="img-fluid popup-image"
+                                    width="${mobileWidth}"
+                                    height="${mobileHeight}"
+                                    decoding="async"
+                                    style="max-height:70vh;width:100%;height:auto;object-fit:contain;">
+                            </div>
+                            <div class="col-md-12 text-center d-none d-md-block m-0 p-0">
+                                <img src="${popup.image_web}"
+                                    alt="${popup.title}"
+                                    class="img-fluid popup-image"
+                                    width="${webWidth}"
+                                    height="${webHeight}"
+                                    decoding="async"
+                                    style="max-height:70vh;width:100%;height:auto;object-fit:contain;">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        });
+
+        popupHtml += '</div></div>';
+
+        const popupDialogTitle = popups
+            .filter(function (popup) { return popup.image_web && popup.image_mobile; })
+            .map(function (popup) { return popup.title; })
+            .join(', ') || 'Promotional popup';
+
+        pdEnsureSwal(function () {
+            Swal.fire({
+                html: popupHtml,
+                titleText: popupDialogTitle,
+                width: '90%',
+                showConfirmButton: false,
+                showCancelButton: false,
+                allowOutsideClick: true,
+                allowEscapeKey: true,
+                backdrop: 'rgba(0,0,0,0.85)',
+                heightAuto: false,
+                customClass: {
+                    popup: 'swal-transparent',
+                    title: 'visually-hidden'
+                },
+                didOpen: function () {
+                    const $popup = $(Swal.getHtmlContainer());
+
+                    $popup.on('click', '.popup-redirect', function () {
+                        const popupId = $(this).data('popup-id');
+                        const popupLink = $(this).data('popup-link');
+
+                        sessionStorage.setItem('homepage_popup_dismissed_' + popupId, 'true');
+                        window.location.href = popupLink;
+                    });
+
+                    $popup.on('click', '.popup-close-button', function (e) {
+                        e.preventDefault();
+                        e.stopPropagation();
+
+                        const popupId = $(this).data('popup-id');
+                        sessionStorage.setItem('homepage_popup_dismissed_' + popupId, 'true');
+                        $popup.find('.popup-container_' + popupId).remove();
+
+                        if ($popup.find('.popup-container').length === 0) {
+                            Swal.close();
+                        }
+                    });
+                }
+            }).then(function () {
+                popups.forEach(function (popup) {
+                    sessionStorage.setItem('homepage_popup_dismissed_' + popup.id, 'true');
+                });
+            });
+        });
+    }
+
+    function scheduleHomepagePopup() {
+        if ('requestIdleCallback' in window) {
+            requestIdleCallback(showHomepagePopup, { timeout: 2500 });
+        } else {
+            setTimeout(showHomepagePopup, 800);
+        }
+    }
+
+    if (document.readyState === 'complete') {
+        scheduleHomepagePopup();
+    } else {
+        window.addEventListener('load', scheduleHomepagePopup, { once: true });
+    }
+})();
+</script>
+
+<style>
+    .swal-transparent {
+        background-color: transparent !important;
+        padding: 0 !important;
+        margin: 0 !important;
+    }
+</style>

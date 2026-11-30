@@ -1,0 +1,70 @@
+<div class="pt-5 pb-5">
+<div class="container">
+  <h3 class="fw-bold mb-4">{{ module_title }}</h3>
+  <div class='div-brands'>
+    <div id="swiper-brand-{{ module }}" class="swiper">
+      <div class="swiper-wrapper">
+
+        {% for banner in banners %}
+          <div class="swiper-slide brand-item text-center">
+            {% if banner.link %}
+              <a href="{{ banner.link }}">
+                <picture>
+                  <source media="(max-width: 575.98px)" srcset="{{ banner.image_mobile }}">
+                  <img class='brand-logo' src="{{ banner.image }}" alt="{{ banner.alt }}">
+                </picture>
+              </a>
+            {% else %}
+              <picture>
+                <source media="(max-width: 575.98px)" srcset="{{ banner.image_mobile }}">
+                <img class='brand-logo' src="{{ banner.image }}" alt="{{ banner.alt }}">
+              </picture>
+            {% endif %}
+          </div>
+        {% endfor %}
+
+      </div>
+
+      <div class="swiper-button-next"></div>
+      <div class="swiper-button-prev"></div>
+    </div>
+  </div>
+  
+</div>
+</div>
+
+<script>
+$(document).ready(function () {
+  pdLazySwiper('#swiper-brand-{{ module }}', {
+    loop: true,
+    slidesPerView: 6,      // SHOW 6 ICONS
+    slidesPerGroup: 1,     // MOVE 1 ICON PER CLICK
+    spaceBetween: 5,
+
+    navigation: {
+      nextEl: '#swiper-brand-{{ module }} .swiper-button-next',
+      prevEl: '#swiper-brand-{{ module }} .swiper-button-prev',
+    },
+
+    autoplay: {
+      delay: {{ interval|escape('js') }},
+      disableOnInteraction: false,
+    },
+
+    breakpoints: {
+      0: {
+        slidesPerView: 1,
+      },
+      576: {
+        slidesPerView: 2,
+      },
+      768: {
+        slidesPerView: 4,
+      },
+      992: {
+        slidesPerView: 6,
+      },
+    },
+  });
+});
+</script>

@@ -1,0 +1,250 @@
+<fieldset>
+    <legend>Transactions</legend>
+    <table class="table table-bordered">
+        <tr>
+            <th>ID</th>
+            <th>Type</th>
+            <th>Amount</th>
+            <th>Date Created</th>
+        </tr>
+            {% if transactions is not empty %}
+               {% for transaction in transactions %}
+                <tr>
+                    <td>{{ transaction.id }}</td>
+                    <td>{{ transaction.type }}</td>
+                    <td>{{ transaction.amount }}</td>
+                    <td>{{ transaction.date_created }}</td>
+                </tr>
+               {% endfor %}
+            {% endif %}  
+    </table>
+</fieldset>
+
+<fieldset>
+    <legend> Additional Actions</legend>
+    <div>
+        {% if order_info.order_status_id == authorized_status_id %} 
+            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#captureChargeModal">Capture</button>
+            <button class="btn btn-default" data-bs-toggle="modal" data-bs-target="#cancelChargeModal">Cancel</button>
+        {% elseif order_info.order_status_id not in refundable_status_ids %}
+            <button class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#refundModal">Refund</button>
+        {% endif %}
+    </div>
+</fieldset>
+
+
+<script type="text/javascript">
+jQuery(function () {
+    var orderId = '{{ order_info.order_id }}';
+
+    // Clear result messages when modals are opened
+    jQuery('#refundModal').on('show.bs.modal', function() {
+        jQuery('#refund_result').empty();
+        jQuery('#refund_success').hide().empty();
+    });
+    jQuery('#captureChargeModal').on('show.bs.modal', function() { jQuery('#capture_result').empty(); });
+    jQuery('#cancelChargeModal').on('show.bs.modal', function() { jQuery('#cancel_result').empty(); });
+
+    jQuery('#zip-capture').on('click', function(){
+        var captureBtn = $(this).button('loading');
+        jQuery.ajax({
+            type: 'POST',
+            url: "{{ capture_url|replace({'&amp;': '&'}) }}",
+            data : {
+                user_token: "{{ user_token }}",
+                order_id: orderId
+            },
+            xhrFields: { withCredentials: true },
+            dataType: "json",
+            success: function(response){
+                console.log(response);
+
+                if(response.result == true){
+                    //reload the page
+                    location.reload();
+                } else {
+                    //show the error message
+                    jQuery('#capture_result').html(response.message);
+                }
+
+                captureBtn.button('reset');
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                console.log('error triggered');
+                captureBtn.button('reset');
+            }
+        });
+    });
+
+    jQuery('#zip-refund').on('click', function(){
+        var refundBtn = $(this).button('loading');
+        jQuery.ajax({
+            type: 'POST',
+            url: "{{ refund_url|replace({'&amp;': '&'}) }}",
+            data: {
+                user_token: "{{ user_token }}",
+                order_id: orderId,
+                refund_amount : jQuery('#refund_amount').val(),
+                refund_reason : jQuery('#refund_reason').val(),
+                zip_notify : jQuery('#zip_notify').is(':checked') ? 1 : 0
+            },
+            xhrFields: { withCredentials: true },
+            dataType: "json",
+            success: function(response) {
+                console.log(response);
+
+                if(response && response.result == true){
+                    jQuery('#refund_result').empty();
+                    jQuery('#refund_success').html('Refund completed successfully.').show();
+                    jQuery('#refundModal').one('hidden.bs.modal', function() { location.reload(); });
+                } else {
+                    jQuery('#refund_success').hide().empty();
+                    jQuery('#refund_result').html(response && response.message ? response.message : 'Refund request failed.');
+                }
+
+                refundBtn.button('reset');
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                console.log('error triggered', jqXHR, textStatus, errorThrown);
+                var msg = 'Request failed. ';
+                if (jqXHR.responseJSON && jqXHR.responseJSON.message) msg += jqXHR.responseJSON.message;
+                else if (jqXHR.responseText) msg += (jqXHR.responseText.length > 200 ? jqXHR.responseText.substring(0, 200) + '...' : jqXHR.responseText);
+                else msg += errorThrown || textStatus;
+                jQuery('#refund_result').html(msg);
+                refundBtn.button('reset');
+            }
+        });
+
+    });
+
+
+    jQuery('#zip-cancel').on('click', function(){
+        var cancelBtn = $(this).button('loading');
+        jQuery.ajax({
+            type: 'POST',
+            url: "{{ cancel_url|replace({'&amp;': '&'}) }}",
+            data : {
+                user_token: "{{ user_token }}",
+                order_id: orderId
+            },
+            xhrFields: { withCredentials: true },
+            dataType: "json",
+            success: function(response){
+                console.log(response);
+
+                if(response.result == true){
+                    //reload the page
+                    location.reload();
+                } else {
+                    //show the error message
+                    jQuery('#cancel_result').html(response.message);
+                }
+
+                cancelBtn.button('reset');
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                console.log('error triggered');
+                cancelBtn.button('reset');
+            }
+        });
+    });
+});
+</script>
+
+
+<style>
+#refundModal .modal-dialog,
+#captureChargeModal .modal-dialog,
+#cancelChargeModal .modal-dialog { max-width: 480px; }
+#refundModal .modal-header,
+#captureChargeModal .modal-header,
+#cancelChargeModal .modal-header { flex-wrap: nowrap; align-items: center; }
+#refundModal .modal-title,
+#captureChargeModal .modal-title,
+#cancelChargeModal .modal-title { margin: 0; flex: 1; }
+#refund_result:empty, #capture_result:empty, #cancel_result:empty { display: none !important; }
+#refund_result, #capture_result, #cancel_result { margin-bottom: 0; }
+</style>
+
+<!-- Refund Modal -->
+<div class="modal fade" id="refundModal" tabindex="-1" aria-labelledby="refundModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="refundModalLabel">Refund</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div id="refund_success" class="alert alert-primary" role="alert" style="display:none;"></div>
+                <div id="refund_result" class="alert alert-danger py-2 small" role="alert"></div>
+                <div class="mb-3">
+                    <label class="form-label" for="available_refund_amount">Available Refund amount</label>
+                    <div class="input-group">
+                        <span class="input-group-text">$</span>
+                        <input type="text" value="{{ available_refund_amount }}" class="form-control" name="available_refund_amount" id="available_refund_amount" disabled>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="refund_amount">Refund amount</label>
+                    <div class="input-group">
+                        <span class="input-group-text">$</span>
+                        <input type="number" class="form-control" value="0" id="refund_amount" name="refund_amount" min="0" step="0.01">
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="refund_reason">Refund reason</label>
+                    <textarea class="form-control" id="refund_reason" name="refund_reason" rows="3"></textarea>
+                </div>
+                <div class="mb-0 form-check">
+                    <input type="checkbox" class="form-check-input" id="zip_notify" name="zip_notify">
+                    <label class="form-check-label" for="zip_notify">Notify customer</label>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-danger" id="zip-refund">Confirm Refund</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Capture Modal -->
+<div class="modal fade" id="captureChargeModal" tabindex="-1" aria-labelledby="captureChargeModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="captureChargeModalLabel">Capture charge</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div id="capture_result" class="alert alert-danger py-2 small" role="alert"></div>
+                <p class="mb-0">Are you sure you want to capture this charge?</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-primary" id="zip-capture">Confirm Capture</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<!-- Cancel Modal -->
+<div class="modal fade" id="cancelChargeModal" tabindex="-1" aria-labelledby="cancelChargeModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="cancelChargeModalLabel">Cancel charge</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div id="cancel_result" class="alert alert-danger py-2 small" role="alert"></div>
+                <p class="mb-0">Are you sure you want to cancel this charge?</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-primary" id="zip-cancel">Confirm Cancel</button>
+            </div>
+        </div>
+    </div>
+</div>

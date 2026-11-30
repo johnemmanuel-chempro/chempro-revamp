@@ -1,0 +1,238 @@
+{{ header }}
+<div id="common-home" class="container eway-wallet-pay">
+  <ul class="breadcrumb">
+    <li><a href="{{ page_url }}">{{ heading_title }}</a></li>
+  </ul>
+
+  <div class="row">
+    {{ column_left }}
+    <div id="content" class="col">
+      {{ content_top }}
+
+      <h1>{{ heading_title }}</h1>
+
+      {% if error %}
+        <div class="alert alert-danger">{{ error }}</div>
+      {% endif %}
+
+      {% if order %}
+        <div class="card mb-3">
+          <div class="card-body">
+            <p><strong>{{ text_order_id }}:</strong> #{{ order.order_id }}</p>
+            <p><strong>{{ text_customer }}:</strong> {{ order.firstname }} {{ order.lastname }}</p>
+            <p><strong>{{ text_email }}:</strong> {{ order.email }}</p>
+            <p><strong>{{ text_total }}:</strong> {{ order.total_text }}</p>
+            {% if order.status %}
+              <p><strong>Status:</strong> {{ order.status }}</p>
+            {% endif %}
+            {% if testing %}
+              <p class="text-muted mb-0">eWAY mode: Sandbox</p>
+            {% endif %}
+          </div>
+        </div>
+
+        {% if products %}
+          <h3>{{ text_products }}</h3>
+          <div class="table-responsive mb-3">
+            <table class="table table-bordered table-hover">
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th class="text-end">Qty</th>
+                  <th class="text-end">Total</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for product in products %}
+                  <tr>
+                    <td>{{ product.name }}</td>
+                    <td class="text-end">{{ product.quantity }}</td>
+                    <td class="text-end">{{ product.total }}</td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% endif %}
+        {% if can_pay %}
+          <div class="buttons mb-4">
+            <button type="button" id="button-wallet-pay" class="btn btn-primary btn-lg">{{ button_pay }}</button>
+          </div>
+          <div id="eway-wallet-error" class="alert alert-danger" style="display:none;"></div>
+        {% endif %}
+      {% endif %}
+
+      {{ content_bottom }}
+    </div>
+    {{ column_right }}
+  </div>
+</div>
+
+{% if can_pay %}
+<div id="eway-loader" class="eway-loader-overlay">
+  <div class="eway-loader-spinner"></div>
+</div>
+
+<style>
+.eway-loader-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgb(0 0 0 / 50%);
+  z-index: 9999;
+  display: none;
+}
+.eway-loader-spinner {
+  border: 5px solid #f3f3f3;
+  border-top: 5px solid #3498db;
+  border-radius: 50%;
+  width: 50px;
+  height: 50px;
+  animation: eway-spin 1s linear infinite;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  margin-top: -25px;
+  margin-left: -25px;
+}
+@keyframes eway-spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+#eway-payment-window {
+  position: fixed !important;
+  top: 0% !important;
+}
+</style>
+
+<script src="{{ ecrypt_script }}"></script>
+<script>
+(function() {
+  var startUrl = {{ start_url|json_encode|raw }};
+  var errorText = {{ error_payment_text|json_encode|raw }};
+  var modeHintLabel = {{ text_pay_mode_hint|json_encode|raw }};
+
+  function preferFullPageForApplePay() {
+    try {
+      return !!(window.ApplePaySession && ApplePaySession.canMakePayments());
+    } catch (e) {
+      return false;
+    }
+  }
+
+  var useFullPage = preferFullPageForApplePay();
+  var hint = document.getElementById('eway-pay-mode-hint');
+
+  function showError(message) {
+    var errorBox = document.getElementById('eway-wallet-error');
+    errorBox.textContent = message || errorText;
+    errorBox.style.display = 'block';
+  }
+
+  function hideError() {
+    var errorBox = document.getElementById('eway-wallet-error');
+    errorBox.style.display = 'none';
+    errorBox.textContent = '';
+  }
+
+  function showLoader() {
+    var loader = document.getElementById('eway-loader');
+    if (loader) {
+      loader.style.display = 'block';
+    }
+  }
+
+  function hideLoader() {
+    var loader = document.getElementById('eway-loader');
+    if (loader) {
+      loader.style.display = 'none';
+    }
+  }
+
+  function openModalPayment(sharedPaymentUrl, callbackUrl, button) {
+    if (typeof eCrypt === 'undefined' || typeof eCrypt.showModalPayment !== 'function') {
+      // eCrypt unavailable — fall back to full page
+      window.location.href = sharedPaymentUrl;
+      return;
+    }
+
+    var modalShown = false;
+
+    var checkModal = setInterval(function() {
+      if (document.querySelector('.eway-sandbox, .eway-modal, .eway-payment-modal, [class*="eCrypt"], [id*="eCrypt"]') || modalShown) {
+        clearInterval(checkModal);
+        hideLoader();
+      }
+    }, 100);
+
+    setTimeout(function() {
+      clearInterval(checkModal);
+      if (!modalShown) {
+        hideLoader();
+        button.disabled = false;
+      }
+    }, 10000);
+
+    eCrypt.showModalPayment({ sharedPaymentUrl: sharedPaymentUrl }, function(result, transactionID, errors) {
+      modalShown = true;
+      hideLoader();
+
+      if (result === 'Complete') {
+        window.location.href = callbackUrl;
+      } else {
+        button.disabled = false;
+        if (result === 'Error') {
+          showError(errorText + (errors ? ': ' + errors : ''));
+        }
+      }
+    });
+  }
+
+  document.getElementById('button-wallet-pay').addEventListener('click', function() {
+    var button = this;
+    button.disabled = true;
+    hideError();
+    showLoader();
+
+    fetch(startUrl, {
+      method: 'GET',
+      credentials: 'same-origin',
+      headers: { 'Accept': 'application/json' }
+    })
+    .then(function(response) { return response.json(); })
+    .then(function(json) {
+      if (json.error) {
+        hideLoader();
+        showError(json.error);
+        button.disabled = false;
+        return;
+      }
+
+      if (!json.SharedPaymentUrl) {
+        hideLoader();
+        showError(errorText);
+        button.disabled = false;
+        return;
+      }
+
+      // Apple Pay: full-page Shared Page (avoids modal iframe merchant-validation hang)
+      if (useFullPage) {
+        window.location.href = json.SharedPaymentUrl;
+        return;
+      }
+
+      // Fallback: eWAY popup modal
+      openModalPayment(json.SharedPaymentUrl, json.callback, button);
+    })
+    .catch(function() {
+      hideLoader();
+      showError(errorText);
+      button.disabled = false;
+    });
+  });
+})();
+</script>
+{% endif %}
+{{ footer }}

@@ -1,0 +1,59 @@
+<script type="text/javascript" charset="utf-8">
+$(document).ready(function() {
+	let html = '&nbsp;&nbsp;<button type="button" onclick="el_addMultipleImages(this);" data-bs-toggle="tooltip" title="{{ text_add_multiple_images }}" class="btn btn-success"><i class="fas fa-list"></i></button>';
+	html += '<input type="hidden" id="elfinder_multiple" value=""/>';
+	$('#button-image').after(html);
+});
+
+function el_addMultipleImages(btn) {
+	var $button = $(btn);
+
+	$('#modal-image').remove();
+
+	if (getURLVar('user_token')) {
+		var user_token = '&user_token=' + getURLVar('user_token');
+	} else {
+		var user_token = '&token=' + getURLVar('token');
+	}
+
+	$.ajax({
+	  url: 'index.php?route=common/filemanager' + user_token + '&multiple=el_callbackMultipleImages&target=elfinder_multiple&thumb=placeholder',
+		dataType: 'html',
+		beforeSend: function() {
+			$button.prop('disabled', true);
+		},
+		complete: function() {
+			$button.prop('disabled', false);
+		},
+		success: function(html) {
+			$('body').append(html);
+
+			$('#modal-image').modal('show');
+		}
+	});
+}
+
+function el_callbackMultipleImages(data={}) {
+	if (!data) return;
+
+	for (idx in data) {
+		if (data[idx].mime) {
+			let file = data[idx];
+
+			if (file.path && (String(file.path).substring(0, 6) == 'image\\' || String(file.path).substring(0, 6) == 'image/')) {
+				// Fix root for image folder if default is not image/catalog
+				file.path = String(file.path).substring(6);
+			}
+
+			let curr_image_row = image_row;
+
+			$('#button-image').click();
+
+			$('img#thumb-image-' + curr_image_row + '').attr('src', file.url).css('max-width', '100%');
+			$('img#thumb-image-' + curr_image_row + '').css('width', '100%');
+			$('input#input-product-image-' + curr_image_row + '').val(file.path);
+			$('input[name="product_image[' + curr_image_row + '][sort_order]"]').val(curr_image_row);
+		}
+	}
+}
+</script>

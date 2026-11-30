@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<modification>
+    <id>Back in stock Alert (Core)</id>
+	<version>11.0.0</version>
+	<vqmver required="true">2.6.6</vqmver>
+	<author>HuntBee OpenCart Services</author>
+	<link>https://www.huntbee.com/</link>
+	<info>Core functions for this module</info>
+
+	<file path="catalog/controller/checkout/cart.php">
+		<operation>
+			<search><![CDATA[$subscriptions = $this->model_catalog_product->getSubscriptions($product_id);]]></search>
+			<add position="before"><![CDATA[
+			//HUNTBEE CODE ADDED FOR OUT OF STOCK FORM POPUP #START_OOSN
+			if ($this->config->get('module_psa_status') && file_exists(DIR_EXTENSION . 'huntbee_psa/catalog/model/module/psa.php')) {
+		    	$this->load->model('extension/huntbee_psa/module/psa');
+			    if (!$json){
+			        $json_oosn = $this->model_extension_huntbee_psa_module_psa->product_notify_validation($product_id, $quantity, $option, $product_options);
+			        if ($json_oosn) {
+			            $json = $json_oosn;
+			        }
+			    }
+			}
+			//#END_OOSN
+		]]></add>
+		</operation>
+	</file>
+
+	<file name="catalog/controller/product/product.php">
+        <operation>
+            <search><![CDATA[if (!$option_value['subtract'] || ($option_value['quantity'] > 0)) {]]></search>
+            <add position="replace"><![CDATA[if (!$option_value['subtract'] || $option_value['subtract'] || ($option_value['quantity'] > 0)) {]]></add>
+        </operation>
+	</file>
+
+	<file path="catalog/view/template/product/product.twig">
+		<operation>
+			<search><![CDATA[if (json['success']) {]]></search>
+			<add position="before"><![CDATA[
+			if (json['hberror']) {
+				if (json['hberror']['selectedoption']) {
+					$('#oosn_info_text').html('');
+					$('#oosn_info_text').html(json['hberror']['val']);
+					$('#opt_info').html(json['hberror']['selectedoption']);
+					notifypop(json['hberror']['pid']);
+				}
+				if (json['hberror']['oosn']) {
+					notifypop(json['hberror']['oosn']);
+				}
+			}
+			]]>
+			</add>
+		</operation>
+	</file>
+</modification>

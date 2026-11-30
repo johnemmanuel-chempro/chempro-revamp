@@ -1,0 +1,147 @@
+{{ header }}
+{% if gtm_view_item_list is defined and gtm_view_item_list %}
+<script>
+window.dataLayer = window.dataLayer || [];
+window.dataLayer.push({{ gtm_view_item_list|json_encode|raw }});
+</script>
+{% endif %}
+{# Promotion landing: web banner desktop, mobile banner small viewports #}
+{% if banner_web or banner_mobile %}
+  {% if banner_web and banner_mobile %}
+  <picture class="d-flex justify-content-center">
+  <source media="(max-width: 575.98px)" srcset="{{ banner_mobile }}">
+  <img src="{{ banner_web }}" alt="{{ image_alt ? image_alt : heading_title }}" class="img-fluid">
+  </picture>
+  {% elseif banner_web %}
+  <div class="d-flex justify-content-center">
+  <img src="{{ banner_web }}" alt="{{ image_alt ? image_alt : heading_title }}" class="img-fluid">
+  </div>
+  {% elseif banner_mobile %}
+  <div class="d-flex justify-content-center d-sm-none">
+  <img src="{{ banner_mobile }}" alt="{{ image_alt ? image_alt : heading_title }}" class="img-fluid">
+  </div>
+  {% endif %}
+{% endif %}
+<div id="product-category" class="container">
+  <ul class="breadcrumb position-absolute top-0">
+    {% for breadcrumb in breadcrumbs %}
+      <li class="breadcrumb-item "><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+    {% endfor %}
+  </ul>
+  <div class="row pt-4">
+    <div id="content" class="col">
+      <h1>{{ heading_title }}</h1>
+      {% if promotion_description %}
+        <div class="promotion-description mb-4">{{ promotion_description|raw }}</div>
+      {% endif %}
+
+      {{ content_top }}
+
+      {% if products or search %}
+        <div class="row">
+          <!--<div class="col-lg-3">
+            <div class="mb-3">
+              <a href="{{ compare }}" id="compare-total" class="btn btn-primary d-block"><i class="fa-solid fa-arrow-right-arrow-left"></i> <span class="d-none d-xl-inline">{{ text_compare }}</span></a>
+            </div>
+          </div>
+          <div class="col-lg-1 d-none d-lg-block">
+            <div class="btn-group">
+              <button type="button" id="button-list" class="btn btn-light" data-bs-toggle="tooltip" title="{{ button_list }}"><i class="fa-solid fa-table-list"></i></button>
+              <button type="button" id="button-grid" class="btn btn-light" data-bs-toggle="tooltip" title="{{ button_grid }}"><i class="fa-solid fa-table-cells"></i></button>
+            </div>
+          </div>-->
+          {% if is_product_search_enabled %}
+          <div class="col-lg-8 col-12">
+            <div class="input-group mb-3">
+              <input type="text" id="input-search" class="form-control" placeholder="Search products" value="{{ search }}">
+              <button class="btn btn-primary" type="button" id="button-search" aria-label="{{ button_search }}"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i></button>
+            </div>
+          </div>
+          {% endif %}
+          {% if products %}
+          <div class="col-lg-2 {% if not is_product_search_enabled %}offset-lg-8{% endif %} col-6">
+            <div class="input-group mb-3">
+              <label for="input-sort" class="input-group-text">{{ text_sort }}</label>
+              <select id="input-sort" class="form-select" onchange="location = this.value;">
+                {% for sorts in sorts %}
+                  <option value="{{ sorts.href }}"{% if sorts.value == '%s-%s'|format(sort, order) %} selected{% endif %}>{{ sorts.text }}</option>
+                {% endfor %}
+              </select>
+            </div>
+          </div>
+          <div class="col-lg-2 col-6">
+            <div class="input-group mb-3">
+              <label for="input-limit" class="input-group-text">{{ text_limit }}</label>
+              <select id="input-limit" class="form-select" onchange="location = this.value;">
+                {% for limits in limits %}
+                  <option value="{{ limits.href }}"{% if limits.value == limit %} selected{% endif %}>{{ limits.text }}</option>
+                {% endfor %}
+              </select>
+            </div>
+          </div>
+          {% endif %}
+        </div>
+      {% endif %}
+
+      {% if products %}
+        <div id="product-list" class="row row-cols-2 row-cols-sm-2 row-cols-md-3 row-cols-lg-5 mt-2">
+          {% for product in products %}
+            <div class="col mb-3">{{ product }}</div>
+          {% endfor %}
+        </div>
+
+        <div class="row">
+          <div class="col text-center pt-4">{{ pagination }}</div>
+          <!--<div class="col-sm-6 text-end">{{ results }}</div>-->
+        </div>
+      {% endif %}
+
+      {% if not products %}
+        {% if search and is_product_search_enabled %}
+          <p>No products found matching "{{ search }}". Try a different search term.</p>
+        {% else %}
+          <p>{{ text_no_results }}</p>
+        {% endif %}
+      {% endif %}
+
+      {% if not categories and not products %}
+        <div class="text-end"><a href="{{ continue }}" class="btn btn-primary">{{ button_continue }}</a></div>
+      {% endif %}
+      {{ content_bottom }}</div>
+    {{ column_right }}</div>
+</div>
+
+<!-- End Warning Popups -->
+
+{% if schema_breadcrumb %}
+  <script type="application/ld+json">
+  {{ schema_breadcrumb|raw }}
+  </script>
+{% endif %}
+
+{% if schema_category %}
+  <script type="application/ld+json">
+  {{ schema_category|raw }}
+  </script>
+{% endif %}
+
+<script type="text/javascript"><!--
+$('#button-search').on('click', function() {
+    var url = '{{ search_url|raw }}';
+    var search = $('#input-search').val().trim();
+
+    if (search) {
+        url += (url.indexOf('?') !== -1 ? '&' : '?') + 'category_product_search=' + encodeURIComponent(search);
+    }
+
+    location = url;
+});
+
+$('#input-search').on('keydown', function(e) {
+    if (e.keyCode == 13) {
+        $('#button-search').trigger('click');
+    }
+});
+//--></script>
+
+{{ footer }}

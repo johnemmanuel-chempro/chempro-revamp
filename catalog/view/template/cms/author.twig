@@ -1,0 +1,85 @@
+{{ header }}
+{{ content_top }}
+<div id="common-home">
+  <div class="container">
+    <ul class="breadcrumb position-absolute top-0">
+      {% for breadcrumb in breadcrumbs %}
+        <li class="breadcrumb-item">
+          <a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a>
+        </li>
+      {% endfor %}
+    </ul>
+  </div>
+</div>
+
+<div class="container">
+  <div class="row pt-5">
+    <div id="content" class="col p-0">
+      <div id="blogs" class="container">
+        <div class="row">
+
+          {% if image %}
+          <div class="col-md-3">
+            <div class="author-image ">
+              <img src="{{ image }}" alt="{{ heading_title }}" class="img-fluid">
+            </div>
+          </div>
+          {% endif %}
+
+          <div class="col-md-9">
+            <div class="author-info">
+              <h1 class="blog-title m-0 mb-4">{{ author_name }}</h1>
+              <p>{{ description | raw }}</p>
+            </div>
+          </div>
+        </div>
+
+        <hr>
+        <h2 class="text-muted text-primary fw-bold pt-2 pb-4">Blog articles by {{ author_name }}</h2>
+
+        <div class="row articles-row">
+          {% if articles %}
+            {% for article in articles %}
+              <div class="col-md-4 col-sm-6 mb-4">
+                <a href="{{ article.href }}">
+                  <div class="card blog-card h-100 d-flex flex-column">
+                    <div class="card-header d-flex align-items-center bg-white border-0 m-0 p-0 px-3 pt-2 pb-1">
+                      <span class="blog-date text-muted fw-bold">
+                        {{ article.date_added ? article.date_added|date('d/m/Y') : '' }}
+                      </span>
+                    </div>
+                    {% if article.image %}
+                      <img src="{{ article.image }}" alt="{{ article.name }}" class="card-img-top article-image" style="object-fit:cover; height:200px;"/>
+                    {% endif %}
+                    <div class="card-body">
+                      <h5 class="card-title text-primary">{{ article.name }}</h5>
+                      <p class="card-text mt-2">
+                        {{ article.description|slice(0,150) }}{% if article.description|length > 150 %}...{% endif %}
+                      </p>
+                    </div>
+                    <div class="card-footer bg-white border-0 p-0 pb-3 px-3 mt-auto">
+                      <span class="btn btn-primary">{{ button_read_more }}</span>
+                    </div>
+                  </div>
+                </a>
+              </div>
+              {% if loop.index % 3 == 0 and not loop.last %}
+                </div><div class="row articles-row">
+              {% endif %}
+            {% endfor %}
+          {% else %}
+            <p class="text-muted">{{ text_no_results }}</p>
+          {% endif %}
+        </div>
+
+        {% if pagination %}
+          <div class="d-flex justify-content-center my-4">
+            {{ pagination|raw }}
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{{ content_bottom }}
+{{ footer }}

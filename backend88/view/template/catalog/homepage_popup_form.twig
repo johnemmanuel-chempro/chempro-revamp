@@ -1,0 +1,99 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="float-end">
+        <button type="submit" form="form-homepage-popup" data-bs-toggle="tooltip" title="{{ button_save }}" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i></button>
+        <a href="{{ back }}" data-bs-toggle="tooltip" title="{{ button_back }}" class="btn btn-light"><i class="fa-solid fa-reply"></i></a></div>
+      <h1>{{ heading_title }}</h1>
+      <ol class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+          <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+        {% endfor %}
+      </ol>
+    </div>
+  </div>
+  <div class="container-fluid">
+    <div class="card">
+      <div class="card-header"><i class="fa-solid fa-pencil"></i> {{ text_form }}</div>
+      <div class="card-body">
+        <form id="form-homepage-popup" action="{{ save }}" method="post" data-oc-toggle="ajax">
+          <div class="row mb-3 required">
+            <label for="input-title" class="col-sm-2 col-form-label">{{ entry_title }}</label>
+            <div class="col-sm-10">
+              <input type="text" name="title" value="{{ title ? title : '' }}" placeholder="{{ entry_title }}" id="input-title" class="form-control"/>
+              <div id="error-title" class="invalid-feedback"></div>
+            </div>
+          </div>
+
+          <div class="row mb-3 required">
+            <label class="col-sm-2 col-form-label">{{ entry_date }}</label>
+            <div class="col-sm-5">
+              <input type="datetime-local" name="start_date" value="{{ start_date }}" placeholder="{{ entry_startdate }}" class="form-control"/>
+            </div>
+
+            <div class="col-sm-5">
+              <input type="datetime-local" name="end_date" value="{{ end_date }}" placeholder="{{ entry_end_date }}" class="form-control"/>
+            </div>
+          </div>
+
+          <div class="row mb-3 required">
+            <label for="input-link" class="col-sm-2 col-form-label">{{ entry_link }}</label>
+            <div class="col-sm-10">
+              <input type="text" name="link" value="{{ link ? link : '' }}" placeholder="{{ entry_link }}" id="input-link" class="form-control"/>
+               <div id="error-link" class="invalid-feedback"></div>
+            </div>
+          </div>
+        
+          <div class="row mb-3">
+            <label for="input-sort-order" class="col-sm-2 col-form-label">{{ entry_sort_order }}</label>
+            <div class="col-sm-10">
+              <input type="number" name="sort_order" value="{{ sort_order }}" placeholder="{{ entry_sort_order }}" id="input-sort-order" class="form-control"/>
+            </div>
+          </div>
+
+          <div class="row mb-3 required">
+            <label class="col-sm-2 col-form-label">{{ entry_image_web }}</label>
+            <div class="col-sm-10">
+              <div class="border rounded d-block" style="max-width: 300px;">
+                <img src="{{ thumb_image_web }}" alt="" title="" id="thumb-image-web" data-oc-placeholder="{{ placeholder }}" class="img-fluid"/>
+                <input type="hidden" name="image_web" value="{{ image_web }}" id="input-image-web"/>
+                <div class="d-grid">
+                  <button type="button" data-oc-toggle="image" data-oc-target="#input-image-web" data-oc-thumb="#thumb-image-web" class="btn btn-primary rounded-0"><i class="fa-solid fa-pencil"></i> {{ button_edit }}</button>
+                  <button type="button" data-oc-toggle="clear" data-oc-target="#input-image-web" data-oc-thumb="#thumb-image-web" class="btn btn-warning rounded-0"><i class="fa-regular fa-trash-can"></i> {{ button_clear }}</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="row mb-3 required">
+            <label class="col-sm-2 col-form-label">{{ entry_image_mobile }}</label>
+            <div class="col-sm-10">
+              <div class="border rounded d-block" style="max-width: 300px;">
+                <img src="{{ thumb_image_mobile }}" alt="" title="" id="thumb-image-mobile" data-oc-placeholder="{{ placeholder }}" class="img-fluid"/>
+                <input type="hidden" name="image_mobile" value="{{ image_mobile }}" id="input-image-mobile"/>
+                <div class="d-grid">
+                  <button type="button" data-oc-toggle="image" data-oc-target="#input-image-mobile" data-oc-thumb="#thumb-image-mobile" class="btn btn-primary rounded-0"><i class="fa-solid fa-pencil"></i> {{ button_edit }}</button>
+                  <button type="button" data-oc-toggle="clear" data-oc-target="#input-image-mobile" data-oc-thumb="#thumb-image-mobile" class="btn btn-warning rounded-0"><i class="fa-regular fa-trash-can"></i> {{ button_clear }}</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="row mb-3">
+            <label class="col-sm-2 col-form-label">{{ entry_status }}</label>
+            <div class="col-sm-10">
+              <div class="form-check form-switch form-switch-lg">
+                <input type="hidden" name="status" value="0"/>
+                <input type="checkbox" name="status" value="1" id="input-status" class="form-check-input"{% if status %} checked{% endif %}/>
+              </div>
+            </div>
+          </div>
+
+          <input type="hidden" name="homepage_popup_id" value="{{ homepage_popup_id }}" id="input-homepage-popup-id"/>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+{{ footer }} 

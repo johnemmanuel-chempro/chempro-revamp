@@ -1,0 +1,25 @@
+{{ header }}
+<div class="position-relative">
+  {{ content_top }}
+  <div class="banner-breadcrumb">
+    <div class="container">
+      <ul class="breadcrumb"> {% for breadcrumb in breadcrumbs %} <li class="breadcrumb-item">
+          <a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a>
+        </li> {% endfor %} </ul>
+    </div>
+  </div>
+</div>
+<div id="information-information" class="container">
+  <div class="row">{{ column_left }}
+    <div id="content" class="col pt-5">
+      <h1>{{ heading_title }}</h1>
+      {{ description }}
+
+      {% if returns_note %}
+        {{ returns_note }}
+      {% endif %}
+
+      {{ content_bottom }}</div>
+    {{ column_right }}</div>
+</div>
+{{ footer }}

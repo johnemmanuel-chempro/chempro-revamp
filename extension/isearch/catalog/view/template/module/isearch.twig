@@ -1,0 +1,142 @@
+<script type="text/template" role="isearch-container">
+  <div class="isearch-container" role="isearch-container-{id}" style="display:none">
+    <div class="search-section">
+      <div class="search-section-head">
+        <span><i class="fa-regular fa-clock" aria-hidden="true"></i> Recent searches</span>
+        <button type="button" class="search-clear"><i class="fa-solid fa-xmark" aria-hidden="true"></i> Clear history</button>
+      </div>
+      <div class="search-recent">
+        <button type="button" class="search-sample">Nature's Way</button>
+        <button type="button" class="search-sample">Magnesium</button>
+        <button type="button" class="search-sample">Probiotics</button>
+      </div>
+    </div>
+    <div class="search-results">{content}</div>
+    <div class="search-section">
+      <div class="search-section-head">
+        <span><i class="fa-solid fa-fire" aria-hidden="true"></i> Trending searches</span>
+      </div>
+      <div class="search-pills">
+        <button type="button" class="search-sample">Nature's Way</button>
+        <button type="button" class="search-sample">Magnesium</button>
+        <button type="button" class="search-sample">Probiotics</button>
+      </div>
+    </div>
+  </div>
+</script>
+
+<script type="text/template" role="isearch-loading">
+  <div class="isearch-loading text-center">
+    <i class="fas fa-spinner fa-spin"></i> {text}
+  </div>
+</script>
+
+<script type="text/template" role="isearch-nothing">
+  <div class="isearch-nothing text-center">{text}</div>
+</script>
+
+<script type="text/template" role="isearch-more">
+  <a role="isearch-tab" class="isearch-more text-center" href="{href}">{text}</a>
+</script>
+
+<script type="text/template" role="isearch-price">
+  <span class="isearch-price-value">{price}</span>
+</script>
+
+<script type="text/template" role="isearch-special">
+  <span class="isearch-price-value">{special}</span>
+</script>
+
+<script type="text/template" role="isearch-product">
+  <a role="isearch-tab" href="{href}" class="isearch-product">
+    {% if image %}
+    <span class="search-thumb"><img src="{image}" alt=""></span>
+    {% endif %}
+    <span class="search-product-main">
+      <span class="search-product-price">
+        <span class="search-off">{discount}</span>
+        {price}
+        {retail_price}
+      </span>
+      <span class="isearch-heading-product">{name}</span>
+    </span>
+    <span class="search-add" aria-hidden="true"><i class="fa-solid fa-plus"></i></span>
+  </a>
+</script>
+
+<script type="text/template" role="isearch-suggestion">
+  <a role="isearch-tab" href="{href}" class="isearch-suggestion">{keyword}</a>
+</script>
+
+<script type="text/template" role="isearch-heading-suggestion">
+  <h3 class="isearch-heading isearch-heading-suggestion">{{ text.heading_suggestion }}</h3>
+</script>
+
+<script type="text/template" role="isearch-heading-categories">
+  <h3 class="isearch-heading isearch-heading-categories">{{ text.heading_categories }}</h3>
+</script>
+
+<script type="text/template" role="isearch-categories">
+  <a role="isearch-tab" href="{href}" class="isearch-categories">{name}</a>
+</script>
+
+<script type="text/template" role="isearch-heading-product">
+  <h3 class="isearch-heading"><i class="fa-regular fa-star" aria-hidden="true"></i> Top search product</h3>
+</script>
+
+{% if css %}
+<style>
+{{ css }}
+</style>
+{% endif %}
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+jQuery(function ($) {
+  var $search = $('{{ selector }}');
+  if (!$search.length || typeof $.fn.iSearch !== 'function') {
+    return;
+  }
+  $(document).on('click', '.search-sample', function (e) {
+    e.preventDefault();
+    $search.val($(this).text()).trigger($.Event('keyup', { which: 65 }));
+  });
+
+  $(document).on('click', '.search-clear', function () {
+    $(this).closest('.search-section').find('.search-recent').remove();
+  });
+
+  $search.iSearch({
+    ajaxURL: '{{ url_ajax }}',
+    minKeywordLength: {{ keyword_length ?: 3 }},
+    moreURL: '{{ url_more }}',
+    delay: 250,
+    heightType: '{{ height }}',
+    heightUnit: '{{ height_unit }}',
+    heightValue: {{ height_value }},
+    highlight: !!{{ highlight }},
+    highlightColor: '{{ highlight_value }}',
+    autoscaleImages: false,
+    showImages: !!{{ image }},
+    imageWidth: {{ image_width }},
+    languageId: {{ language_id }},
+    localStoragePrefix : '{{ storage_prefix }}',
+    minWidth: '330px',
+    mobileScrollSpeed: 400,
+    moduleId : {{ module_id }},
+    scrollOffsetTop: 10,
+    singularization: !!{{ singularization }},
+    spell: {{ spell }},
+    strictness: '{{ strictness }}',
+    widthType: '{{ width }}',
+    widthUnit: '{{ width_unit }}',
+    widthValue: {{ width_value }},
+    zIndex: 999999,
+    textMore: '{{ text.more }}',
+    textLoading: '{{ text.loading }}',
+    textNothing: '{{ text.nothing }}',
+    textTotalProducts: '{{ text.total_products }}'
+  });
+});
+});
+</script>

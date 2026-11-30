@@ -1,0 +1,59 @@
+<script>
+    window.swalWarningPopupsQueue = window.swalWarningPopupsQueue || [];
+    window.swalWarningPopupsQueue.push(async function () {
+      var compoundedExpiryNoticeCategoryKey = '{{ compounded_expiry_notice_category_key }}';
+      var compoundedExpiryNoticeStorageKey = 'compounded_expiry_notice_accepted_' + compoundedExpiryNoticeCategoryKey;
+  
+      if (!compoundedExpiryNoticeCategoryKey) return true;
+      if (sessionStorage.getItem(compoundedExpiryNoticeStorageKey) === 'true') return true;
+  
+      const swal = Swal.mixin({
+        customClass: { confirmButton: "swal-compounded-expiry-notice-modal-button btn btn-primary" },
+        buttonsStyling: false
+      });
+
+      await swal.fire({
+        html: `
+        <div class="" id="swal-compounded-expiry-notice-modal">
+          <div class="text-start d-flex align-items-center">
+            <p class="fs-2 fw-bold text-primary my-3 mb-4 text-center w-100" aria-hidden="true">Compounded Medicine Notice</p>
+          </div>
+          <div class="mb-3 fs-6" style="text-align: left;">
+            <p class="p-0 m-0">
+              Compounded medications follow a specialised preparation process. As each medication is custom-made from scratch and must meet strict legal regulations, please keep the following information in mind before placing your order. 
+            </p> 
+            <br>
+            <p class="fw-bold my-1 text-primary fs-5">Dispatch </p>
+            <p class="p-0 m-0">
+              Compounded medication orders can take up to <span class="text-primary fw-bold">7-10 days</span> to be <span class="text-primary fw-bold">dispatched</span>. Each medication is individually prepared and cannot be made in advance. 
+            </p>
+            <br>
+            <p class="fw-bold my-1 text-primary fs-5">Expiry </p>
+            <p class="p-0 m-0">
+              Compounded medications have a shorter shelf life than standard commercially manufactured medicines. When purchasing larger quantities, we recommend considering the product's expiry date to ensure you are able to use the medication within its recommended period. Most compounded medications have the following typical expiry periods:
+            </p>
+            <br>
+            <ul>
+              <li><span class="text-primary fw-bold">Topical preparations and suspensions: </span> Up to <span class="text-primary fw-bold">30–90 days</span></li>
+              <li><span class="text-primary fw-bold">Capsules: </span> Up to <span class="text-primary fw-bold">180 days</span></li>
+            </ul>
+            <p class="p-0 m-0">
+              If you need any clarification about your compounded medication order, please don’t hesitate to contact our team. We’re happy to help you choose the most suitable option for your needs.
+            </p>
+          </div>    
+        </div>
+        `,
+        width: '800px',
+        padding: '24px',
+        confirmButtonText: 'Continue',
+        icon: "warning",
+        didOpen: (popup) => {
+          popup.setAttribute('aria-label', 'Compounded Medication Expiry Notice');
+          popup.removeAttribute('aria-labelledby');
+        },
+      });
+  
+      sessionStorage.setItem(compoundedExpiryNoticeStorageKey, 'true');
+      return true;
+    });
+  </script>

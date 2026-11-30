@@ -1,0 +1,11 @@
+{
+    "name": "Ajax Quick Checkout Pro",
+    "codename": "ajax_quick_checkout_pro",
+    "license": "GPL",
+    "version": "1.0.7",
+    "author": "Dreamvention",
+    "link": "https://dreamvention.com/",
+    "dependencies": {
+        "ajax_quick_checkout": ">=1.0.0"
+    }
+}

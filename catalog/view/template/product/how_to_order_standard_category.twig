@@ -1,0 +1,21 @@
+<style>
+    .how-to-order-standard-category .text-primary {
+        color: #035090 !important;
+    }
+</style>
+
+<div class="mt-4 mb-4 how-to-order-standard-category ">
+    <h2 class="text-primary fs-3 fw-bold ">How to Order</h2>
+    <div class="row  mt-3">
+    {% for data in how_to_order_data %}
+        <a {% if data.link %}href="{{ data.link }}"{% endif %} class="col-6 col-sm-6 col-lg-3 d-flex flex-column align-items-center mb-2">
+            <div class="w-100 border border-2 border-primary d-flex align-items-center justify-content-center" style="border-radius: 10px; height: 140px;border-color:#035090 !important; ">
+                <img src="{{ data.image }}" alt="{{ data.title }}" class="img-fluid" style="max-height: 80%; object-fit: contain;">
+            </div>
+            <p class="fs-5 text-center text-primary mt-2 mb-0 fw-bold">
+                {{ data.subtitle }}
+            </p>
+        </a>
+    {% endfor %}
+    </div>
+</div>

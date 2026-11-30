@@ -1,0 +1,170 @@
+{% if not modal %}
+{# extensions fullscreen template #}
+{{ header }}{{ column_left }}
+
+<div id="content"> {# unclosed div. closes after scripts #}
+	<div class="page-header">
+		<div class="container-fluid">
+			<div class="float-end">
+				<a data-bs-toggle="tooltip" title="{{ button_settings }}" class="btn btn-light" href="{{ settings_url }}"><i class="fas fa-cog"></i></a>
+				{% if el_settings.clear_cache %}
+				<a data-bs-toggle="tooltip" title="{{ button_clear_image_cache }}" class="btn btn-warning" onclick="elf.clearImageCache();"><i class="fas fa-sync-alt"></i></a>
+				{% endif %}
+			</div>
+			<h1><i class="far fa-file-image"></i> {{ heading_title }}</h1>
+			<ol class="breadcrumb">
+				{% for breadcrumb in breadcrumbs %}
+				<li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+				{% endfor %}
+			</ol>
+		</div>
+	</div>
+	<div class="container-fluid">
+		{% if success %}
+			<div class="alert alert-success alert-dismissible"><i class="fas fa-exclamation-circle"></i> {{ success }}
+				<button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+			</div>
+		{% endif %}
+		{% if error_warning %}
+			<div class="alert alert-danger alert-dismissible"><i class="fas fa-exclamation-circle"></i> {{ error_warning }}
+				<button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+			</div>
+		{% endif %}
+
+		<div id="filemanager">
+			<div class="elfinder-wr fog">
+				<div id="loading-message"><i class="fa-solid fa-circle-notch fa-spin"></i>{{ text_loading_message }}</div>
+				<div id="elfinder" data-connector-url="{{ connector_url }}"></div>
+			</div>
+		</div>
+	</div>
+
+
+
+
+
+
+
+
+{% else %}
+
+
+
+
+
+
+
+{# popup template #}
+<div id="modal-image" class="modal">
+	<div id="fm_emulator" style="display:none;">
+		<a href="" class="thumbnail"><img src="" /></a>
+		<label>
+			<input type="hidden" name="path[]" value="" />
+		</label>
+	</div>
+	<div id="filemanager" class="modal-dialog modal-lg">
+		<div class="modal-content">
+			<div class="modal-header">
+				<div class="row w-100">
+					<div class="col">
+						<h5 class="modal-title">{{ heading_title }}</h5>
+					</div>
+					<div class="col-auto pe-0" style="margin-top:-5px;margin-bottom:-5px;">
+						<a data-bs-toggle="tooltip" title="{{ button_settings }}" class="btn btn-light" href="{{ settings_url }}" target="_blank"><i class="fas fa-cog"></i></a>
+						{% if el_settings.clear_cache %}
+						<a data-bs-toggle="tooltip" title="{{ button_clear_image_cache }}" class="btn btn-warning" onclick="elf.clearImageCache();"><i class="fas fa-sync-alt"></i></a>
+						{% endif %}
+						<button type="button" class="btn-close pt-3 ps-3" data-bs-dismiss="modal"></button>
+					</div>
+				</div>
+			</div>
+
+			<div class="modal-body">
+				<div class="elfinder-wr row fog">
+					<div id="loading-message"><i class="fas fa-circle-notch fa-spin"></i>{{ text_loading_message }}</div>
+					<iframe src="{{ iframe_link }}" width="100%" height="100%" style="border:none; width: 100%; height: auto; overflow: hidden;">
+						Your browser doesn't support iframes!
+					</iframe>
+				</div>
+			</div>
+			<!-- <div class="modal-footer"></div> -->
+		</div>
+	</div>
+
+
+
+{% endif %}
+
+
+
+
+
+<link type="text/css" href="../extension/clicker_elfinder/admin/view/css/script.css?t={{ ("now"|date("YmdH")) }}" rel="stylesheet" />
+
+{% if not modal %}
+
+{# <script type="text/javascript" src="../extension/clicker_elfinder/admin/view/js/sweetalert2/sweetalert2.all.min.js?t={{ ("now"|date("YmdH")) }}"></script> #}
+<script type="text/javascript" src="../extension/clicker_elfinder/admin/view/js/script.js?t={{ ("now"|date("YmdH")) }}"></script>
+
+<script type="text/javascript" charset="utf-8">
+var elf = null;
+$(function() {
+	elf = new c_elf({
+		version: '{{ version }}',
+		oc: '{{ oc_version }}',
+		token_name: '{{ token_name }}',
+		user_token: '{{ user_token }}',
+		settings_url: '{{ settings_url }}',
+		modal: {{ modal|number_format }},
+		iframe: {{ iframe|number_format }},
+		multiple: '{{ multiple }}',
+		thumb_image: '{{ thumb_image }}',
+		target_image: '{{ target_image }}',
+		target_ckeditor: '{{ target_ckeditor }}',
+		CKEditorFuncNum: '{{ CKEditorFuncNum }}',
+		button_cancel: '{{ button_cancel }}',
+		button_save: '{{ button_save }}',
+		text_confirm_clear_cache: '{{ text_confirm_clear_cache }}',
+		settings: {% if (el_settings) %} {{ el_settings|json_encode() }} {% else %} {} {% endif %},
+		// elfinder_src: '../extension/clicker_elfinder/admin/view/js/elfinder/js/elfinder.min.js',
+		// elfinder_css: '../extension/clicker_elfinder/admin/view/js/elfinder/css/elfinder.min.css',
+		// elfinder_theme: '../extension/clicker_elfinder/admin/view/js/elfinder/css/theme.css',
+		// alt_jquery_src: '//code.jquery.com/jquery-3.7.1.min.js',
+		// alt_jqueryui_src: '//code.jquery.com/ui/1.13.2/jquery-ui.min.js',
+		// alt_jqueryui_css: '//code.jquery.com/ui/1.13.2/themes/base/jquery-ui.min.css',
+		// alt_bootstrap_src: 'view/javascript/bootstrap/js/bootstrap.bundle.min.js',
+		// alt_bootstrap_css: 'view/stylesheet/bootstrap.css',
+		// alt_opencart_css: 'view/stylesheet/stylesheet.css',
+		// alt_fontawesome_css: 'view/stylesheet/icon/fontawesome/css/all.css',
+
+		el_options: {
+			'navbar': {
+				minWidth : 1500,
+				maxWidth : 5000,
+				autoHideUA: ['Mobile'],
+			}
+		}
+	});
+});
+</script>
+
+</div> {# end #content #}
+{{ footer }}
+
+
+
+
+{% else %}
+
+
+
+
+<script type="text/javascript" charset="utf-8">
+var inner_height = window.innerHeight - $('#header').height() - $('.page-header').height() - $('#footer').height() + 80;
+if (inner_height < 300) {
+	inner_height = 300;
+}
+$('.elfinder-wr > iframe').css('height', (inner_height) + 'px');
+</script>
+</div> {# end #modal-image.modal #}
+{% endif %}

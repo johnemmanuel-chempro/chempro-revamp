@@ -1,0 +1,575 @@
+<?php
+/**
+ *  location: catalog/view
+ */
+?>
+
+{% if gtm_begin_checkout is defined and gtm_begin_checkout %}
+<script>
+window.dataLayer = window.dataLayer || [];
+window.dataLayer.push({{ gtm_begin_checkout|json_encode|raw }});
+</script>
+{% endif %}
+<div class="qc-spinner"></div>
+<ajax_quick_checkout id="ajax_quick_checkout" class="qc {% if edit %} edit {% endif %}"></ajax_quick_checkout>
+
+
+{% if edit %}
+    <style>
+        body{
+            margin-top: 60px;
+        }
+        body > #ajax_quick_checkout{
+            display: block;
+        }
+    </style>
+{% else %}
+    <style>
+        {% if state.layout.header_footer != 1 %}
+            body > *{
+                display: none;
+            }
+            body > .qc-spinner{
+                display: block;
+            }
+            body > #ajax_quick_checkout{
+                padding: 40px;
+                display: block;
+            }
+        {% endif %}
+    </style>
+    <style>
+    {{state.layout.css}}
+    </style>
+    <script>
+        (function waitForAqcLayout() {
+            if (typeof window.dv_cash !== 'function') {
+                setTimeout(waitForAqcLayout, 20);
+                return;
+            }
+            var header_footer = {{state.layout.header_footer}}
+            if(header_footer != 1){
+                dv_cash('body').prepend(dv_cash('.qc-spinner'));
+                dv_cash('body').prepend(dv_cash('#ajax_quick_checkout'));
+
+            }else{
+                dv_cash('.qc-spinner').after(dv_cash('#ajax_quick_checkout'));
+            }
+        })();
+    </script>
+    <script>
+    {{state.layout.js}}
+    </script>
+{% endif %}
+
+<script>
+    var count = 0;
+    var total = {{riot_tags|length}};
+    var ajax_quick_checkout_store;
+    (function waitForAqcCore() {
+        if (typeof window.d_quickcheckout_lodash === 'undefined' || typeof window.ajax_quick_checkout === 'undefined' || typeof window.riot === 'undefined') {
+            if (typeof waitForAqcCore.started === 'undefined') {
+                waitForAqcCore.started = Date.now();
+            }
+            if (Date.now() - waitForAqcCore.started > 8000) {
+                console.error('Ajax Quick Checkout: lodash or core scripts failed to load');
+                return;
+            }
+            setTimeout(waitForAqcCore, 20);
+            return;
+        }
+
+        ajax_quick_checkout_store = ajax_quick_checkout.createStore({{ state|json_encode() }});
+{% set riot_tag = '' %}
+    {% for riot_tag in riot_tags %}
+        riot.compile('{{constant('HTTP_SERVER')}}{{riot_tag}}', function(){
+            count++;
+            if(total == count){
+                start();
+            }
+        });
+    {% endfor %}
+    })();
+
+
+    function start(){
+
+        riot.compile('{{ constant('HTTP_SERVER') }}extension/ajax_quick_checkout/catalog/view/template/module/ajax_quick_checkout.tag', function() {
+
+          riot.mount(document.getElementById('ajax_quick_checkout'));
+        })
+    }
+
+
+    // Google Maps Places loaded via controller (same as register.php: key + libraries=places + loading=async)
+			window.initAutocomplete = function () {
+				initPaymentAutocomplete();
+			};
+
+			function waitForMapsThenInit(callback) {
+				var cb = callback || initAutocomplete;
+				if (window.google && window.google.maps && window.google.maps.places) {
+					if (typeof cb === 'function') cb();
+				} else {
+					setTimeout(function() { waitForMapsThenInit(cb); }, 100);
+				}
+			}
+
+			window.loadGoogleMaps = function(callbackName) {
+				var fn = typeof callbackName === 'string' ? window[callbackName] : callbackName;
+				waitForMapsThenInit(fn);
+			};
+
+			window.qcAddressAutocompleteInstances = {};
+
+			function rebindAddressChange(input, step) {
+				if (!input || input.getAttribute('data-change-bound') === '1') return;
+				input.setAttribute('data-change-bound', '1');
+				input.addEventListener('change', function(e) {
+					if (typeof serializeJSON === 'function' && typeof ajax_quick_checkout_store !== 'undefined') {
+						ajax_quick_checkout_store.dispatch(step + '/update', serializeJSON(e.currentTarget));
+					}
+				});
+			}
+
+			function rebindPaymentAddressChange(input) {
+				rebindAddressChange(input, 'payment_address');
+			}
+
+			function removePacContainers() {
+				document.querySelectorAll('.pac-container').forEach(function(el) {
+					el.remove();
+				});
+			}
+
+			function attachAddressAutocomplete(input, type) {
+				if (!input || input.getAttribute('data-places-autocomplete') === 'attached') return;
+				input.setAttribute('data-places-autocomplete', 'attached');
+				input.removeAttribute('autocomplete');
+				var ac = new google.maps.places.Autocomplete(input, {
+					fields: ['address_components', 'geometry', 'name', 'formatted_address'],
+					types: ['address']
+				});
+				ac.addListener('place_changed', function() { fillAddress(ac, type); });
+				input.addEventListener('focus', function() { geolocate(ac); });
+				window.qcAddressAutocompleteInstances[input.id] = { ac: ac, input: input, type: type };
+			}
+
+			function detachAddressAutocomplete(inputId) {
+				var stored = window.qcAddressAutocompleteInstances[inputId];
+				if (!stored) return;
+				var input = document.getElementById(inputId);
+				if (!input) return;
+				if (window.google && window.google.maps) {
+					google.maps.event.clearInstanceListeners(stored.ac);
+				}
+				delete window.qcAddressAutocompleteInstances[inputId];
+				var clone = input.cloneNode(true);
+				clone.value = input.value;
+				clone.removeAttribute('data-places-autocomplete');
+				clone.setAttribute('autocomplete', 'off');
+				input.parentNode.replaceChild(clone, input);
+				if (inputId.indexOf('payment_address') === 0) {
+					rebindAddressChange(clone, 'payment_address');
+				} else if (inputId.indexOf('shipping_address') === 0) {
+					rebindAddressChange(clone, 'shipping_address');
+				}
+				removePacContainers();
+			}
+
+			window.setAddressGoogleAutocomplete = function(step, enabled) {
+				var autoInputId = step + '_address_1_2';
+				if (!enabled) {
+					detachAddressAutocomplete(autoInputId);
+					removePacContainers();
+					return;
+				}
+				function attachAuto() {
+					var autoInput = document.getElementById(autoInputId);
+					if (autoInput) attachAddressAutocomplete(autoInput, step === 'payment_address' ? 'payment' : 'shipping');
+				}
+				if (window.google && window.google.maps && window.google.maps.places) {
+					attachAuto();
+				} else {
+					waitForMapsThenInit(attachAuto);
+				}
+			};
+
+			window.setPaymentAddressGoogleAutocomplete = function(enabled) {
+				window.setAddressGoogleAutocomplete('payment_address', enabled);
+			};
+
+			window.setShippingAddressGoogleAutocomplete = function(enabled) {
+				window.setAddressGoogleAutocomplete('shipping_address', enabled);
+			};
+
+			function initPaymentAutocomplete() {
+				window.setPaymentAddressGoogleAutocomplete(true);
+				window.setShippingAddressGoogleAutocomplete(true);
+			}
+
+			waitForMapsThenInit();
+
+			/**
+			 * Google Places → Ajax Quick Checkout address fields.
+			 * Country is saved first (reloads zone list), then zone is matched and saved separately.
+			 */
+			var qcPlacesAddress = {
+				loaderToken: 0,
+				loaderTimer: null,
+
+				getCheckoutLoader: function() {
+					var overlay = document.getElementById('checkout-address-loader');
+					if (overlay) return overlay;
+
+					overlay = document.createElement('div');
+					overlay.id = 'checkout-address-loader';
+					overlay.className = 'checkout-address-loader';
+					overlay.setAttribute('role', 'status');
+					overlay.setAttribute('aria-live', 'polite');
+					overlay.setAttribute('aria-hidden', 'true');
+					overlay.setAttribute('aria-label', 'Loading');
+					overlay.innerHTML = '<div class="checkout-address-loader__spinner" aria-hidden="true"></div>';
+					document.body.appendChild(overlay);
+					return overlay;
+				},
+
+				showCheckoutLoader: function() {
+					this.loaderToken += 1;
+					var token = this.loaderToken;
+					var overlay = this.getCheckoutLoader();
+					if (overlay) {
+						overlay.classList.add('is-visible');
+						overlay.setAttribute('aria-hidden', 'false');
+					}
+					clearTimeout(this.loaderTimer);
+					this.loaderTimer = setTimeout(function() {
+						qcPlacesAddress.hideCheckoutLoader(token);
+					}, 30000);
+					return token;
+				},
+
+				hideCheckoutLoader: function(token) {
+					if (token && token !== this.loaderToken) return;
+					clearTimeout(this.loaderTimer);
+					var overlay = document.getElementById('checkout-address-loader');
+					if (overlay) {
+						overlay.classList.remove('is-visible');
+						overlay.setAttribute('aria-hidden', 'true');
+					}
+				},
+
+				isCheckoutUpdating: function() {
+					try {
+						if (ajax_quick_checkout_store.getState().session.confirm.loading) {
+							return true;
+						}
+					} catch (e) {}
+					var loader = document.querySelector('.qc-loader');
+					return !!(loader && loader.style.display === 'block');
+				},
+
+				finishAfterCheckoutUpdate: function(onComplete) {
+					setTimeout(function() {
+						var attempts = 0;
+						function check() {
+							if (!qcPlacesAddress.isCheckoutUpdating()) {
+								if (onComplete) onComplete();
+								return;
+							}
+							if (++attempts < 100) {
+								setTimeout(check, 100);
+							} else if (onComplete) {
+								onComplete();
+							}
+						}
+						check();
+					}, 80);
+				},
+
+				nlProvinceAliases: {
+					'South Holland': 'Zuid-Holland',
+					'North Holland': 'Noord-Holland',
+					'North Brabant': 'Noord-Brabant',
+					'Brabant': 'Noord-Brabant'
+				},
+
+				getLanguage: function() {
+					try {
+						return ajax_quick_checkout_store.getState().language_code || 'en-gb';
+					} catch (e) {
+						return 'en-gb';
+					}
+				},
+
+				stepName: function(type) {
+					return type + '_address';
+				},
+
+				setFieldDisabled: function(type, field, disabled) {
+					$('#' + type + '_address_' + field).prop('disabled', !!disabled);
+				},
+
+				triggerChange: function(el) {
+					if (!el) return;
+					el.dispatchEvent(new Event('change', { bubbles: true }));
+				},
+
+				dispatchUpdate: function(type, fields) {
+					var step = this.stepName(type);
+					var payload = {};
+					payload[step] = fields;
+					ajax_quick_checkout_store.dispatch(step + '/update', payload);
+				},
+
+				clearZoneError: function(type) {
+					var step = this.stepName(type);
+					ajax_quick_checkout_store.dispatch(step + '/error', { field_id: 'zone_id', error: '' });
+				},
+
+				parsePlace: function(place) {
+					var data = {
+						subpremise: '', premise: '', streetNumber: '', route: '',
+						cityName: '', postcode: '', countryName: '',
+						zoneCandidates: []
+					};
+
+					if (!place.address_components) {
+						return data;
+					}
+
+					place.address_components.forEach(function(component) {
+						var types = component.types;
+						if (types.indexOf('subpremise') !== -1) data.subpremise = component.long_name;
+						if (types.indexOf('premise') !== -1) data.premise = component.long_name;
+						if (types.indexOf('street_number') !== -1) data.streetNumber = component.long_name;
+						if (types.indexOf('route') !== -1) data.route = component.long_name;
+						if (types.indexOf('locality') !== -1 || types.indexOf('postal_town') !== -1) {
+							data.cityName = component.long_name;
+						}
+						if (types.indexOf('postal_code') !== -1) data.postcode = component.long_name;
+						if (types.indexOf('country') !== -1) data.countryName = component.long_name;
+						if (types.indexOf('administrative_area_level_1') !== -1) {
+							data.zoneCandidates.push(component.long_name);
+						}
+						if (types.indexOf('administrative_area_level_2') !== -1) {
+							data.zoneCandidates.push(component.long_name);
+						}
+					});
+
+					return data;
+				},
+
+				buildStreet: function(data) {
+					var streetCore = (data.streetNumber + ' ' + data.route).trim();
+					var prefix = data.subpremise;
+					if (!prefix && data.premise) {
+						var pr = data.premise.trim();
+						if (pr && pr !== streetCore && pr !== data.streetNumber && streetCore.indexOf(pr) !== 0) {
+							prefix = pr;
+						}
+					}
+					var streetVal = prefix ? (prefix + ' ' + streetCore).trim() : streetCore;
+					if (!streetVal && data.premise) {
+						streetVal = data.premise.trim();
+					}
+					return streetVal;
+				},
+
+				expandZoneCandidates: function(candidates) {
+					var names = [];
+					var self = this;
+					(candidates || []).forEach(function(name) {
+						if (!name) return;
+						names.push(name);
+						if (self.nlProvinceAliases[name]) {
+							names.push(self.nlProvinceAliases[name]);
+						}
+					});
+					return names;
+				},
+
+				findZoneId: function(zones, candidates) {
+					if (!zones || !zones.length) return 0;
+					var names = this.expandZoneCandidates(candidates);
+					for (var z = 0; z < zones.length; z++) {
+						var zone = zones[z];
+						var zoneId = zone.zone_id || zone.value;
+						var zoneName = zone.name || '';
+						var zoneCode = zone.code || '';
+						for (var n = 0; n < names.length; n++) {
+							var zn = names[n];
+							if (zoneName === zn || zoneCode === zn) return zoneId;
+							if (zoneName.toLowerCase() === zn.toLowerCase()) return zoneId;
+							if (zoneName.toLowerCase().indexOf(zn.toLowerCase()) !== -1) return zoneId;
+							if (zn.toLowerCase().indexOf(zoneName.toLowerCase()) !== -1) return zoneId;
+						}
+					}
+					return 0;
+				},
+
+				waitForZoneOptions: function(type, countryId, callback) {
+					var self = this;
+					var step = this.stepName(type);
+					var attempts = 0;
+					function check() {
+						var options = [];
+						try {
+							var state = ajax_quick_checkout_store.getState();
+							var account = state.session.account;
+							options = state.config[account][step].fields.zone_id.options || [];
+							if (String(state.session[step].country_id) === String(countryId) && options.length) {
+								callback(options);
+								return;
+							}
+						} catch (e) {}
+						if (++attempts < 50) {
+							setTimeout(check, 150);
+						} else {
+							callback(options);
+						}
+					}
+					setTimeout(check, 400);
+				},
+
+				applyZone: function(type, zoneId, onComplete) {
+					var self = this;
+					var zoneSelect = document.getElementById(type + '_address_zone_id');
+					if (!zoneId || !zoneSelect) {
+						self.setFieldDisabled(type, 'zone_id', false);
+						self.finishAfterCheckoutUpdate(onComplete);
+						return;
+					}
+					var attempts = 0;
+					function tryApply() {
+						if (zoneSelect.querySelector('option[value="' + zoneId + '"]')) {
+							zoneSelect.value = zoneId;
+							self.clearZoneError(type);
+							self.dispatchUpdate(type, { zone_id: String(zoneId) });
+							self.setFieldDisabled(type, 'zone_id', true);
+							self.finishAfterCheckoutUpdate(onComplete);
+							return;
+						}
+						if (++attempts < 40) {
+							setTimeout(tryApply, 150);
+						} else {
+							self.setFieldDisabled(type, 'zone_id', false);
+							self.finishAfterCheckoutUpdate(onComplete);
+						}
+					}
+					tryApply();
+				},
+
+				resolveAndApplyZone: function(type, countryId, zoneCandidates, onComplete) {
+					var self = this;
+					$.ajax({
+						url: 'index.php?route=localisation/country&country_id=' + countryId + '&language=' + encodeURIComponent(self.getLanguage()),
+						dataType: 'json',
+						success: function(json) {
+							var zoneId = self.findZoneId(json.zone || [], zoneCandidates);
+							self.waitForZoneOptions(type, countryId, function() {
+								if (zoneId) {
+									self.applyZone(type, zoneId, onComplete);
+								} else {
+									self.setFieldDisabled(type, 'zone_id', false);
+									self.finishAfterCheckoutUpdate(onComplete);
+								}
+							});
+						},
+						error: function() {
+							self.setFieldDisabled(type, 'zone_id', false);
+							self.finishAfterCheckoutUpdate(onComplete);
+						}
+					});
+				},
+
+				applyCountryAndZone: function(type, countryId, zoneCandidates, onComplete) {
+					var self = this;
+					self.clearZoneError(type);
+					self.setFieldDisabled(type, 'zone_id', false);
+					self.dispatchUpdate(type, { country_id: String(countryId) });
+					self.setFieldDisabled(type, 'country_id', true);
+					self.resolveAndApplyZone(type, countryId, zoneCandidates, onComplete);
+				}
+			};
+
+			function fillAddress(autocomplete, type) {
+				var place = autocomplete.getPlace();
+				if (!place.address_components) return;
+
+				var loaderToken = qcPlacesAddress.showCheckoutLoader();
+				var done = function() {
+					qcPlacesAddress.hideCheckoutLoader(loaderToken);
+				};
+
+				var parsed = qcPlacesAddress.parsePlace(place);
+				var streetInput = document.getElementById(type + '_address_address_1');
+				var streetInput2 = document.getElementById(type + '_address_address_1_2');
+				var cityInput = document.getElementById(type + '_address_city');
+				var postcodeInput = document.getElementById(type + '_address_postcode');
+
+				qcPlacesAddress.setFieldDisabled(type, 'city', false);
+				qcPlacesAddress.setFieldDisabled(type, 'postcode', false);
+				qcPlacesAddress.setFieldDisabled(type, 'country_id', false);
+				qcPlacesAddress.setFieldDisabled(type, 'zone_id', false);
+
+				var streetVal = qcPlacesAddress.buildStreet(parsed);
+
+				if (streetInput) {
+					streetInput.value = streetVal;
+					qcPlacesAddress.triggerChange(streetInput);
+				}
+				if (streetInput2) {
+					streetInput2.value = streetVal;
+					qcPlacesAddress.triggerChange(streetInput2);
+				}
+				if (parsed.cityName && cityInput) {
+					cityInput.value = parsed.cityName;
+					qcPlacesAddress.triggerChange(cityInput);
+					qcPlacesAddress.setFieldDisabled(type, 'city', true);
+				}
+				if (parsed.postcode && postcodeInput) {
+					postcodeInput.value = parsed.postcode;
+					qcPlacesAddress.triggerChange(postcodeInput);
+					qcPlacesAddress.setFieldDisabled(type, 'postcode', true);
+				}
+
+				if (!parsed.countryName) {
+					qcPlacesAddress.finishAfterCheckoutUpdate(done);
+					return;
+				}
+
+				$.ajax({
+					url: 'index.php?route=checkout/checkout.getCountryId&country=' + encodeURIComponent(parsed.countryName),
+					dataType: 'json',
+					success: function(response) {
+						if (response && response.country_id) {
+							qcPlacesAddress.applyCountryAndZone(type, response.country_id, parsed.zoneCandidates, done);
+						} else {
+							qcPlacesAddress.finishAfterCheckoutUpdate(done);
+						}
+					},
+					error: function(xhr, status, error) {
+						console.error('Error fetching country_id:', error);
+						qcPlacesAddress.finishAfterCheckoutUpdate(done);
+					}
+				});
+			}
+
+	function geolocate(autocomplete) {
+		if (navigator.geolocation) {
+			navigator.geolocation.getCurrentPosition((position) => {
+				const geolocation = {
+					lat: position.coords.latitude,
+					lng: position.coords.longitude,
+				};
+				const circle = new google.maps.Circle({
+					center: geolocation,
+					radius: position.coords.accuracy,
+				});
+				autocomplete.setBounds(circle.getBounds());
+			});
+		}
+	}
+
+</script>

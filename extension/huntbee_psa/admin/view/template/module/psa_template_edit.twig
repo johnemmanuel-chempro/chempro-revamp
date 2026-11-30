@@ -1,0 +1,291 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="float-end">
+        <a onclick="save();" data-toggle="tooltip" title="{{ button_save }}" class="btn btn-primary"><i class="fas fa-save"></i></a>
+        <a href="{{ shortcodes_link }}" target="_blank" class="btn btn-dark"><i class="fa fa-code"></i>&nbsp;{{ button_short_codes }}</a>
+        <a href="{{ cancel }}" data-bs-toggle="tooltip" title="{{ button_back }}" class="btn btn-light"><i class="fas fa-reply"></i></a></div>
+      <h1>{{ heading_title }}</h1>
+      <ol class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+          <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+        {% endfor %}
+      </ol>
+    </div>
+  </div>
+  <div class="container-fluid">
+    <div class="card">
+      <div class="card-header"><i class="fas fa-pencil"></i> {{ heading_title_edit }} : {{ label }}</div>
+      <div class="card-body">
+
+        <div id="output-console"></div>
+
+        <!--Tabs UL Starts-->
+        <ul class="nav nav-tabs">
+          <li class="nav-item"><a href="#tab-template" data-bs-toggle="tab" class="nav-link active"><i class="fas fa-newspaper"></i> {{ tab_email_template }}</a></li>
+          <li class="nav-item"><a href="#tab-options" data-bs-toggle="tab" class="nav-link"><i class="fas fa-paperclip"></i> {{ tab_email_option }}</a></li>
+          <li class="nav-item"><a href="#tab-preview" data-bs-toggle="tab" class="nav-link"><i class="fas fa-binoculars"></i> {{ tab_email_preview }}</a></li>
+        </ul>
+        <!--Tabs UL Ends-->
+
+        <div class="tab-content">
+          <div id="tab-template" class="tab-pane active">
+	
+					<form id="form-basic" class="form-horizontal">
+						<div class="row mb-3">
+							<label class="col-form-label col-sm-3">{{ text_label }}</label>
+							<div class="col-sm-8">
+								<input type="text" name="label" id="label" value="{{ label }}" onchange="updateLabel();" class="form-control">
+							</div>
+						</div>
+						<hr />
+					</form>
+	
+					 <form id="form-template" class="form-horizontal">
+					  
+					  <div class="row mb-3">
+						<div class="col-sm-3">
+							<label class="col-sm-12 col-form-label">{{ text_email_content }}</label>
+							<div class="col-sm-12" style="margin-top:20px;">
+								<div class="table-responsive">
+									<table class="table table-hover table-bordered">
+										<tr class="no_master">
+											<td class="text-right">{{ text_layouts }}</td>
+											<td class="text-left">
+												<div class="input-group">
+													<label class="input-group-text"><i class="fas fa-file-invoice"></i></label>
+													<select id="simple_layouts" class="form-select">
+														{% if (simple_layouts) %} 
+															{% for template in simple_layouts %} 
+																<option value="{{ template['value'] }}">{{ template['label'] }}</option>
+															{% endfor %} 
+														{% endif %} 
+													</select>	
+												</div>
+											</td>
+										</tr>
+										<tr class="no_master">
+											<td class="text-right">{{ text_width }}</td>
+											<td class="text-left">
+											<div class="input-group">
+												<label class="input-group-text"><i class="fas fa-arrows-alt-h"></i></label>
+												<input type="text" id="width" class="form-control" value="580" />
+											</div>
+											</td>
+										</tr>
+										<tr class="no_master">
+											<td class="text-right">{{ text_color1 }}</td>
+											<td class="text-left">
+											<div class="input-group">
+												<label class="input-group-text"><i class="fas fa-fill-drip"></i></label>
+												<input type="text" id="color-1" class="color form-control" value="F7F9FB" />
+											</div>
+											</td>
+										</tr>
+										<tr class="no_master">
+											<td class="text-right">{{ text_color2 }}</td>
+											<td class="text-left">
+											<div class="input-group">
+												<label class="input-group-text"><i class="fas fa-fill-drip"></i></label>
+												<input type="text" id="color-2" class="color form-control" value="00887A" />
+											</div>
+											</td>
+										</tr>
+										<tr class="no_master">
+											<td class="text-right">{{ text_color3 }}</td>
+											<td class="text-left">
+											<div class="input-group">
+												<label class="input-group-text"><i class="fas fa-fill-drip"></i></label>
+												<input type="text" id="color-3" class="color form-control" value="892900" />
+											</div>
+											</td>
+										</tr>
+										<tr class="no_master">
+											<td class="text-right">{{ text_color4 }}</td>
+											<td class="text-left">
+											<div class="input-group">
+												<label class="input-group-text"><i class="fas fa-fill-drip"></i></label>
+												<input type="text" id="color-4" class="color form-control" value="FFFFFF" />
+											</div>
+											</td>
+										</tr>
+										<tr>
+											<td class="text-right">{{ text_content_sample }}</td>
+											<td class="text-left">
+											<div class="input-group">
+												<label class="input-group-text"><i class="fa fa-edit"></i></label>
+												<select id="email-type" class="form-select">
+													{% if (simple_layouts) %} 
+														{% for template in simple_contents %} 
+															<option value="{{ template['value'] }}">{{ template['label'] }}</option>
+														{% endfor %} 
+													{% endif %} 
+												</select>
+											</div>
+											</td>
+										</tr>
+										
+										<tr>
+											<td class="text-right"></td>
+											<td class="text-left"><a class="btn btn-primary" id="load-layout-btn" onclick="loadSimpleLayout();"><i class="fa fa-play-circle"></i>&nbsp;{{ button_generate }}</a></td>
+										</tr>
+									</table>
+								</div>	
+							</div>
+						
+						</div>
+						<div class="col-sm-9">
+						  <textarea name="htmlbody" id="htmlbody" data-toggle="ckeditor" data-oc-toggle="ckeditor" data-lang="{{ ckeditor }}" class="form-control">{{ email_body }}</textarea>
+						</div>
+					  </div>
+					  
+					  </form>
+					</div><!--end tab template div-->
+					
+					<div class="tab-pane" id="tab-options">
+						<form class="form-horizontal" id="form-email-options">
+							<div class="row mb-3">
+								<label class="col-form-label col-sm-3">{{ text_sender_name }}</label>
+								<div class="col-sm-9">
+									<input type="text" name="sender_name" value="{{ sender_name }}" class="form-control">
+								</div>
+							</div>
+							<div class="row mb-3">
+								<label class="col-form-label col-sm-3">{{ text_sender_email }}</label>
+								<div class="col-sm-9">
+									<input type="text" name="sender_email" value="{{ sender_email }}" class="form-control">
+								</div>
+							</div>
+							<div class="row mb-3">
+								<label class="col-form-label col-sm-3">{{ text_bcc }}</label>
+								<div class="col-sm-9">
+									<input type="text" name="email_bcc" value="{{ email_bcc }}" class="form-control">
+								</div>
+							</div>
+							<div class="row mb-3">
+								<label class="col-form-label col-sm-3">{{ text_reply_to }}</label>
+								<div class="col-sm-9">
+									<input type="text" name="email_replyto" value="{{ email_replyto }}" class="form-control">
+								</div>
+							</div>
+
+							<div class="row mb-3">
+								<label class="col-form-label col-sm-3">{{ text_subject }}</label>
+								<div class="col-sm-9">
+									<input type="text" name="email_subject" value="{{ email_subject }}" class="form-control">
+									<input type="hidden" name="email_type_id" value="2" class="form-control">
+								</div>
+							</div>
+						</form>
+						
+					</div><!--end tab options div-->
+					
+					<!--CONTENT PREVIEW-->
+					<div class="tab-pane" id="tab-preview">
+						<div class="panel-heading">
+								<div class="float-end">
+									<a onclick="$('#iframe')[0].contentWindow.location.reload(true);;" class="btn btn-light" data-bs-toggle="tooltip" title="{{ button_refresh }}"> <i class="fas fa-sync-alt"></i> </a> | 
+									<a onclick="$('#iframe').animate({width: '100%'});" class="btn btn-light" data-bs-toggle="tooltip" title="{{ button_desktop }}"> <i class="fas fa-desktop"></i>  </a> 
+									<a onclick="$('#iframe').animate({width: '768px'});" class="btn btn-light" data-bs-toggle="tooltip" title="{{ button_tablet }}"> <i class="fas fa-tablet"></i>  </a> 
+									<a onclick="$('#iframe').animate({width: '414px'});" class="btn btn-light" data-bs-toggle="tooltip" title="{{ button_mobile }}"> <i class="fas fa-mobile"></i>  </a>
+								</div>
+						  </div>
+						  <center><iframe id="iframe" width="100%" height="800px" src="{{ preview_link }}"></iframe></center>
+						
+					</div>
+			  </div>
+          
+      </div>
+    </div>
+  </div>
+  <div class="container-fluid"> <!--Huntbee copyrights-->
+ <center>
+    <span class="help">{{ heading_title }} &copy; <a href="https://www.huntbee.com/">HUNTBEE.COM</a></span></center>
+</div><!--Huntbee copyrights end-->
+</div>
+
+
+
+<style type="text/css">
+</style>
+
+<script type="text/javascript">
+ var access_key = '{{ user_token }}';
+ var user_token = '{{ user_token }}';
+ var store_id = '{{ store_id }}';
+</script>
+
+<script type="text/javascript">
+function save(){
+	savecontents();
+	saveemailoptions();
+}
+
+function updateLabel(){
+	$.post('index.php?route=extension/huntbee_psa/module/psa.update_label&user_token={{ user_token }}&id={{ template_id }}', {label: $('#label').val()},function(json) {
+	  	if (json['success']) {
+			//$.notify(json['success'],"success");
+			$('#alert').prepend('<div class="alert alert-success alert-dismissible"><i class="fas fa-check-circle"></i> ' + json['success'] + ' <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>');
+		}
+	},'json');
+}
+
+function savecontents(){
+	$.ajax({
+		  type: 'post',
+		  url: 'index.php?route=extension/huntbee_psa/module/psa.savecontents&user_token={{ user_token }}&template_id={{ template_id }}',
+		  data: {draft_body: CKEDITOR.instances['htmlbody'].getData()},
+		  dataType: 'json',
+		  success: function(json) {
+				if (json['success']) {
+					$('#alert').prepend('<div class="alert alert-success alert-dismissible"><i class="fas fa-check-circle"></i> ' + json['success'] + ' <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>');
+				}
+				if (json['warning']) {
+					$('#alert').prepend('<div class="alert alert-warning alert-dismissible"><i class="fas fa-exclamation-circle"></i> ' + json['warning'] + ' <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>');
+				}
+		  },			
+		  error: function(xhr, ajaxOptions, thrownError) { alert(thrownError + "\r\n" + xhr.statusText + "\r\n" + xhr.responseText); }
+	 });
+}
+
+function saveemailoptions(){
+	$.post('index.php?route=extension/huntbee_psa/module/psa.saveemailoptions&user_token={{ user_token }}&template_id={{ template_id }}', $('#form-email-options').serialize(),function(json) {
+	  	if (json['success']) {
+			$('#alert').prepend('<div class="alert alert-success alert-dismissible"><i class="fas fa-check-circle"></i> ' + json['success'] + ' <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>');
+		}
+		if (json['warning']) {
+			$('#alert').prepend('<div class="alert alert-warning alert-dismissible"><i class="fas fa-exclamation-circle"></i> ' + json['warning'] + ' <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>');
+		}
+	},'json');
+}
+
+function loadSimpleLayout(){
+	$('#load-layout-btn').html('<center><i class="fa fa-cog fa-spin fa-fw"></i></center>');
+	$.ajax({
+		type: 'post',
+		url: 'index.php?route=extension/huntbee_psa/module/psa.loadSimpleLayout&user_token={{ user_token }}',
+		data: {
+			store_id: '{{ store_id }}', 
+			selected_template: $('#simple_layouts').val(), 
+			color1: $('#color-1').val(), 
+			color2: $('#color-2').val(), 
+			color3: $('#color-3').val(),
+			color4: $('#color-4').val(),
+			width: $('#width').val(),
+			email_type: $('#email-type').val()
+		},
+		dataType: 'json',
+		success: function(json) {
+			if (json['layout']) {
+				  CKEDITOR.instances.htmlbody.setData(json['layout']);
+			}
+			$('#load-layout-btn').html('<i class="fa fa-play-circle"></i> Generate');
+		},
+		error: function(xhr, ajaxOptions, thrownError) { $('#load-layout-btn').html('<i class="fa fa-exclamation"></i> Failed'); }		
+	 });
+}
+
+</script>
+
+{{ footer }}

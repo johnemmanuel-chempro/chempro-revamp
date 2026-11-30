@@ -1,0 +1,40 @@
+<form id="form-coupon" method="post" data-oc-toggle="ajax" data-oc-load="{{ action }}" data-oc-target="#coupon">
+  <div class="table-responsive">
+    <table class="table table-bordered table-hover">
+      <thead>
+        <tr>
+          <th class="text-center" style="width: 1px;"><input type="checkbox" onclick="$('input[name*=\'selected\']').prop('checked', $(this).prop('checked'));" class="form-check-input"/></th>
+          <th><a href="{{ sort_name }}"{% if sort == 'label_name' %} class="{{ order|lower }}"{% endif %}>{{ column_label_name }}</a></th>
+          <th><a href="{{ sort_color }}"{% if sort == 'color_hex' %} class="{{ order|lower }}"{% endif %}>{{ column_hex_color }}</a></th>
+          <th class="d-none d-lg-table-cell"><a href="{{ sort_date_start }}"{% if sort == 'date_start' %} class="{{ order|lower }}"{% endif %}>{{ column_date_start }}</a></th>
+          <th class="d-none d-lg-table-cell"><a href="{{ sort_date_end }}"{% if sort == 'date_end' %} class="{{ order|lower }}"{% endif %}>{{ column_date_end }}</a></th>
+          <th><a href="{{ sort_status }}"{% if sort == 'status' %} class="{{ order|lower }}"{% endif %}>{{ column_status }}</a></th>
+          <th class="text-end">{{ column_action }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% if product_labels %}
+          {% for product_label in product_labels %}
+            <tr{% if not product_label.status %} class="table-active opacity-50"{% endif %}>
+              <td class="text-center"><input type="checkbox" name="selected[]" value="{{ product_label.label_id }}" class="form-check-input"/></td>
+              <td>{{ product_label.label_name }}</td>
+              <td>{{ product_label.color_hex }}</td>
+              <td class="d-none d-lg-table-cell">{{ product_label.date_start }}</td>
+              <td class="d-none d-lg-table-cell">{{ product_label.date_end }}</td>
+              <td>{{ product_label.status }}</td>
+              <td class="text-end"><a href="{{ product_label.edit }}" data-bs-toggle="tooltip" title="{{ button_edit }}" class="btn btn-primary"><i class="fa-solid fa-pencil"></i></a></td>
+            </tr>
+          {% endfor %}
+        {% else %}
+          <tr>
+            <td class="text-center" colspan="8">{{ text_no_results }}</td>
+          </tr>
+        {% endif %}
+      </tbody>
+    </table>
+  </div>
+  <div class="row">
+    <div class="col-sm-6 text-start">{{ pagination }}</div>
+    <div class="col-sm-6 text-end">{{ results }}</div>
+  </div>
+</form>

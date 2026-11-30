@@ -1,0 +1,77 @@
+{{ header }}
+{% if banner_web or banner_mobile %}
+  {% if banner_web and banner_mobile %}
+  <picture class="d-flex justify-content-center">
+    <source media="(max-width: 575.98px)" srcset="{{ banner_mobile }}">
+    <img src="{{ banner_web }}" alt="{{ image_alt ? image_alt : heading_title }}" class="img-fluid">
+  </picture>
+  {% elseif banner_web %}
+  <div class="d-flex justify-content-center">
+    <img src="{{ banner_web }}" alt="{{ image_alt ? image_alt : heading_title }}" class="img-fluid">
+  </div>
+  {% elseif banner_mobile %}
+  <div class="d-flex justify-content-center d-sm-none">
+    <img src="{{ banner_mobile }}" alt="{{ image_alt ? image_alt : heading_title }}" class="img-fluid">
+  </div>
+  {% endif %}
+{% endif %}
+<div id="product-category" class="container information-campaign">
+  <ul class="breadcrumb position-absolute top-0">
+    {% for breadcrumb in breadcrumbs %}
+      <li class="breadcrumb-item "><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+    {% endfor %}
+  </ul>
+  <div class="row pt-4">
+    <div id="content" class="col">
+      <h1>{{ heading_title }}</h1>
+      {% if campaign_description %}
+        <div class="promotion-description mb-4">{{ campaign_description|raw }}</div>
+      {% endif %}
+      {% if category_links %}
+        <div class="campaign-category-block mb-4">
+          <div class="row row-cols-1 row-cols-sm-3 row-cols-md-4 g-3">
+            {% for cat in category_links %}
+              {% set footer_tone = (loop.index0 % 4) + 1 %}
+              <div class="col">
+                <a href="{{ cat.href }}" class="text-decoration-none campaign-category-tile-link d-block h-100">
+                  <div class="card border-0 rounded-4 overflow-hidden h-100 shadow-sm position-relative">
+                    <div class="ratio ratio-1x1">
+                      <img src="{{ cat.thumb }}" alt="{{ cat.name }}" class="img-fluid object-fit-cover" width="500" height="500" loading="lazy">
+                    </div>
+                    <div class="position-absolute bottom-0 start-0 w-100 bg-white bg-opacity-50 text-home-blue fs-4 text-center fw-semibold py-2">
+                      {{ cat.name }}
+                    </div>
+                  </div>
+                </a>
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+      {% endif %}
+      {% if manufacturer_links %}
+        <div class="campaign-manufacturer-block mb-4">
+          <div class="row row-cols-1 row-cols-sm-3 row-cols-md-4 g-3">
+            {% for brand in manufacturer_links %}
+              <div class="col">
+                <a href="{{ brand.href }}" class="text-decoration-none campaign-category-tile-link d-block h-100">
+                  <div class="card border-0 rounded-4 overflow-hidden h-100 shadow-sm position-relative">
+                    <div class="ratio ratio-1x1">
+                      <img src="{{ brand.thumb }}" alt="{{ brand.name }}" class="img-fluid object-fit-cover" width="500" height="500" loading="lazy">
+                    </div>
+                    <div class="position-absolute bottom-0 start-0 w-100 bg-white bg-opacity-50 text-home-blue fs-4 text-center fw-semibold py-2">
+                      {{ brand.name }}
+                    </div>
+                  </div>
+                </a>
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+      {% endif %}
+
+      {{ content_bottom }}
+    </div>
+    {{ column_right }}
+  </div>
+</div>
+{{ footer }}

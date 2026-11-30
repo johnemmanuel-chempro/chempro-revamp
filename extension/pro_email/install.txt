@@ -1,0 +1,30 @@
+===============================================
+# Installation for Opencart 4.x #
+===============================================
+- Install this vqmod package if not yet: https://geekodev.com/easy-vqmod-installer
+- Extract the module zip file (terminating by .ocmod.zip), important: do not rename this zip file
+- Upload that zip file (terminating by .ocmod.zip) into extension installer
+
+===============================================
+# Update for Opencart 4.x #
+===============================================
+- Extract the module zip file (terminating by .ocmod.zip), important: do not rename this zip file
+- Extract that zip file (terminating by .ocmod.zip) on your computer
+- Connect to FTP with software like Filezilla
+- Upload the files just extracted into folder /extension/[module_name]/
+
+===============================================
+# Installation for Opencart OC2.x - 3.x #
+===============================================
+- OC 3.x only - Install this OC 3 installer fix https://geekodev.com/fix-oc-3.x-extension-installer
+- Download the module package on your desktop (file finishing by ocmod.zip)
+- Go to Extensions > Extension installer and select the module package
+- Go to Extensions > Modifications and push the refresh button
+- Go to System > User > User groups, set all rights for admin group (optional in some cases)
+- Go to Extensions > Modules, and click on install button
+
+===============================================
+# Update for Opencart 2.x - 3.x #
+===============================================
+- Upload the package via ftp or extension installer
+- Go to modifications > extensions and click on refresh button

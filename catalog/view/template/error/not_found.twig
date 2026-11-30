@@ -1,0 +1,36 @@
+{{ header }}
+<style type="text/css">
+footer {
+  margin-top:0px;
+}
+#error-not-found h1 {
+    font-size: 42px;
+    font-weight: bolder;
+    letter-spacing: .5px;
+    margin-top: 10px;
+}
+</style>
+<div id="error-not-found" class="container">
+  <ul class="breadcrumb">
+    {% for breadcrumb in breadcrumbs %}
+    <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+    {% endfor %}
+  </ul>
+  <div class="row">{{ column_left }}
+    <div id="content" class="col">{{ content_top }}
+
+     <div class="row  pt-5">
+      <div class="col-12 col-md-6 order-1 order-md-1">
+        <img class="img-fluid" alt="error photo" src="./catalog/view/image/error_page_photo.png">
+      </div>
+      <div class="col-12 col-md-6 order-0 order-md-2">
+        <h1 class="cdarkblue">{{ heading_title }}</h1>
+        <h4>{{ text_error }}</h4>
+        <div class="pt-3"><a href="{{ continue }}" class="btn btn-primary">{{ button_continue }}</a></div>
+      </div>
+    </div>   
+
+      {{ content_bottom }}</div>
+    {{ column_right }}</div>
+</div>
+{{ footer }}

@@ -1,0 +1,24 @@
+<p>Hi {customer_name},</p>
+
+<p>The product {name} {selected_option} Model: {model}, you requested for is now available for ordering.</p>
+
+<table cellpadding="0" cellspacing="0" border="0" width="100%" style="margin:20px 0;">
+<tbody>
+<tr>
+<td width="120" valign="top" style="padding-right:15px;">{product_image}</td>
+<td valign="top" style="font-family:Helvetica,Arial,sans-serif;font-size:14px;line-height:22px;">
+<strong>{name}</strong><br />
+Model: {model}<br />
+<table cellspacing="0" cellpadding="0" border="0" style="margin-top:15px;">
+<tbody>
+<tr>
+<td align="center" bgcolor="#{color3}" style="background-color:#{color3};padding:8px 30px;border-radius:5px;">
+<a href="{product_link}" style="color:#ffffff;font-size:16px;font-weight:bold;font-family:Helvetica,Arial,sans-serif;text-decoration:none;display:inline-block;" target="_blank">BUY NOW! Limited Stock!</a>
+</td>
+</tr>
+</tbody>
+</table>
+</td>
+</tr>
+</tbody>
+</table>

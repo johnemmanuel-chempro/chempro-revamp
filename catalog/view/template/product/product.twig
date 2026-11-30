@@ -1,0 +1,1633 @@
+{{ header }}
+<script>
+window.dataLayer = window.dataLayer || [];
+window.dataLayer.push({{ gtm_product_view|json_encode|raw }});
+</script>
+<style>
+.btn-outline-secondary{
+  padding: 11px 30px;
+}
+
+#button-cart{
+  width:100%!important;
+  touch-action: manipulation;
+}
+
+#div-cart .notifyform-inline-wrap {
+  width: 100%;
+}
+
+.multi-buy-offer{
+  border:solid 2px #035090 !important;
+  font-size: 16px !important;
+  background-color: #fff;
+}
+
+.multi-buy-offer .text-primary{
+  color: #035090 !important;
+}
+
+.product-option-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.product-option-pill {
+  position: relative;
+  margin: 0;
+  cursor: pointer;
+}
+.product-option-pill input.form-check-input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  pointer-events: none;
+}
+.product-option-pill-text {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 72px;
+  padding: 8px 18px;
+  background: #fff;
+  border: 2px solid #035090;
+  border-radius: 4px;
+  color: #035090;
+  font-weight: 600;
+  text-align: center;
+  line-height: 1.3;
+}
+.product-option-pill:hover .product-option-pill-text {
+  background: #eef2f5;
+}
+.product-option-pill input:checked + .product-option-pill-text {
+  background: #035090;
+  color: #fff;
+}
+
+</style>
+
+<!-- START OF CONTAINER -->
+  <div id="product-info" class="container">
+      <!-- START OF BREADCRUMB -->
+        <ul class="breadcrumb">
+            {% for breadcrumb in breadcrumbs %}
+              <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+            {% endfor %}
+        </ul>
+      <!-- END OF BREADCRUMB -->
+      <!-- START OF ROW -->
+        <div class="row">
+            <!-- START OF COLUMN LEFT -->
+              {{ column_left }}
+            <!-- END OF COLUMN LEFT -->
+            <!-- START OF CONTENT -->
+              <div id="content" class="col">
+                <!-- START OF CONTENT TOP -->
+                  {{ content_top }}
+                <!-- END OF CONTENT TOP -->
+                <!-- START OF PRODUCT DETAILS AND FORM -->
+                  <div class="row mb-4">
+                      {% set product_labels_top = product_labels|default([])|filter(product_label => product_label.position|default('top_right') != 'bottom') %}
+                      {% set product_labels_bottom = product_labels|default([])|filter(product_label => product_label.position|default('top_right') == 'bottom') %}
+                      {% if thumb or images %}
+                        <div class="col-sm col-12 col-md-6">
+                            <div class="product-image-column">
+                                {% if images %}
+                                <div class="product-image-additional-container">
+                                    <div class="product-image-additional">
+                                        {% for image in images %}
+                                        <a title="{{ image_title ? image_title : heading_title }}"><img src="{{ image.thumb }}" title="{{ image_title ? image_title : heading_title }}" alt="{{ image_alt ? image_alt : heading_title }}" class="pointer img-fluid" width="{{ additional_width }}" height="{{ additional_height }}" /></a>&nbsp;
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                                {% endif %}
+                                <div class="product-image-main-container"{% if product_labels_bottom %} style="position:relative"{% endif %}>
+                                    {# PRODUCT LABEL #}
+                                      <div class='position-relative'>
+                                          <div class='z-2 pp-product-label-main'>
+                                              {% for product_label in product_labels_top %}
+                                              <div class='{% if loop.index > 1 %}pp-product-label2 {% else %}pp-product-label {% endif %}position-relative' style='background: {{ product_label.color_hex|e('html_attr') }}!important; color: {{ product_label.text_color|default('#ffffff')|e('html_attr') }}!important;'>
+                                                  {{product_label.label_name}}
+                                              </div>
+                                              {% endfor %}
+                                          </div>
+                                      </div>
+                                      {% if product_labels_bottom %}
+                                      <div class='z-2 pp-product-label-main pp-product-label-bottom' style='position:absolute;left:0;right:0;width:100%;bottom:0;top:auto;z-index:2;pointer-events:none;align-items:center;'>
+                                          {% for product_label in product_labels_bottom %}
+                                          <div class='pp-product-label-bottom-item position-relative' style='background: {{ product_label.color_hex|e('html_attr') }}!important; color: {{ product_label.text_color|default('#ffffff')|e('html_attr') }}!important; width:max-content;max-width:100%;box-sizing:border-box;padding:10px 25px;'>
+                                              {{product_label.label_name}}
+                                          </div>
+                                          {% endfor %}
+                                      </div>
+                                      {% endif %}
+                                    {# END OF PRODUCT LABEL #}
+                                    {# START OF IMAGE THUMB #}
+                                      {% if images %}
+                                        <div class="product-image-main" style="aspect-ratio: {{ popup_width }} / {{ popup_height }};">
+                                            {% if thumb_swap %}
+                                              <a class="main-image-pop pd-image-popup-trigger opacity-100" href="{{ images[0].zoom }}" title="{{ image_title ? image_title : heading_title }}"><img src="{{ thumb_swap  }}" data-zoom-src="{{ images[0].zoom }}" title="{{ image_title ? image_title : heading_title }}" alt="{{ image_alt ? image_alt : heading_title }}" class="main_images image_thumb pointer" width="{{ popup_width }}" height="{{ popup_height }}" /></a>
+                                              {% for image in images %}
+                                                <a class="main-image-pop pd-image-popup-trigger opacity-100" href="{{ image.zoom }}" title="{{ image_title ? image_title : heading_title }}"><img src="{{ image.popup  }}" data-zoom-src="{{ image.zoom }}" title="{{ image_title ? image_title : heading_title }}" alt="{{ image_alt ? image_alt : heading_title }}" class="main_images image_thumb_swap pointer" width="{{ popup_width }}" height="{{ popup_height }}" /></a>
+                                              {% endfor %} 
+                                            {% else %} 
+                                              {% for image in images %}
+                                                <a class="main-image-pop pd-image-popup-trigger" href="{{ image.zoom }}" title="{{ image_title ? image_title : heading_title }}"><img src="{{ image.popup  }}" data-zoom-src="{{ image.zoom }}" title="{{ image_title ? image_title : heading_title }}" alt="{{ image_alt ? image_alt : heading_title }}" class="main_images pointer" width="{{ popup_width }}" height="{{ popup_height }}" /></a>
+                                              {% endfor %} 
+                                            {% endif %}
+                                        </div>
+                                        <button type="button" class="product-image-expand-btn" aria-label="View larger image" title="View larger image">
+                                          <i class="fa-solid fa-up-right-and-down-left-from-center"></i>
+                                        </button>
+                                      {% endif %}
+                                    {# END OF IMAGE THUMB #}
+                                </div>
+                            </div>
+                        </div>
+                      {% else %}
+                        <div class="col-sm col-12 col-md-6">
+                            <div class="product-image-column">
+                                <div class="product-image-main-container"{% if product_labels_bottom %} style="position:relative"{% endif %}>
+                                    {# PRODUCT LABEL #}
+                                      <div class='position-relative'>
+                                          <div class='z-2 pp-product-label-main'>
+                                              {% for product_label in product_labels_top %}
+                                              <div class='{% if loop.index > 1 %}pp-product-label2 {% else %}pp-product-label {% endif %}position-relative' style='background: {{ product_label.color_hex|e('html_attr') }}!important; color: {{ product_label.text_color|default('#ffffff')|e('html_attr') }}!important;'>
+                                                  {{product_label.label_name}}
+                                              </div>
+                                              {% endfor %}
+                                          </div>
+                                      </div>
+                                      {% if product_labels_bottom %}
+                                      <div class='z-2 pp-product-label-main pp-product-label-bottom' style='position:absolute;left:0;right:0;width:100%;bottom:0;top:auto;z-index:2;pointer-events:none;align-items:center;'>
+                                          {% for product_label in product_labels_bottom %}
+                                          <div class='pp-product-label-bottom-item position-relative' style='background: {{ product_label.color_hex|e('html_attr') }}!important; color: {{ product_label.text_color|default('#ffffff')|e('html_attr') }}!important; width:max-content;max-width:100%;box-sizing:border-box;padding:5px 15px;'>
+                                              {{product_label.label_name}}
+                                          </div>
+                                          {% endfor %}
+                                      </div>
+                                      {% endif %}
+                                    {# END OF PRODUCT LABEL #}
+                                    <div class="product-image-main" style="aspect-ratio: {{ popup_width }} / {{ popup_height }};">
+                                        <a class="main-image-pop pd-image-popup-trigger" href="{{ no_image }}" title="{{ image_title ? image_title : heading_title }}"><img src="{{ no_image }}" data-zoom-src="{{ no_image }}" title="{{ image_title ? image_title : heading_title }}" alt="{{ image_alt ? image_alt : heading_title }}" class="main_images pointer" width="{{ popup_width }}" height="{{ popup_height }}" /></a>
+                                    </div>
+                                    <button type="button" class="product-image-expand-btn" aria-label="View larger image" title="View larger image">
+                                      <i class="fa-solid fa-up-right-and-down-left-from-center"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                      {% endif %}
+                      <div class="col-sm col-12 col-md-6">
+                          <div class="product-info-top-gray">
+                              <h1>{{ heading_title }}</h1>
+                              <div class="px-2 pb-1">
+                                {% if expiration_date %}
+                                <div class="d-flex">
+                                  <p class="cdarkgray p-0 m-0" style="min-width: 100px !important;">{{ text_expiration_date }}</p>
+                                  <span class="fw-bold clightblack ms-2">{{ expiration_date }}</span>
+                                </div>
+                                {% endif %}
+                                <div class="d-flex">
+                                  <p class="cdarkgray p-0 m-0" style="min-width: 100px !important;">Product Code:</p> 
+                                  <span class="fw-bold clightblack ms-3">{{ model }}</span>
+                                </div>
+                                <div class="d-flex">
+                                  <p class="cdarkgray p-0 m-0" style="min-width: 100px !important">Brand: </p> 
+                                  {% if manufacturer_name and manufacturer_link %}
+                                    <span class="fw-bold clightblack ms-3"><a href="{{ manufacturer_link }}">{{ manufacturer_name }}</a></span>
+                                  {% else %}
+                                    <span class="fw-bold clightblack ms-3"> - </span>
+                                  {% endif %}
+                                </div>
+                                <div class="d-flex">
+                                  <p class="cdarkgray p-0 m-0" style="min-width: 100px !important;">Categories: </p> 
+                                  <div class="ms-3">
+                                    <span class="fw-bold clightblack">
+                                      {% if categories %}
+                                        {% for category in categories %}
+                                          <a href="{{ category.link }}">{{ category.category_name }}</a>{% if not loop.last %}, {% endif %}
+                                        {% endfor %}
+                                      {% else %}
+                                        <span class="fw-bold clightblack"> - </span>
+                                      {% endif %}
+                                    </span>
+                                  </div>
+                                </div>
+                                <div class="d-flex">
+                                  <p class="cdarkgray p-0 m-0" style="min-width: 100px !important;">Availability: </p> 
+                                  <span class="fw-bold ms-3{% if stock_quantity <= 0 %} text-danger{% else %} clightblack{% endif %}">{{ stock_status }}</span>
+                                </div>
+                                {% if sale_end %}
+                                <div class="d-flex">
+                                  <p class="cdarkgray p-0 m-0" style="min-width: 100px !important;">{{ text_sale_ends }}</p>
+                                  <span class="fw-bold clightblack ms-3">{{ sale_end }}</span>
+                                </div>
+                                {% endif %}
+                              </div>
+
+                              {% if review_status %}
+                              <div class="rating align-items-center ms-2 justify-content-between mb-3">
+                                <div class="row ">
+                                  <div class="col-lg-6 col-md-12">
+                                    <div class="d-flex align-items-center h-100">
+                                      <p class="mb-1">
+                                        {% for i in 1..5 %} 
+                                          {% if rating < i %} 
+                                            <span class="fa-stack"><i class="fa-regular fa-star fa-stack-1x"></i></span>
+                                          {% else %}
+                                            <span class="fa-stack"><i class="fa-solid fa-star fa-stack-1x"></i><i class="fa-regular fa-star fa-stack-1x"></i></span> 
+                                          {% endif %} 
+                                        {% endfor %}
+                                      </p>
+                                    </div>
+                                  </div>
+                                  <div class="col-lg-6 col-md-12 ">
+                                    <div class="w-100 d-flex justify-content-lg-end justify-content-md-start ">
+                                      <button id="button-favourites" class="btn btn-light btn-sm" data-product-id="{{ product_id }}" title="{{ in_wishlist ? 'Remove from Favourites' : 'Add to Favourites' }}">
+                                        <i class="{{ in_wishlist and logged ? 'fa-solid' : 'fa-regular' }} fa-heart text-white"></i> 
+                                        <span>Add to Favourites</span>
+                                      </button>
+                                    </div>
+                                  </div>
+                                </div>
+                              </div>
+                            {% endif %}
+                          </div>
+                          <div class="product-info-bottom-white">
+                              <div class="price-left">
+                                 {% if price %} 
+                                    {% if not special %}
+                                      <span class="price-new">{{ price }}</span>
+                                        {% if retail_price %}
+                                          <span class="rrp-price">RRP <span class="text-decoration-line-through">{{ retail_price }}</span>
+                                        {% endif %}
+                                      </span>
+                                    {% else %}
+                                      <span class="price-new">{{ special }}</span>
+                                        {% if retail_price %}
+                                          <span class="rrp-price">RRP <span class="text-decoration-line-through">{{ retail_price }}</span>
+                                        {% endif %}
+                                      </span>
+                                    {% endif %} 
+                                  {% endif %}
+                              </div>
+                              <div>
+                              {% if saved_price %}
+                                  <div class="save-badge">
+                                      <span class="save-label">SAVE</span>
+                                      <span class="save-amount">{{ saved_price }}</span>
+                                  </div>
+                                {% endif %}
+                                  <!-- <p class="text-end mt-1"><span class="cdarkblue">{{ text_stock }}</span> <span class="fw-bold cdarkblue">{{ stock }}</span></p> -->
+                              </div>
+                              <!-- <ul class="list-unstyled">
+                                {% if not special %}
+                                  <li><h2><span class="price-new">{{ price }}</span></h2></li>
+                                {% else %}
+                                  <li><span class="price-old">{{ price }}</span></li>
+                                  <li><h2><span class="price-new">{{ special }}</span></h2></li>
+                                {% endif %}
+                                {% if tax %}
+                                  <li>{{ text_tax }} {{ tax }}</li>
+                                {% endif %}
+                                {% if points %}
+                                  <li>{{ text_points }} {{ points }}</li>
+                                {% endif %}
+                                {% if discounts %}
+                                  <li>
+                                    <hr>
+                                  </li>
+                                  {% for discount in discounts %}
+                                    <li>{{ discount.quantity }}{{ text_discount }}{{ discount.price }}</li>
+                                  {% endfor %}
+                                {% endif %}
+                              </ul>-->
+                          </div>
+                          <!-- show pharmacist only medicine message -->
+                            {% if practitioner_exclusive == 1 %}
+                              <div class="product-special-option col-sm-12 rounded bg-white mb-3">
+                                  <div class="product-special-option-title fw-bold">
+                                    Pharmacist Consultation Required
+                                  </div>
+                                  <div class="product-special-option-details cdarkgray">
+                                      <p class='px-2'>
+                                          This product is a Pharmacist Only Medicine and requires pharmacist advice before we can send it to you. Please <b>call us within 48 hours on 1300 934 785 to complete the order. </b>If we do not receive your call, the
+                                          medicine will be removed from your order and the remaining items will be dispatched.
+                                      </p>
+                                      <p class='px-2'>This step is not required if you have a doctor’s prescription.</p>
+                                  </div>
+                              </div>
+                            {% endif %}
+                          <!-- end of show pharmacist only medicine message -->
+                     
+                       
+                        <!--<form method="post" data-oc-toggle="ajax">
+                          <div class="btn-group">
+                            <button type="submit" formaction="{{ wishlist_add }}" data-bs-toggle="tooltip" class="btn btn-light btn-lg" title="{{ button_wishlist }}"><i class="fa-solid fa-heart"></i></button>
+                            <button type="submit" formaction="{{ compare_add }}" data-bs-toggle="tooltip" class="btn btn-light btn-lg" title="{{ button_compare }}"><i class="fa-solid fa-arrow-right-arrow-left"></i></button>
+                          </div>
+                          <input type="hidden" name="product_id" value="{{ product_id }}"/>
+                        </form>-->
+                        
+                        <div id="product">
+                           
+                            <!-- START OF CHECKING ACCESS -->
+                            {% if has_access %} 
+                              <!-- START OF HAS ACCESS -->
+                                <!-- START OF PROUDUCT LOGIN -->
+                                  {% if profile_state == 'login_required' %} 
+                                    {{ product_login }} 
+                                  {% endif %}
+                                <!-- END OF PROUDUCT LOGIN -->
+                                <!-- START OF FORM PRODUCT - HAS ACCESS -->
+                                <form id="form-product" data-gtm-add-to-cart="{{ gtm_add_to_cart|json_encode|e('html_attr') }}">
+                                    {% if show_profile %}
+                                      <!-- START OF PATIENT PROFILE -->
+                                        {{ patient_profile }}
+                                      <!-- END OF PATIENT PROFILE -->
+                                      <!-- START OF E-SCRIPT TOKEN -->
+                                        {{ escript_token }}    
+                                      <!-- END OF E-SCRIPT TOKEN -->
+                                      <!-- START OF SENDING PRESCRIPTION -->
+                                        {{ sending_prescription }}
+                                      <!-- END OF SENDING PRESCRIPTION -->
+                                    {% endif %}
+                                          <!-- START OF PRACTITIONER FORM -->
+                                            {% if practitioner == 1 %}
+                                              {{ practitioner_form }}
+                                            {% endif %}
+                                          <!-- END OF PRACTITIONER FORM -->
+
+                            
+                                    
+                                    <!-- START OF ANIMAL PRESCRIPTION -->
+                                    <!-- END OF ANIMAL PRESCRIPTION -->
+                                    <!-- START OF PRODUCT OPTION -->
+                                      {% if options %}
+                                        <div class="product-options product-special-option col-sm-12 rounded bg-white mb-3">
+                                          <div class="product-special-option-title fw-bold">{{ text_option }}</div>
+                                          <div class="product-special-option-details">
+                                          {% for option in options %} 
+      
+                                            {% if option.type == 'select' %}
+                                              <div class="product-option-group mb-3{% if option.required %} required{% endif %}">
+                                                  {% if option.name != "Entitlement" %}
+                                                  <label for="input-option-{{ option.product_option_id }}" class="form-label product-option-label">{{ option.name }}</label>
+                                                  {% endif %}
+                                                  <select onchange="checkOptionQty()" name="option[{{ option.product_option_id }}]" id="input-option-{{ option.product_option_id }}" class="form-select">
+                                                      <option value="">{{ text_select }}</option>
+                                                      {% for option_value in option.product_option_value %}
+                                                        <option value="{{ option_value.product_option_value_id }}"
+                                                            {% if loop.first %}selected="selected"{% endif %}>
+                                                            {{ option_value.name }}
+                                                            {# Temporarily hide option price
+                                                            {% if option_value.price %}
+                                                                ({{ option_value.price_prefix }}{{ option_value.price }})
+                                                            {% endif %}
+                                                            #}
+                                                        </option>
+                                                      {% endfor %}
+                                                  </select>
+                                                  <div id="error-option-{{ option.product_option_id }}" class="invalid-feedback"></div>
+                                              </div>
+                                            {% endif %} 
+                                            {% if option.type == 'radio' %}
+                                                <div class="product-option-group mb-3{% if option.required %} required{% endif %}">
+                                                    <label class="form-label product-option-label">{{ option.name }}</label>
+                                                    <div id="input-option-{{ option.product_option_id }}" class="product-option-pills">
+                                                        {% for option_value in option.product_option_value %}
+                                                        <label class="product-option-pill{% if option_value.image %} product-option-pill--image{% endif %}" for="input-option-value-{{ option_value.product_option_value_id }}">
+                                                            <input type="radio" onchange="checkOptionQty()" name="option[{{ option.product_option_id }}]" value="{{ option_value.product_option_value_id }}" id="input-option-value-{{ option_value.product_option_value_id }}" class="form-check-input" />
+                                                            <span class="product-option-pill-text form-check-label">
+                                                                {% if option_value.image %}
+                                                                <img src="{{ option_value.image }}" alt="{{ option_value.name }}" class="product-option-pill-img" />
+                                                                {% endif %}
+                                                                <span class="product-option-pill-name">{{ option_value.name }}</span>
+                                                                {# Temporarily hide option price
+                                                                {% if option_value.price %}
+                                                                <span class="product-option-pill-price">{{ option_value.price_prefix }}{{ option_value.price }}</span>
+                                                                {% endif %}
+                                                                #}
+                                                            </span>
+                                                        </label>
+                                                        {% endfor %}
+                                                    </div>
+                                                    <div id="error-option-{{ option.product_option_id }}" class="invalid-feedback"></div>
+                                                </div>
+                                            {% endif %} 
+                                            {% if option.type == 'checkbox' %}
+                                              <div class="product-option-group mb-3{% if option.required %} required{% endif %}">
+                                                  <label class="form-label product-option-label">{{ option.name }}</label>
+                                                  <div id="input-option-{{ option.product_option_id }}" class="product-option-pills">
+                                                      {% for option_value in option.product_option_value %}
+                                                      <label class="product-option-pill{% if option_value.image %} product-option-pill--image{% endif %}" for="input-option-value-{{ option_value.product_option_value_id }}">
+                                                          <input type="checkbox" onchange="checkOptionQty()" name="option[{{ option.product_option_id }}][]" value="{{ option_value.product_option_value_id }}" id="input-option-value-{{ option_value.product_option_value_id }}" class="form-check-input" />
+                                                          <span class="product-option-pill-text form-check-label">
+                                                              {% if option_value.image %}
+                                                              <img src="{{ option_value.image }}" alt="{{ option_value.name }}" class="product-option-pill-img" />
+                                                              {% endif %}
+                                                              <span class="product-option-pill-name">{{ option_value.name }}</span>
+                                                              {# Temporarily hide option price
+                                                              {% if option_value.price %}
+                                                              <span class="product-option-pill-price">{{ option_value.price_prefix }}{{ option_value.price }}</span>
+                                                              {% endif %}
+                                                              #}
+                                                          </span>
+                                                      </label>
+                                                      {% endfor %}
+                                                  </div>
+                                                  <div id="error-option-{{ option.product_option_id }}" class="invalid-feedback"></div>
+                                              </div>
+                                            {% endif %} 
+                                            {% if option.type == 'text' %}
+                                              <div class="product-option-group mb-3{% if option.required %} required{% endif %}">
+                                                  <label for="input-option-{{ option.product_option_id }}" class="form-label product-option-label">{{ option.name }}</label>
+                                                  <input type="text" name="option[{{ option.product_option_id }}]" value="{{ option.value }}" placeholder="{{ option.name }}" id="input-option-{{ option.product_option_id }}" class="form-control"
+                                                  />
+                                                  <div id="error-option-{{ option.product_option_id }}" class="invalid-feedback"></div>
+                                              </div>
+                                            {% endif %} 
+                                            {% if option.type == 'textarea' %}
+                                              <div class="product-option-group mb-3{% if option.required %} required{% endif %}">
+                                                  <label for="input-option-{{ option.product_option_id }}" class="form-label product-option-label">{{ option.name }}</label>
+                                                  <textarea name="option[{{ option.product_option_id }}]" rows="5" placeholder="{{ option.name }}" id="input-option-{{ option.product_option_id }}" class="form-control">{{ option.value }}</textarea>
+                                                  <div id="error-option-{{ option.product_option_id }}" class="invalid-feedback"></div>
+                                              </div>
+                                            {% endif %} 
+                                            {% if option.type == 'file' %}
+                                              <div class="product-option-group mb-3{% if option.required %} required{% endif %}">
+                                                  <label for="button-upload-{{ option.product_option_id }}" class="form-label product-option-label">{{ option.name }}</label>
+                                                  <div>
+                                                      <button type="button" id="button-upload-{{ option.product_option_id }}" data-oc-toggle="upload" data-oc-url="{{ upload }}" data-oc-target="#input-option-{{ option.product_option_id }}" data-oc-size-max="{{ config_file_max_size }}" data-oc-size-error="{{ error_upload_size }}"
+                                                      class="btn btn-light btn-block"><i class="fa-solid fa-upload"></i> {{ button_upload }}</button>
+                                                      <input type="hidden" name="option[{{ option.product_option_id }}]" value="" id="input-option-{{ option.product_option_id }}" />
+                                                  </div>
+                                                  <div id="error-option-{{ option.product_option_id }}" class="invalid-feedback"></div>
+                                              </div>
+                                            {% endif %} 
+                                            {% if option.type == 'date' %}
+                                              <div class="product-option-group mb-3{% if option.required %} required{% endif %}">
+                                                  <label for="input-option-{{ option.product_option_id }}" class="form-label product-option-label">{{ option.name }}</label>
+                                                  <input type="date" name="option[{{ option.product_option_id }}]" value="{{ option.value }}" id="input-option-{{ option.product_option_id }}" class="form-control" />
+                                                  <div id="error-option-{{ option.product_option_id }}" class="invalid-feedback"></div>
+                                              </div>
+                                            {% endif %} 
+                                            {% if option.type == 'time' %}
+                                              <div class="product-option-group mb-3{% if option.required %} required{% endif %}">
+                                                  <label for="input-option-{{ option.product_option_id }}" class="form-label product-option-label">{{ option.name }}</label>
+                                                  <input type="time" name="option[{{ option.product_option_id }}]" value="{{ option.value }}" id="input-option-{{ option.product_option_id }}" class="form-control" />
+                                                  <div id="error-option-{{ option.product_option_id }}" class="invalid-feedback"></div>
+                                              </div>
+                                            {% endif %} 
+                                            {% if option.type == 'datetime' %}
+                                              <div class="product-option-group mb-3{% if option.required %} required{% endif %}">
+                                                  <label for="input-option-{{ option.product_option_id }}" class="form-label product-option-label">{{ option.name }}</label>
+                                                  <input type="datetime-local" name="option[{{ option.product_option_id }}]" value="{{ option.value }}" id="input-option-{{ option.product_option_id }}" class="form-control" />
+                                                  <div id="error-option-{{ option.product_option_id }}" class="invalid-feedback"></div>
+                                              </div>
+                                            {% endif %} 
+                                          {% endfor %}
+                                          </div>
+                                        </div>
+                                      {% endif %} 
+                                    <!-- END OF PRODUCT OPTION -->
+                                    <!-- START OF SUBSCRIPTION PLANS -->
+                                      {% if subscription_plans %}
+                                        <hr/>
+                                        <h3>{{ text_subscription }}</h3>
+                                        <div class="mb-3 required">
+                                          <select name="subscription_plan_id" id="input-subscription" class="form-select">
+                                              <option value="">{{ text_select }}</option>
+                                              {% for subscription_plan in subscription_plans %}
+                                              <option value="{{ subscription_plan.subscription_plan_id }}">{{ subscription_plan.name }}</option>
+                                              {% endfor %}
+                                          </select>
+                                          {% for subscription_plan in subscription_plans %}
+                                          <div id="subscription-description-{{ subscription_plan.subscription_plan_id }}" class="form-text subscription d-none">{{ subscription_plan.description }}</div>
+                                          {% endfor %}
+                                          <div id="error-subscription" class="invalid-feedback"></div>
+                                        </div>
+                                      {% endif %} 
+                                    <!-- END OF SUBSCRIPTION PLANS -->
+                                    <!-- START OF ADD TO CART & QTY -->
+                                      {% if profile_state != 'login_required' %}
+                                        <div id="div-cart" class="mt-3 mb-3">
+                                          {% if psa_enable %}
+                                            {% if notify_embed_type %}
+                                              <div class="notifyform-inline-wrap">{{ notifyform_inline }}</div>
+                                            {% else %}
+                                              <button type="button" id="button-cart" class="btn btn-primary btn-lg w-100" data-psa-notify="{{ product_id }}">
+                                                <i class="fa fa-bell"></i> {{ notify_button_p }}
+                                              </button>
+                                            {% endif %}
+                                          {% else %}
+                                            <div class="d-flex gap-3" id="cart-qty-row">
+                                              <div class="flex-sm-grow-0 flex-grow-1 flex-4" id="qty-controls">
+                                                  <div class="input-group">
+                                                      <button type="button" class="btn btn-decrement" {% if stock_quantity <= 0 and not options %}disabled{% endif %}>−</button>
+                                                      <input type="text" name="quantity" id="input-quantity"
+                                                            value="{{ minimum }}" {% if maximum %} max="{{ maximum }}" {% endif %}
+                                                            class="form-control qty text-center" aria-label="Quantity" inputmode="numeric">
+                                                      <button type="button" class="btn btn-increment" {% if stock_quantity <= 0 and not options %}disabled{% endif %}>+</button>
+                                                  </div>
+                                              </div>
+
+                                              <div class="flex-sm-grow-0 flex-grow-1 flex-8">
+                                                {% if notify_embed_type %}
+                                                  <div id="notifyformforoption" class="notifyform-inline-wrap" style="display:none;">
+                                                    {{ notifyform_inline }}
+                                                  </div>
+                                                {% endif %}
+                                                <div id="cartbutton">
+                                                  <button type="submit" id="button-cart"
+                                                        class="btn btn-primary btn-lg w-100"
+                                                        data-stock-qty="{{ stock_quantity }}"
+                                                        data-has-options="{{ options ? 1 : 0 }}"
+                                                       {% if stock_quantity <= 0 and not options %}disabled{% endif %}>
+                                                        {% if stock_quantity <= 0 and not options %}
+                                                            {{ stock_status }}
+                                                        {% else %}
+                                                            {{ button_cart }}
+                                                        {% endif %}
+                                                  </button>
+                                                </div>
+                                              </div>
+                                            </div>
+                                          {% endif %}
+
+                                          <input type="hidden" name="product_id" value="{{ product_id }}" id="input-product-id" />
+                                          <div id="error-quantity" class="form-text"></div>
+                                      </div>
+                                      {% endif %}
+                                    <!-- END OF ADD TO CART & QTY -->
+                                    {{ bundled_products }}
+                                    <!-- START OF MIN QUANTITY ALERT -->
+                                    {% if minimum > 1 %}
+                                      <div class="alert alert-warning"><i class="fa-solid fa-circle-info"></i> {{ text_minimum }}</div>
+                                    {% endif %}
+                                    <!-- END OF MIN QUANTITY ALERT -->
+                                    <input type="hidden" name="maximum_qty" value = "{{ maximum }}">
+                                </form>
+                                <!-- END OF FORM PRODUCT - HAS ACCESS -->
+                              <!-- END OF HAS NO ACCESS -->
+                            {% else %}
+                              <!-- START OF HAS NO ACCESS -->
+                              {% if profile_state == 'login_required' %} 
+                                {{ product_login }} 
+                              {% else %}
+                                {% if pending_access %}
+                                  <!-- START OF HAS PENDING ACCESS -->
+                                    {{ product_pending_access_form }}
+                                  <!-- END OF HAS PENDING ACCESS -->
+                                {% else %}
+                                  <!-- START OF HAS PRODUCT ACCESS UPLOADING -->
+                                    {{ product_access_form }}
+                                  <!-- END OF HAS PRODUCT ACCESS UPLOADING -->
+                                {% endif %}
+                                <!-- END OF HAS NO ACCESS -->
+                              {% endif %}
+                            {% endif %}
+                            <!-- END OF CHECKING ACCESS -->
+                        </div>
+
+                        {% if discounts %}
+                            <div class="mt-4">
+                              {% for discount in discounts %}
+                                <div class="d-flex multi-buy-offer align-items-center justify-content-between rounded px-3 py-2 mb-2 gap-2">
+                                  <div class=" fw-semibold text-primary"><span>Buy {{ discount.quantity }} for </span><span class="fw-bold">{{ discount.price }}</span> ea</div>
+                                  <div class=" text-center ">
+                                    <div class="fw-bold"><span class="text-primary">{{ discount.total_price }}</span> 
+                                      {% if discount.save_on_quantity_value > 0 and discount.save_on_quantity_value != discount.total_price %}
+                                        <!-- <span class="badge bg-dark text-white badge-sm">Save {{ discount.save_on_quantity }}</span> -->
+                                        <div class="save-badge">
+                                          <span class="save-label">SAVE</span>
+                                          <span class="save-amount">{{ discount.save_on_quantity }}</span>
+                                        </div>
+                                      {% endif %}
+                                    </div>
+                                  </div>
+                                  {% if has_access and profile_state != 'login_required' %}
+                                    <div class=" d-flex justify-content-end">
+                                      <button type="button" class="btn btn-primary px-4 js-buy-tier" data-discount-qty="{{ discount.quantity }}"><i class="fa-solid fa-cart-shopping"></i> Buy {{ discount.quantity }}</button>
+                                    </div>
+                                  {% endif %}
+                                </div>
+                              {% endfor %}
+                            </div>
+                          {% endif %}
+                      </div>
+                  </div>
+                <!-- END OF PRODUCT DETAILS AND FORM -->
+                <!-- START OF PRODUCT INFORMATION TAB -->
+                <div class="product-information-guide mb-5">
+                  <div class="title"><h4 class="mb-0">Product Information & Safe Use Guide</h4></div>
+                  <div class="accordion accordion-flush" id="accordion-product-information-guide">
+                    {% if quick_facts %}
+                    <div class="accordion-item rounded-3 border-0 mb-0">
+                      <h2 class="accordion-header">
+                        <button class="accordion-button border-bottom collapsed fw-semibold" type="button" data-bs-toggle="collapse" data-bs-target="#flush-collapseOne" aria-expanded="false" aria-controls="flush-collapseOne">
+                        Quick Facts
+                        </button>
+                      </h2>
+                      <div id="flush-collapseOne" class="accordion-collapse collapse" data-bs-parent="#accordionFlushExample">
+                        <div class="accordion-body">
+                          {{ quick_facts }}
+                        </div>
+                      </div>
+                    </div>
+                    {% endif %}
+                    {% if description %}
+                    <div class="accordion-item rounded-3 border-0 mb-0">
+                      <h2 class="accordion-header">
+                        <button class="accordion-button border-bottom collapsed fw-semibold" type="button" data-bs-toggle="collapse" data-bs-target="#flush-collapseTwo" aria-expanded="false" aria-controls="flush-collapseTwo">
+                          Product Information
+                        </button>
+                      </h2>
+                      <div id="flush-collapseTwo" class="accordion-collapse collapse show" data-bs-parent="#accordionFlushExample">
+                        <div class="accordion-body">
+                          {{ description }}
+                        </div>
+                      </div>
+                    </div>
+                    {% endif %}
+                    {% if ingredients %}
+                    <div class="accordion-item rounded-3 border-0 mb-0">
+                      <h2 class="accordion-header">
+                        <button class="accordion-button border-bottom collapsed fw-semibold" type="button" data-bs-toggle="collapse" data-bs-target="#flush-collapseThree" aria-expanded="false" aria-controls="flush-collapseThree">
+                          Ingredients
+                        </button>
+                      </h2>
+                      <div id="flush-collapseThree" class="accordion-collapse collapse" data-bs-parent="#accordionFlushExample">
+                        <div class="accordion-body">
+                          {{ ingredients }}
+                        </div>
+                      </div>
+                    </div>
+                    {% endif %}
+                    {% if directions %}
+                    <div class="accordion-item rounded-3 border-0 mb-0">
+                      <h2 class="accordion-header">
+                        <button class="accordion-button border-bottom collapsed fw-semibold" type="button" data-bs-toggle="collapse" data-bs-target="#flush-collapseFour" aria-expanded="false" aria-controls="flush-collapseThree">
+                          Direction of use
+                        </button>
+                      </h2>
+                      <div id="flush-collapseFour" class="accordion-collapse collapse" data-bs-parent="#accordionFlushExample">
+                        <div class="accordion-body">
+                          {{ directions }}
+                        </div>
+                      </div>
+                    </div>
+                    {% endif %}
+                    {% if how_to %}
+                    <div class="accordion-item rounded-3 border-0 mb-0">
+                      <h2 class="accordion-header">
+                        <button class="accordion-button border-bottom collapsed fw-semibold" type="button" data-bs-toggle="collapse" data-bs-target="#flush-collapseFive" aria-expanded="false" aria-controls="flush-collapseThree">
+                          How to use safely and Effectively
+                        </button>
+                      </h2>
+                      <div id="flush-collapseFive" class="accordion-collapse collapse" data-bs-parent="#accordionFlushExample">
+                        <div class="accordion-body">
+                          {{ how_to }}
+                        </div>
+                      </div>
+                    </div>
+                    {% endif %}
+                    {% if warnings %}
+                    <div class="accordion-item rounded-3 border-0 mb-0">
+                      <h2 class="accordion-header">
+                        <button class="accordion-button border-bottom collapsed fw-semibold" type="button" data-bs-toggle="collapse" data-bs-target="#flush-collapseSix" aria-expanded="false" aria-controls="flush-collapseThree">
+                          Warnings & Safety Information
+                        </button>
+                      </h2>
+                      <div id="flush-collapseSix" class="accordion-collapse collapse" data-bs-parent="#accordionFlushExample">
+                        <div class="accordion-body">
+                          {{ warnings }}
+                        </div>
+                      </div>
+                    </div>
+                    {% endif %}
+
+                  </div>
+                </div>
+                <!-- END OF PRODUCT INFORMATION -->
+                
+                <!-- <ul class="nav nav-tabs mt-5">
+                    <li class="nav-item"><a href="#tab-description" data-bs-toggle="tab" class="nav-link active">{{ tab_description }}</a></li>
+                    {% if attribute_groups %}
+                      <li class="nav-item"><a href="#tab-specification" data-bs-toggle="tab" class="nav-link">{{ tab_attribute }}</a></li>
+                    {% endif %}
+                    {% if review_status %}
+                      <li class="nav-item"><a href="#tab-review" data-bs-toggle="tab" class="nav-link">{{ tab_review }}</a></li>
+                    {% endif %}
+                </ul>-->
+                <!--<div class="tab-content">
+                  <div id="tab-description" class="tab-pane fade show active mb-4">
+                    {% if tags %}
+                      <p>{{ text_tags }}
+                        {% for tag in tags %}
+                          <a href="{{ tag.href }}">{{ tag.tag }}</a>{% if not loop.last %},{% endif %}
+                        {% endfor %}
+                      </p>
+                    {% endif %}
+                  </div>
+                    {% if attribute_groups %}
+                      <div id="tab-specification" class="tab-pane fade">
+                        <div class="table-responsive">
+                          <table class="table table-bordered">
+                            {% for attribute_group in attribute_groups %}
+                              <thead>
+                                <tr>
+                                  <td colspan="2"><strong>{{ attribute_group.name }}</strong></td>
+                                </tr>
+                              </thead>
+                              <tbody>
+                                {% for attribute in attribute_group.attribute %}
+                                  <tr>
+                                    <td>{{ attribute.name }}</td>
+                                    <td>{{ attribute.text }}</td>
+                                  </tr>
+                                {% endfor %}
+                              </tbody>
+                            {% endfor %}
+                          </table>
+                        </div>
+                      </div>
+                    {% endif %}
+                </div>-->
+                
+                <!-- START OF PRODUCT RELATED -->
+                <div class="mt-5 mb-5">{{ related }}</div>
+                <!-- END OF PRODUCT RELATED -->
+
+                <!-- START OF PRODUCT ALTERNATIVE -->
+                <div class="mt-5 mb-5">{{ alternative }}</div>
+                <!-- END OF PRODUCT ALTERNATIVE -->
+
+                <!-- START OF CONTENT BOTTOM -->
+                {{ content_bottom }} 
+                <!-- END OF CONTENT BOTTOM -->
+
+                
+                
+                <!-- START OF REVIEW -->
+                {% if review_status and not medcan %} 
+                  {{ review }} 
+                {% endif %}
+                <!-- END OF REVIEW -->
+                <!-- START OF TAGS -->
+                {% if tags %}
+                  <p>{{ text_tags }} 
+                    {% for tag in tags %} <a href="{{ tag.href }}">{{ tag.tag }}</a>{% if not loop.last %},{% endif %} 
+                    {% endfor %}
+                  </p>
+                {% endif %} 
+                <!-- END OF TAGS -->
+              </div>
+            <!-- END OF CONTENT -->
+            <!-- START OF COLUMN RIGHT -->
+            {{ column_right }}
+            <!-- END OF COLUMN RIGHT -->
+        </div>
+      <!-- END OF ROW -->
+  </div>
+<!-- END OF CONTAINER -->
+
+<!-- START OF WARNING POPUPS -->
+
+{% if adult_content_modal %}
+  {{ adult_content_modal }}
+{% endif %}
+
+{% if smoking_warning_modal %}
+  {{ smoking_warning_modal }}
+{% endif %}
+
+{% if pharmacist_only_modal %}
+  {{ pharmacist_only_modal }}
+{% endif %}
+
+<!-- END OF WARNING POPUPS -->
+
+
+<!-- End Warning Popups -->
+
+<script type="text/javascript"><!--
+$('#accordion-product-information-guide > .accordion-collapse.collapse').addClass('show');
+$(document).ready(function() {
+    // Increment button
+    $('.btn-increment').click(function() {
+        var $input = $(this).siblings('input.qty');
+        var value = parseInt($input.val()) || 0;
+        $input.val(value + 1);
+    });
+
+    // Decrement button
+    $('.btn-decrement').click(function() {
+        var $input = $(this).siblings('input.qty');
+        var value = parseInt($input.val()) || 0;
+        var min = parseInt($input.attr('min')) || 1;
+        if (value > min) {
+            $input.val(value - 1);
+        }
+    });
+
+    // Optional: allow only numbers
+    $('input.qty').on('input', function() {
+        this.value = this.value.replace(/\D/g, '');
+    });
+
+    $('#input-quantity').on('input', function () {
+        let max = parseInt($(this).attr('max'), 10);
+        let val = parseInt($(this).val(), 10);
+
+        // Allow empty input
+        if (isNaN(val)) {
+            $(this).val('');
+            return;
+        }
+
+        // Force numeric only
+        if (val < 0) {
+            $(this).val(0);
+        }
+
+        // Enforce max
+        if (val > max) {
+            $(this).val(max);
+        }
+    });
+});
+
+$(document).on('click', 'button[id^="button-upload"]', function () {
+    const button = this;
+    $('#oc-upload-input').trigger('click');
+    const upload_token = '{{ upload_token }}';
+    
+
+    $('#oc-upload-input').off('change').on('change', function () {
+        if (!this.files.length) return;
+
+        const formData = new FormData();
+        formData.append('file', this.files[0]);
+
+        button.disabled = true;
+        button.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Uploading';
+
+        $.ajax({
+            url: 'index.php?route=tool/upload&upload_token=' + upload_token,
+            type: 'POST',
+            dataType: 'json',
+            data: formData,
+            processData: false,
+            contentType: false,
+            success: function (json) {
+                $('.text-danger').remove();
+
+                if (json.error) {
+                    $('#upload_filename').addClass('d-none');
+                    $(button).after('<div class="text-danger mt-2">' + json.error + '</div>');
+                }
+
+                if (json.success) {
+                    $('#upload_filename')
+                        .html('<i class="fa fa-check text-success me-1"></i>' + json.filename)
+                        .removeClass('d-none');
+                    $('#button-upload').addClass('d-none');
+                   
+                    $('input[name="upload_code"]').val(json.code);
+                }
+            },
+            error: function (xhr) {
+                alert(xhr.responseText);
+            },
+            complete: function () {
+                button.disabled = false;
+                button.innerHTML = '<i class="fa fa-upload me-2"></i>Upload';
+                $('#oc-upload-input').val('');
+            }
+        });
+    });
+});
+
+ $('.panel-collapse').on('show.bs.collapse', function () {
+    $(this).siblings('.panel-heading').addClass('active');
+  });
+
+  $('.panel-collapse').on('hide.bs.collapse', function () {
+    $(this).siblings('.panel-heading').removeClass('active');
+  });
+$('#input-subscription').on('change', function(e) {
+    var element = this;
+
+    $('.subscription').addClass('d-none');
+
+    $('#subscription-description-' + $(element).val()).removeClass('d-none');
+});
+
+// Favourites (Wishlist) toggle
+$('#button-favourites').on('click', function() {
+    var btn = $(this);
+    var productId = btn.data('product-id');
+    var icon = btn.find('i');
+    var label = btn.find('span');
+    var isInFavourites = icon.hasClass('fa-solid');
+
+    if (isInFavourites) {
+        // Remove from favourites
+        $.ajax({
+            url: 'index.php?route=account/wishlist.remove&language={{ language }}&product_id=' + productId + '{% if customer_token %}&customer_token={{ customer_token }}{% endif %}',
+            type: 'get',
+            dataType: 'json',
+            beforeSend: function() {
+                btn.prop('disabled', true);
+            },
+            complete: function() {
+                btn.prop('disabled', false);
+            },
+            success: function(json) {
+                if (json['success']) {
+                    icon.removeClass('fa-solid').addClass('fa-regular');
+                    label.text('Add to Favourites');
+                    btn.attr('title', 'Add to Favourites');
+                    pdEnsureSwal(function () {
+                        Swal.fire({
+                            html: 'Product removed from your Favourites.',
+                            confirmButtonColor: "#229ac8",
+                            icon: "success"
+                        });
+                    });
+                }
+
+                if (json['error']) {
+                    pdEnsureSwal(function () {
+                        Swal.fire({
+                            html: json['error'],
+                            confirmButtonColor: "#229ac8",
+                            icon: "warning"
+                        });
+                    });
+                }
+            }
+        });
+    } else {
+        // Add to favourites
+        $.ajax({
+            url: '{{ wishlist_add }}'.replaceAll('&amp;', '&'),
+            type: 'post',
+            data: { product_id: productId },
+            dataType: 'json',
+            beforeSend: function() {
+                btn.prop('disabled', true);
+            },
+            complete: function() {
+                btn.prop('disabled', false);
+            },
+            success: function(json) {
+                if (json['success']) {
+                    icon.removeClass('fa-regular').addClass('fa-solid');
+                    btn.attr('title', 'Remove from Favourites');
+                    pdEnsureSwal(function () {
+                        Swal.fire({
+                            html: 'Product added to your <a href="{{ wishlist }}">Favourites</a>!',
+                            confirmButtonColor: "#229ac8",
+                            icon: "success"
+                        });
+                    });
+                }
+
+                if (json['error']) {
+                    pdEnsureSwal(function () {
+                        Swal.fire({
+                            html: json['error'],
+                            confirmButtonColor: "#229ac8",
+                            icon: "warning"
+                        });
+                    });
+                }
+            }
+        });
+    }
+});
+
+  function psaOpenNotifyPopup(productId) {
+    if (typeof notifypop === 'function') {
+      notifypop(productId);
+      return;
+    }
+
+    var attempts = 0;
+    var waitForNotify = window.setInterval(function() {
+      attempts++;
+
+      if (typeof notifypop === 'function') {
+        window.clearInterval(waitForNotify);
+        notifypop(productId);
+      } else if (attempts > 40) {
+        window.clearInterval(waitForNotify);
+      }
+    }, 100);
+  }
+
+  $(document).on('click', '#button-cart[data-psa-notify], #button-cart[data-psa-notify-mode="1"]', function(e) {
+    e.preventDefault();
+    psaOpenNotifyPopup($(this).data('psa-notify') || $('#input-product-id').val());
+  });
+
+  $('#form-product').on('submit', function(e) {
+    e.preventDefault();
+
+    var $productForm = $('#form-product');
+    var $cartButton = $('#button-cart');
+
+    if ($productForm.data('cart-submitting')) {
+        return false;
+    }
+
+    if ($cartButton.prop('disabled')) {
+        return false;
+    }
+
+    $productForm.data('cart-submitting', true);
+    $cartButton.button('loading');
+
+    $.ajax({
+        url: 'index.php?route=checkout/cart.add&language={{ language }}',
+        type: 'post',
+        data: $productForm.serialize(),
+        dataType: 'json',
+        contentType: 'application/x-www-form-urlencoded',
+        cache: false,
+        processData: false,
+        complete: function() {
+            $('#form-product').data('cart-submitting', false);
+            $('#button-cart').button('reset');
+        },
+        success: function(json) {
+            $productForm.find('.is-invalid').removeClass('is-invalid');
+            $productForm.find('.invalid-feedback').removeClass('d-block');
+
+            if (json['hberror']) {
+                if (json['hberror']['selectedoption']) {
+                    $('#oosn_info_text').html(json['hberror']['val']);
+                    $('#opt_info').html(json['hberror']['selectedoption']);
+                    if (typeof notifypop === 'function') {
+                        notifypop(json['hberror']['pid']);
+                    }
+                } else if (json['hberror']['oosn'] && typeof notifypop === 'function') {
+                    notifypop(json['hberror']['oosn']);
+                }
+                return;
+            }
+
+            if (json['error']) {
+                for (key in json['error']) {
+                    $('#input-' + key.replaceAll('_', '-')).addClass('is-invalid').find('.form-control, .form-select, .form-check-input, .form-check-label').addClass('is-invalid');
+                    $('#error-' + key.replaceAll('_', '-')).html(json['error'][key]).addClass('d-block');
+                }
+
+                console.log(json['error']);
+
+                const errorKeys = ['profile', 'script_action', 'script_detail', 'quantity', 'e_script_token', 'prescription_status'];
+
+                for (const key of errorKeys) {
+                  if (json.error && json.error[key]) {
+                    pdEnsureSwal(function () {
+                      Swal.fire({
+                        html: json.error[key],
+                        width: 400,
+                        confirmButtonColor: "#229ac8",
+                        scrollbarPadding: true,
+                        icon: "warning"
+                      });
+                    });
+                    break; // Stop after showing the first found error
+                  }
+                }
+            }
+
+            if (json['success']) {
+                var gtmPayload = $('#form-product').attr('data-gtm-add-to-cart');
+                if (gtmPayload) {
+                    try {
+                        var payload = JSON.parse(gtmPayload.replace(/&quot;/g, '"'));
+                        var qty = parseInt($('#input-quantity').val(), 10) || 1;
+                        if (payload.ecommerce && payload.ecommerce.items && payload.ecommerce.items[0]) {
+                            payload.ecommerce.items[0].quantity = qty;
+                            payload.ecommerce.value = parseFloat((parseFloat(payload.ecommerce.items[0].price) * qty).toFixed(2));
+                        }
+                        window.dataLayer = window.dataLayer || [];
+                        window.dataLayer.push(payload);
+                    } catch (e) {}
+                }
+                var animal_pres = "{{ animal_prescription }}";
+                var ap_product_id = "{{ ap_product_id }}";
+                var prescription_status = $('input[type="radio"][name^="prescription_status"]:checked').val();
+                if (animal_pres == 1 && ap_product_id == 0 && prescription_status == "New script (upload now)") {
+                  const fileInput = document.getElementById('fileUpload');
+                  if (!fileInput || !fileInput.files.length) return;
+                    const file = fileInput.files[0];
+                    const fileNameDisplay = $('#fileNameDisplay');
+                    const fileName = file.name;
+                    const fileType = file.type;
+                    const fileExt  = fileName.split('.').pop().toLowerCase();
+                    const upload_token = '{{ upload_token }}';
+
+                    const isValid = fileType.startsWith('image/') || fileType === 'application/pdf' || ['jpg', 'jpeg', 'png', 'gif', 'bmp', 'pdf'].includes(fileExt);
+
+                    if (!isValid) {
+                      fileInput.value = '';
+                      fileNameDisplay.text('No file attached.');
+                      $('.animal-pres-up-alert').html('<div class="alrt-file-invalid text-danger" style="font-size:12px;"><b>Invalid File Type</b></div>');
+                      return;
+                    }
+
+                    fileNameDisplay.text(fileName);
+
+                    const formData = new FormData();
+                    formData.append('file', file);
+                  
+
+                    $.ajax({
+                      url: 'index.php?route=tool/upload&upload_token=' + upload_token,
+                      type: 'POST',
+                      dataType: 'json',
+                      data: formData,
+                      contentType: false,
+                      processData: false
+                    }).done(function (json) {
+                      $('#fileNameContainer, .alrt-file-invalid').hide();
+                      $("input[name='animal_prescription_file2']").val('');
+                      return $.ajax({
+                        url: 'index.php?route=tool/upload.fileToSession',
+                        type: 'POST',
+                        data: {
+                          code: json.code,
+                          filename: json.filename,
+                          product_id: '{{ product_id }}',
+                          session_id: '{{ session_id }}'
+                        },
+                        }).done(function () {
+                          $('#animal-pres-ps-success').removeClass("d-none");
+                          $('#fileNameContainer').addClass("d-none");
+                      });
+                  }).done(function () {
+                    
+                  
+                  }).fail(function (xhr) {
+                    console.error('AJAX error:', xhr.responseText);
+                  });
+                }
+
+                pdEnsureSwal(function () {
+                    Swal.fire({
+                        html: json['success'],
+                        confirmButtonColor: "#229ac8",
+                        scrollbarPadding: true,
+                        icon: "success"
+                    });
+                });
+                $('#cart').load('index.php?route=common/cart.info&language={{ language }}');
+            }
+        },
+        error: function(xhr, ajaxOptions, thrownError) {
+            console.log(thrownError + "\r\n" + xhr.statusText + "\r\n" + xhr.responseText);
+        }
+    });
+  });
+
+  // product option change image gallery
+  function destroySlick() {
+    $('.product-image-main').on('destroy', function(event, slick){
+        //console.log('destroy');
+        $('.product-image-main').html('');
+    });
+    $('.product-image-main').slick('unslick');
+
+    $('.product-image-additional').on('destroy', function(event, slick){
+        //console.log('destroy');
+        $('.product-image-additional').html('');
+    });
+    $('.product-image-additional').slick('unslick');
+  }
+  
+  function initSlick() {
+    $('.product-image-main').on('init', function(event, slick){
+        initProductImagePopup();
+    });
+    $('.product-image-main').on('afterChange', function(event, slick, currentSlide){
+        $('.pd-image-zoom-lens').removeClass('is-visible');
+    });
+
+    $('.product-image-main').slick({
+      slidesToShow: 1,
+      slidesToScroll: 1,
+      arrows: true,
+      fade: true,
+      infinite: false,
+      asNavFor: '.product-image-additional',
+      prevArrow: "<div class='pointer slick-nav left prev'></div>",
+      nextArrow: "<div class='pointer slick-nav right next'></div>",
+    });
+
+    
+
+      setTimeout(function(){ 
+
+          $('.product-image-additional').slick({
+          slidesToShow: 4,
+          slidesToScroll: 1,
+          asNavFor: '.product-image-main',
+          dots: false,
+          centerMode: false,
+          focusOnSelect: true,
+          infinite: false,
+          vertical: true,
+          prevArrow: "<div class='pointer slick-nav left prev'><div class='absolute position-center-center'><i class='fa fa-chevron-up'></i></div></div>",
+          nextArrow: "<div class='pointer slick-nav right next'><div class='absolute position-center-center'><i class='fa fa-chevron-down'></i></div></div>",
+        });
+    
+
+        $('.product-image-additional').css('opacity',1);
+    }, 50);
+  }
+
+
+    (function pdInitProductSlick() {
+      if (typeof jQuery === 'undefined' || typeof jQuery.fn.slick !== 'function') {
+        return setTimeout(pdInitProductSlick, 50);
+      }
+      initSlick();
+      initProductImagePopup();
+    })();
+
+  var pdPopupZoomLensMin = 180;
+  var pdPopupZoomLensMax = 280;
+  var pdPopupZoomLevel = 2;
+  var pdPopupZoomLevelMobile = 1.5;
+  var pdPopupZoomCache = {};
+  var $pdPopupZoomLens = null;
+
+  function pdGetImageBounds($img) {
+    var $wrap = $img.parent();
+    var wrapW = $wrap.innerWidth();
+    var wrapH = $wrap.innerHeight();
+    var natW = $img[0].naturalWidth;
+    var natH = $img[0].naturalHeight;
+
+    if (!wrapW || !wrapH || !natW || !natH) {
+      return { left: 0, top: 0, width: wrapW, height: wrapH };
+    }
+
+    var scale = Math.min(wrapW / natW, wrapH / natH);
+    var width = natW * scale;
+    var height = natH * scale;
+
+    return {
+      left: (wrapW - width) / 2,
+      top: (wrapH - height) / 2,
+      width: width,
+      height: height
+    };
+  }
+
+  function pdPreloadZoomImage(src) {
+    if (!src) {
+      return null;
+    }
+
+    if (!pdPopupZoomCache[src]) {
+      pdPopupZoomCache[src] = new Image();
+      pdPopupZoomCache[src].src = src;
+    }
+
+    return pdPopupZoomCache[src];
+  }
+
+  function destroyPopupToolbar() {
+    $('.pd-popup-toolbar').off('.pdpopuptoolbar').remove();
+  }
+
+  function pdUpdatePopupToolbar() {
+    var mfp = $.magnificPopup.instance;
+    var $toolbar = $('.pd-popup-toolbar');
+
+    if (!mfp || !$toolbar.length) {
+      return;
+    }
+
+    if (mfp.items.length <= 1) {
+      $toolbar.find('.pd-popup-prev, .pd-popup-next').addClass('d-none');
+    } else {
+      $toolbar.find('.pd-popup-prev, .pd-popup-next').removeClass('d-none');
+    }
+  }
+
+  function initPopupToolbar() {
+    destroyPopupToolbar();
+
+    var $wrap = $('.mfp-wrap.mfp-product-zoom');
+
+    if (!$wrap.length || $wrap.find('.pd-popup-toolbar').length) {
+      return;
+    }
+
+    var $toolbar = $(
+      '<div class="pd-popup-toolbar mfp-prevent-close">' +
+        '<button type="button" class="pd-popup-nav pd-popup-prev" aria-label="Previous image"><i class="fa-solid fa-chevron-left"></i></button>' +
+        '<button type="button" class="pd-popup-nav pd-popup-close" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>' +
+        '<button type="button" class="pd-popup-nav pd-popup-next" aria-label="Next image"><i class="fa-solid fa-chevron-right"></i></button>' +
+      '</div>'
+    );
+
+    $wrap.append($toolbar);
+
+    $toolbar.on('click.pdpopuptoolbar', '.pd-popup-close', function(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      $.magnificPopup.close();
+    });
+
+    $toolbar.on('click.pdpopuptoolbar', '.pd-popup-prev', function(e) {
+      e.preventDefault();
+      e.stopPropagation();
+
+      if ($.magnificPopup.instance) {
+        $.magnificPopup.instance.prev();
+      }
+    });
+
+    $toolbar.on('click.pdpopuptoolbar', '.pd-popup-next', function(e) {
+      e.preventDefault();
+      e.stopPropagation();
+
+      if ($.magnificPopup.instance) {
+        $.magnificPopup.instance.next();
+      }
+    });
+
+    pdUpdatePopupToolbar();
+  }
+
+  function destroyPopupZoomLens() {
+    if ($pdPopupZoomLens) {
+      $pdPopupZoomLens.remove();
+      $pdPopupZoomLens = null;
+    }
+
+    $('.mfp-product-zoom img.mfp-img').each(function() {
+      var handler = $(this).data('pdTouchMoveHandler');
+
+      if (handler) {
+        this.removeEventListener('touchmove', handler);
+        $(this).removeData('pdTouchMoveHandler');
+      }
+    });
+
+    $('.mfp-product-zoom img.mfp-img').off('.pdpopupzoom');
+    $('.mfp-product-zoom .mfp-figure').off('.pdpopupzoom');
+  }
+
+  function initPopupZoomLens() {
+    destroyPopupZoomLens();
+
+    var $figure = $('.mfp-wrap.mfp-product-zoom .mfp-figure');
+    var $img = $('.mfp-wrap.mfp-product-zoom img.mfp-img');
+
+    if (!$img.length) {
+      return;
+    }
+
+    function bindPopupZoomLens() {
+      if (!$img[0].naturalWidth) {
+        return;
+      }
+
+      var isTouchDevice = window.matchMedia('(max-width: 767px)').matches || ('ontouchstart' in window);
+
+      $figure.css({ position: 'relative', overflow: 'visible' });
+      $pdPopupZoomLens = $('<span class="pd-image-zoom-lens" aria-hidden="true"><img class="pd-image-zoom-result" alt="" /></span>');
+      $figure.append($pdPopupZoomLens);
+
+      function hideLens() {
+        $pdPopupZoomLens.removeClass('is-visible');
+      }
+
+      function updatePopupLensAtPoint(pageX, pageY, isTouch) {
+        var imgOffset = $img.offset();
+        var figureOffset = $figure.offset();
+        var mouseX = pageX - imgOffset.left;
+        var mouseY = pageY - imgOffset.top;
+        var imgW = $img.width();
+        var imgH = $img.height();
+
+        if (!imgW || !imgH || mouseX < 0 || mouseY < 0 || mouseX > imgW || mouseY > imgH) {
+          hideLens();
+          return;
+        }
+
+        var lensSize = Math.round(Math.min(imgW, imgH) * (isTouchDevice ? 0.45 : 0.38));
+        lensSize = Math.max(isTouchDevice ? 100 : 120, Math.min(lensSize, pdPopupZoomLensMax, imgW, imgH));
+
+        var zoomSrc = $img.attr('src');
+        var $zoomResult = $pdPopupZoomLens.find('.pd-image-zoom-result');
+        var zoomW = $img[0].naturalWidth;
+        var zoomH = $img[0].naturalHeight;
+
+        if (!zoomW || !zoomH) {
+          hideLens();
+          return;
+        }
+
+        if ($zoomResult.attr('src') !== zoomSrc) {
+          $zoomResult.attr('src', zoomSrc);
+        }
+
+        var zoomLevel = isTouchDevice ? pdPopupZoomLevelMobile : pdPopupZoomLevel;
+        var ratioX = (zoomW / imgW) * zoomLevel;
+        var ratioY = (zoomH / imgH) * zoomLevel;
+        var scaledW = imgW * ratioX;
+        var scaledH = imgH * ratioY;
+        var offsetX = (mouseX * ratioX) - (lensSize / 2);
+        var offsetY = (mouseY * ratioY) - (lensSize / 2);
+        var pointerX = pageX - figureOffset.left;
+        var pointerY = pageY - figureOffset.top;
+        var lensLeft = pointerX - (lensSize / 2);
+        var lensTop = pointerY - (lensSize / 2);
+
+        if (isTouch) {
+          var fingerGap = 28;
+          var aboveTop = pointerY - lensSize - fingerGap;
+
+          if (aboveTop >= 0) {
+            lensTop = aboveTop;
+          } else {
+            lensTop = pointerY + fingerGap;
+          }
+        }
+
+        $pdPopupZoomLens.css({
+          left: lensLeft + 'px',
+          top: lensTop + 'px',
+          width: lensSize + 'px',
+          height: lensSize + 'px'
+        });
+
+        $zoomResult.css({
+          width: scaledW + 'px',
+          height: scaledH + 'px',
+          left: (-offsetX) + 'px',
+          top: (-offsetY) + 'px'
+        });
+
+        $pdPopupZoomLens.addClass('is-visible');
+      }
+
+      function updatePopupLens(e) {
+        updatePopupLensAtPoint(e.pageX, e.pageY);
+      }
+
+      $img.on('mousemove.pdpopupzoom', updatePopupLens);
+      $figure.on('mouseleave.pdpopupzoom', hideLens);
+
+      $img.on('touchstart.pdpopupzoom', function(e) {
+        var touchEvent = e.originalEvent || e;
+
+        if (touchEvent.touches && touchEvent.touches.length === 1) {
+          updatePopupLensAtPoint(touchEvent.touches[0].pageX, touchEvent.touches[0].pageY, true);
+        }
+      });
+
+      var touchMoveHandler = function(e) {
+        if (!e.touches || e.touches.length !== 1) {
+          hideLens();
+          return;
+        }
+
+        e.preventDefault();
+        updatePopupLensAtPoint(e.touches[0].pageX, e.touches[0].pageY, true);
+      };
+
+      $img[0].addEventListener('touchmove', touchMoveHandler, { passive: false });
+      $img.data('pdTouchMoveHandler', touchMoveHandler);
+
+      $img.on('touchend.pdpopupzoom touchcancel.pdpopupzoom', hideLens);
+    }
+
+    if ($img[0].complete && $img[0].naturalWidth) {
+      bindPopupZoomLens();
+    } else {
+      $img.one('load.pdpopupzoom', bindPopupZoomLens);
+    }
+  }
+
+  function initProductImagePopup() {
+    if (typeof $.fn.magnificPopup !== 'function') {
+      return setTimeout(initProductImagePopup, 50);
+    }
+
+    $('.product-image-main').each(function() {
+      var $gallery = $(this);
+
+      if ($gallery.data('magnificPopup')) {
+        return;
+      }
+
+      $gallery.magnificPopup({
+        delegate: 'a.main-image-pop',
+        type: 'image',
+        closeOnContentClick: false,
+        closeBtnInside: false,
+        fixedContentPos: true,
+        mainClass: 'mfp-fade mfp-product-zoom',
+        gallery: {
+          enabled: true,
+          navigateByImgClick: false,
+          preload: [0, 1]
+        },
+        image: {
+          verticalFit: true,
+          titleSrc: function() {
+            return '';
+          }
+        },
+        callbacks: {
+          open: function() {
+            if (window.pdHideContentLoader) {
+              window.pdHideContentLoader();
+            }
+            initPopupToolbar();
+            window.setTimeout(initPopupZoomLens, 50);
+          },
+          change: function() {
+            destroyPopupZoomLens();
+            pdUpdatePopupToolbar();
+            window.setTimeout(initPopupZoomLens, 150);
+          },
+          resize: function() {
+            destroyPopupZoomLens();
+            window.setTimeout(initPopupZoomLens, 50);
+          },
+          close: function() {
+            destroyPopupZoomLens();
+            destroyPopupToolbar();
+            if (window.pdHideContentLoader) {
+              window.pdHideContentLoader();
+            }
+          },
+          ImageLoadComplete: function() {
+            initPopupZoomLens();
+          }
+        }
+      });
+    });
+
+    $(document).off('click.pdProductExpand', '.product-image-expand-btn').on('click.pdProductExpand', '.product-image-expand-btn', function(e) {
+      e.preventDefault();
+      e.stopPropagation();
+
+      var $main = $(this).closest('.product-image-main-container').find('.product-image-main');
+      var $target = $main.find('.slick-active a.main-image-pop').first();
+
+      if (!$target.length) {
+        $target = $main.find('a.main-image-pop').first();
+      }
+
+      $target.trigger('click');
+    });
+
+    $('[data-zoom-src]').each(function() {
+      pdPreloadZoomImage($(this).attr('data-zoom-src'));
+    });
+  }
+
+	  $(document).on('click', '.js-buy-tier', function () {
+      var qty = parseInt($(this).data('discount-qty'), 10);
+
+      if (!qty || qty < 1) {
+          return;
+      }
+
+      $('#input-quantity').val(qty);
+      $('#form-product').trigger('submit');
+  });
+	
+//--></script>
+
+{% if schema_product %}
+  <script type="application/ld+json">
+  {{ schema_product|raw }}
+  </script>
+{% endif %}
+
+
+{% if schema_breadcrumb %}
+  <script type="application/ld+json">
+  {{ schema_breadcrumb|raw }}
+  </script>
+{% endif %}
+
+{{ footer }}

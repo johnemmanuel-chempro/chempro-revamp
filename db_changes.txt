@@ -1,0 +1,425 @@
+08/17/2026 - Dangerous Good exclude from Google product feed
+ALTER TABLE `oc_product` ADD COLUMN `dangerous_good_exclude` TINYINT(1) NOT NULL DEFAULT 0 AFTER `dangerous_good`;
+UPDATE `oc_product` SET `dangerous_good_exclude` = 1 WHERE `dangerous_good` = 1;
+
+08/12/2026 - Add banner_web and banner_mobile columns to display banner images for web and mobile in Manufacturer page
+ALTER TABLE oc_manufacturer ADD banner_web VARCHAR(255) NULL;
+ALTER TABLE oc_manufacturer ADD banner_mobile VARCHAR(255) NULL;
+
+07/22/2026 - Product Bundled Products (admin product links tab)
+CREATE TABLE IF NOT EXISTS `oc_product_bundled_products` (
+  `product_id` int(11) NOT NULL,
+  `bundled_product_id` int(11) NOT NULL,
+  PRIMARY KEY (`product_id`, `bundled_product_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+07/08/2026 - Newsletter footer subscriber profile
+ALTER TABLE `oc_newsletter_coupon`
+  ADD COLUMN `firstname` varchar(64) NOT NULL DEFAULT '' AFTER `email`,
+  ADD COLUMN `lastname` varchar(64) NOT NULL DEFAULT '' AFTER `firstname`,
+  ADD COLUMN `contact_number` varchar(32) NOT NULL DEFAULT '' AFTER `lastname`;
+
+06/16/2026 - Multi-site dashboard: dedicated tables
+CREATE TABLE IF NOT EXISTS `oc_dashboard_allsite` (
+  `site_id` int(11) NOT NULL AUTO_INCREMENT,
+  `code` varchar(64) NOT NULL,
+  `name` varchar(128) NOT NULL DEFAULT '',
+  `url` varchar(255) NOT NULL DEFAULT '',
+  `api_key` varchar(255) NOT NULL DEFAULT '',
+  `api_username` varchar(64) NOT NULL DEFAULT '',
+  `local` tinyint(1) NOT NULL DEFAULT 0,
+  `status` tinyint(1) NOT NULL DEFAULT 1,
+  `sort_order` int(11) NOT NULL DEFAULT 0,
+  PRIMARY KEY (`site_id`),
+  UNIQUE KEY `code` (`code`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `oc_dashboard_allsite_status` (
+  `site_id` int(11) NOT NULL,
+  `type` enum('orders','sales') NOT NULL,
+  `order_status_id` int(11) NOT NULL,
+  PRIMARY KEY (`site_id`, `type`, `order_status_id`),
+  KEY `site_id` (`site_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+06/10/2026 - Banner image alt text (accessibility)
+ALTER TABLE `oc_banner_image` ADD COLUMN `alt` varchar(255) NOT NULL DEFAULT '' AFTER `link`;
+
+06/02/2026 - Cart guest cleanup index (speeds expired-guest DELETE, shorter locks)
+ALTER TABLE `oc_cart` ADD INDEX `store_customer_date` (`store_id`, `customer_id`, `date_added`);
+
+05/29/2026 - Universal Import activity log (imports + exports)
+CREATE TABLE IF NOT EXISTS `oc_universal_import_log` (
+  `universal_import_log_id` int(11) NOT NULL AUTO_INCREMENT,
+  `user_id` int(11) NOT NULL DEFAULT 0,
+  `username` varchar(64) NOT NULL DEFAULT '',
+  `trigger_type` varchar(16) NOT NULL DEFAULT 'admin',
+  `operation` varchar(16) NOT NULL DEFAULT 'import',
+  `import_type` varchar(32) NOT NULL DEFAULT '',
+  `export_format` varchar(16) NOT NULL DEFAULT '',
+  `profile` varchar(128) NOT NULL DEFAULT '',
+  `import_label` varchar(128) NOT NULL DEFAULT '',
+  `import_file` varchar(255) NOT NULL DEFAULT '',
+  `status` varchar(32) NOT NULL DEFAULT 'completed',
+  `simulation` tinyint(1) NOT NULL DEFAULT 0,
+  `total_rows` int(11) NOT NULL DEFAULT 0,
+  `processed` int(11) NOT NULL DEFAULT 0,
+  `inserted` int(11) NOT NULL DEFAULT 0,
+  `updated` int(11) NOT NULL DEFAULT 0,
+  `deleted` int(11) NOT NULL DEFAULT 0,
+  `disabled` int(11) NOT NULL DEFAULT 0,
+  `skipped` int(11) NOT NULL DEFAULT 0,
+  `error_count` int(11) NOT NULL DEFAULT 0,
+  `duration_seconds` int(11) NOT NULL DEFAULT 0,
+  `ip` varchar(40) NOT NULL DEFAULT '',
+  `date_added` datetime NOT NULL,
+  PRIMARY KEY (`universal_import_log_id`),
+  KEY `date_added` (`date_added`),
+  KEY `user_id` (`user_id`),
+  KEY `import_type` (`import_type`),
+  KEY `operation` (`operation`),
+  KEY `status` (`status`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- If table already exists from earlier import-only log:
+ALTER TABLE `oc_universal_import_log` ADD COLUMN `operation` varchar(16) NOT NULL DEFAULT 'import' AFTER `trigger_type`;
+ALTER TABLE `oc_universal_import_log` ADD COLUMN `export_format` varchar(16) NOT NULL DEFAULT '' AFTER `import_type`;
+ALTER TABLE `oc_universal_import_log` ADD KEY `operation` (`operation`);
+
+05/19/2026 - Omnivore pending sync flag (0=local changes not pushed, 1=synced)
+ALTER TABLE `oc_product` ADD COLUMN `omnivore_synced` tinyint(1) NOT NULL DEFAULT 1 COMMENT '1=synced to Omnivore, 0=pending push' AFTER `omnivore_status`;
+
+05/19/2026 - Omnivore product status on oc_product (0=inactive, 1=active, 2=remove)
+ALTER TABLE `oc_product` ADD COLUMN `omnivore_status` tinyint(1) DEFAULT NULL COMMENT '0=inactive, 1=active, 2=remove' AFTER `omnivore_quantity`;
+
+05/18/2026 - Omnivore marketplace stock (separate from store quantity)
+ALTER TABLE `oc_product` ADD COLUMN `omnivore_quantity` int(11) NOT NULL DEFAULT 0 AFTER `omnivore_price`;
+
+05/13/2026 - Product expiration date (admin + product page)
+ALTER TABLE `oc_product` ADD COLUMN `expiration_date` date DEFAULT NULL AFTER `date_available`;
+
+05/11/2026
+CREATE TABLE IF NOT EXISTS `oc_salesforce_customer` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `oc_customer_id` int NOT NULL,
+  `salesforce_customer_id` varchar(100) NOT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+04/24/2026
+CREATE TABLE `oc_eway_settlements` (
+  `eway_settlement_id` int NOT NULL AUTO_INCREMENT,
+  `query_date` date NOT NULL,
+  `settlement_id` varchar(64) NOT NULL,
+  `transaction_id` varchar(24) NOT NULL,
+  `txn_reference` varchar(64) NOT NULL,
+  `invoice_reference` varchar(128) NOT NULL,
+  `invoice_number` varchar(64) NOT NULL,
+  `amount` decimal(10,2) NOT NULL,
+  `currency_code` char(3) NOT NULL,
+  `card_type` varchar(50) NOT NULL,
+  `transaction_type` varchar(32) NOT NULL,
+  `transaction_datetime` datetime DEFAULT NULL,
+  `raw_data` text,
+  `date_added` datetime NOT NULL,
+  `date_modified` datetime NOT NULL,
+  PRIMARY KEY (`eway_settlement_id`),
+  UNIQUE KEY `uq_query_transaction` (`query_date`,`transaction_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+ 
+
+
+04/24/2026 - Blog author
+CREATE TABLE IF NOT EXISTS `oc_cms_author` (
+  `cms_author_id` int(11) NOT NULL AUTO_INCREMENT,
+  `name` varchar(64) NOT NULL,
+  `excerpt` text NULL,
+  `description` text NULL,
+  `image` varchar(255) NOT NULL DEFAULT '',
+  `sort_order` int(11) NOT NULL DEFAULT '0',
+  `status` tinyint(1) NOT NULL DEFAULT '1',
+  `date_added` datetime NOT NULL,
+  `date_modified` datetime NOT NULL,
+  PRIMARY KEY (`cms_author_id`),
+  UNIQUE KEY `name` (`name`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+ALTER TABLE `oc_article` ADD COLUMN `author_id` int(11) NOT NULL DEFAULT '0' AFTER `topic_id`;
+
+04/14/2026 - Blog Excerpt
+ALTER TABLE `oc_article_description`
+ADD `excerpt` TEXT NULL AFTER `description`;
+
+03/28/2026 - Campaign Manager (admin marketing)
+-- Access: users with existing Marketing / Marketing Tracking permission can open Campaign Manager (see startup/permission.php mapping).
+CREATE TABLE IF NOT EXISTS `oc_campaign` (
+  `campaign_id` int(11) NOT NULL AUTO_INCREMENT,
+  `title` varchar(255) NOT NULL DEFAULT '',
+  `description` text NOT NULL,
+  `date_start` date DEFAULT NULL,
+  `date_end` date DEFAULT NULL,
+  `status` tinyint(1) NOT NULL DEFAULT 0,
+  `landing_banner_web` varchar(255) NOT NULL DEFAULT '',
+  `landing_banner_mobile` varchar(255) NOT NULL DEFAULT '',
+  `date_added` datetime NOT NULL,
+  `date_modified` datetime NOT NULL,
+  PRIMARY KEY (`campaign_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+  CREATE TABLE IF NOT EXISTS `oc_campaign_category` (
+    `campaign_id` int(11) NOT NULL,
+    `category_id` int(11) NOT NULL,
+    `sort_order` int(11) NOT NULL DEFAULT 0,
+    PRIMARY KEY (`campaign_id`,`category_id`),
+    KEY `category_id` (`category_id`)
+  ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+04/17/2026 - Campaign Manager: brands (manufacturers) with sort order
+CREATE TABLE IF NOT EXISTS `oc_campaign_manufacturer` (
+  `campaign_id` int(11) NOT NULL,
+  `manufacturer_id` int(11) NOT NULL,
+  `sort_order` int(11) NOT NULL DEFAULT 0,
+  PRIMARY KEY (`campaign_id`,`manufacturer_id`),
+  KEY `manufacturer_id` (`manufacturer_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+03/28/2026 - Storefront campaign page (catalog, single campaign)
+-- Route: index.php?route=information/campaign (shows the one active campaign, or empty message).
+-- Legacy information/campaign.info redirects to information/campaign.
+-- Optional: Design > SEO URL for pretty paths.
+
+03/28/2026 - Campaign landing page banners only (drop legacy banner_image)
+-- Add landing columns if missing (use AFTER `status` when `banner_image` was never used):
+-- ALTER TABLE `oc_campaign`
+--   ADD COLUMN `landing_banner_web` varchar(255) NOT NULL DEFAULT '' AFTER `status`,
+--   ADD COLUMN `landing_banner_mobile` varchar(255) NOT NULL DEFAULT '' AFTER `landing_banner_web`;
+ALTER TABLE `oc_campaign` DROP COLUMN `banner_image`;
+
+03/27/2026 - CMS article start/end publish date
+ALTER TABLE `oc_article`
+  ADD COLUMN `start_date` datetime NULL AFTER `author`,
+  ADD COLUMN `end_date` datetime NULL AFTER `start_date`;
+
+03/13/2026 - Add new_user_only detection for coupon
+ALTER TABLE `oc_coupon` ADD COLUMN `new_user_only` TINYINT(1) NOT NULL DEFAULT 0 AFTER `shipping`;
+
+03/18/2026 - Coupon: exclude products/categories
+CREATE TABLE IF NOT EXISTS `oc_coupon_exclude_product` (
+  `coupon_id` int(11) NOT NULL,
+  `product_id` int(11) NOT NULL,
+  PRIMARY KEY (`coupon_id`,`product_id`),
+  KEY `product_id` (`product_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `oc_coupon_exclude_category` (
+  `coupon_id` int(11) NOT NULL,
+  `category_id` int(11) NOT NULL,
+  PRIMARY KEY (`coupon_id`,`category_id`),
+  KEY `category_id` (`category_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+03/19/2026 - Newsletter: oc_newsletter_coupon log (customer email + coupon usage)
+CREATE TABLE IF NOT EXISTS `oc_newsletter_coupon` (
+  `newsletter_coupon_id` int(11) NOT NULL AUTO_INCREMENT,
+  `customer_id` int(11) NOT NULL DEFAULT 0,
+  `email` varchar(255) NOT NULL DEFAULT '',
+  `firstname` varchar(64) NOT NULL DEFAULT '',
+  `lastname` varchar(64) NOT NULL DEFAULT '',
+  `contact_number` varchar(32) NOT NULL DEFAULT '',
+  `coupon_id` int(11) NOT NULL DEFAULT 0,
+  `code` varchar(32) NOT NULL DEFAULT '',
+  `status` tinyint(1) NOT NULL DEFAULT 1,
+  `subscribe` tinyint(1) NOT NULL DEFAULT 0,
+  `date_subscribed` datetime NOT NULL,
+  `date_added` datetime NOT NULL,
+  `date_coupon_used` datetime DEFAULT NULL,
+  PRIMARY KEY (`newsletter_coupon_id`),
+  KEY `customer_id` (`customer_id`),
+  KEY `email` (`email`),
+  KEY `coupon_id` (`coupon_id`),
+  KEY `code` (`code`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+02/23/2026 - Add promotion manager category tab & brand/category qty
+CREATE TABLE IF NOT EXISTS `oc_promotion_category` (
+  `promotion_id` int(11) NOT NULL,
+  `category_id` int(11) NOT NULL,
+  PRIMARY KEY (`promotion_id`,`category_id`),
+  KEY `category_id` (`category_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+ALTER TABLE oc_promotion
+  ADD COLUMN brand_any_qty int(11) NOT NULL DEFAULT 0 AFTER prerequisite_any_qty,
+  ADD COLUMN category_any_qty int(11) NOT NULL DEFAULT 0 AFTER brand_any_qty,
+  ADD COLUMN minimum_total decimal(15,2) NOT NULL DEFAULT 0.00 AFTER category_any_qty;
+
+-- Promotion Manager: Exclude tab (product + category)
+CREATE TABLE IF NOT EXISTS `oc_promotion_exclude_product` (
+  `promotion_id` int(11) NOT NULL,
+  `product_id` int(11) NOT NULL,
+  PRIMARY KEY (`promotion_id`,`product_id`),
+  KEY `product_id` (`product_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `oc_promotion_exclude_category` (
+  `promotion_id` int(11) NOT NULL,
+  `category_id` int(11) NOT NULL,
+  PRIMARY KEY (`promotion_id`,`category_id`),
+  KEY `category_id` (`category_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+04/03/20206 - Add promotion manager manufacturer
+CREATE TABLE IF NOT EXISTS `oc_promotion_manufacturer` (
+  `promotion_id` int(11) NOT NULL,
+  `manufacturer_id` int(11) NOT NULL,
+  PRIMARY KEY (`promotion_id`,`manufacturer_id`),
+  KEY `manufacturer_id` (`manufacturer_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+03/02/2026 - Prerequisite Any Qty product
+ALTER TABLE oc_promotion ADD COLUMN prerequisite_any_qty int(11) NOT NULL DEFAULT 0 AFTER prerequisite_any;
+
+02/27/2026 - Afterpay refund support (admin order info)
+ALTER TABLE oc_order ADD afterpay_order_id VARCHAR(64) NULL DEFAULT NULL;
+ALTER TABLE oc_order ADD afterpay_refunded_amount DECIMAL(15,2) NOT NULL DEFAULT 0.00;
+
+02/23/2026
+ALTER TABLE oc_product ADD admin_only_product TINYINT(1) NOT NULL DEFAULT 0;
+ALTER TABLE oc_product ADD freebie TINYINT(1) NOT NULL DEFAULT 0;
+
+02/18/2026
+ALTER TABLE oc_article_description ADD mobile_banner VARCHAR(255) NULL;
+
+02/04/2026
+ALTER TABLE oc_order ADD COLUMN leave_at_door TINYINT(1) NOT NULL DEFAULT 0;
+
+02/04/2026
+ALTER TABLE oc_article_description ADD banner VARCHAR(255) NULL;
+
+01/27/2026
+ALTER TABLE oc_profile ADD COLUMN profile_type VARCHAR(32) NULL DEFAULT 'patient';
+ALTER TABLE oc_profile ADD COLUMN pet_name VARCHAR(255) NULL;
+ALTER TABLE oc_profile ADD COLUMN pet_animal_type VARCHAR(255) NULL;
+ALTER TABLE oc_profile ADD COLUMN pet_breed VARCHAR(255) NULL;
+ALTER TABLE oc_profile ADD COLUMN pet_weight VARCHAR(255) NULL;
+ALTER TABLE oc_profile ADD COLUMN pet_age VARCHAR(255) NULL;
+
+01/23/2026
+ALTER TABLE oc_category ADD how_to_order_type VARCHAR(32) NULL; 
+
+01/22/2026
+ALTER TABLE oc_category ADD smoking_warning TINYINT(1) NOT NULL DEFAULT 0;
+
+01/15/2026 - Create table for homepage_popup table
+CREATE TABLE `oc_homepage_popup` (
+  `homepage_popup_id` int NOT NULL AUTO_INCREMENT,
+  `language_id` int DEFAULT NULL,
+  `title` varchar(255) DEFAULT NULL,
+  `link` varchar(255) DEFAULT NULL,
+  `image_web` VARCHAR(255) NULL,
+  `image_mobile` VARCHAR(255) NULL,
+  `start_date` datetime DEFAULT NULL,
+  `end_date` datetime DEFAULT NULL,
+  `sort_order` int DEFAULT '0',
+  `status` tinyint DEFAULT '0',
+  PRIMARY KEY (`homepage_popup_id`)
+) ENGINE=InnoDB AUTO_INCREMENT=1 DEFAULT CHARSET=latin1
+
+01/15/2026 - Create table for tga_messages table
+CREATE TABLE `oc_tga_messages` (
+  `tga_message_id` int NOT NULL AUTO_INCREMENT,
+  `tga_language_id` int NOT NULL DEFAULT 0,
+  `tga_title` varchar(255) DEFAULT NULL,
+  `tga_message` TEXT,
+  PRIMARY KEY (`tga_message_id`)
+) ENGINE=InnoDB AUTO_INCREMENT=1 DEFAULT CHARSET=latin1
+
+01/13/2026 - Add adult_content column to category table 
+ALTER TABLE oc_category ADD adult_content TINYINT(1) NOT NULL DEFAULT 0;
+
+01/13/2026 - Add banner_web and banner_mobile columns to display banner images for web and mobile in Category page
+ALTER TABLE oc_category ADD banner_web VARCHAR(255) NULL;
+ALTER TABLE oc_category ADD banner_mobile VARCHAR(255) NULL;
+
+
+01/05/2026 - Add featured column to display the category in Home page
+ALTER TABLE oc_category ADD featured TINYINT(1) NOT NULL DEFAULT 0;
+
+01/05/2026 - Add banner column to display a banner image in Category page
+ALTER TABLE oc_category ADD banner VARCHAR(255) NULL;
+
+CREATE TABLE `oc_product_label` (
+  `label_id` int NOT NULL AUTO_INCREMENT,
+  `label_name` varchar(255) DEFAULT NULL,
+  `color_hex` varchar(50) DEFAULT NULL,
+  `sort` tinyint DEFAULT '0',
+  `free_ship` decimal(15,2) DEFAULT '0.00',
+  `special` tinyint(1) DEFAULT '0',
+  `dangerous_good` tinyint(1) DEFAULT '0',
+  `animal_prescription` tinyint(1) DEFAULT '0',
+  `fridgeline` tinyint(1) DEFAULT '0',
+  `medcan` tinyint(1) DEFAULT '0',
+  `prescription` tinyint(1) DEFAULT '0',
+  `compounding` tinyint(1) DEFAULT '0',
+  `practitioner` tinyint(1) DEFAULT '0',
+  `status` tinyint DEFAULT '0',
+  `date_added` datetime DEFAULT NULL,
+  `date_start` date DEFAULT NULL,
+  `date_end` date DEFAULT NULL,
+  PRIMARY KEY (`label_id`)
+) ENGINE=InnoDB AUTO_INCREMENT=1 DEFAULT CHARSET=latin1
+
+CREATE TABLE `oc_product_label_category` (
+  `label_id` int NOT NULL,
+  `category_id` int NOT NULL,
+  PRIMARY KEY (`label_id`,`category_id`),
+  KEY `category_id` (`category_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3
+
+CREATE TABLE `oc_product_label_product` (
+  `label_product_id` int NOT NULL AUTO_INCREMENT,
+  `label_id` int NOT NULL,
+  `product_id` int NOT NULL,
+  `exclude` tinyint DEFAULT NULL,
+  PRIMARY KEY (`label_product_id`),
+  KEY `coupon_id` (`label_id`),
+  KEY `product_id` (`product_id`)
+) ENGINE=InnoDB AUTO_INCREMENT=1 DEFAULT CHARSET=utf8mb3
+
+ALTER TABLE oc_product ADD freebie TINYINT(1) NOT NULL DEFAULT 0;
+
+CREATE TABLE IF NOT EXISTS `oc_promotion` (
+  `promotion_id` int(11) NOT NULL AUTO_INCREMENT,
+  `name` varchar(255) NOT NULL,
+  `date_start` date NOT NULL,
+  `date_end` date NOT NULL,
+  `status` tinyint(1) NOT NULL DEFAULT 1,
+  `prerequisite_any` tinyint(1) NOT NULL DEFAULT 0
+  `date_added` datetime NOT NULL,
+  `date_modified` datetime NOT NULL,
+  PRIMARY KEY (`promotion_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `oc_promotion_prerequisite` (
+  `promotion_id` int(11) NOT NULL,
+  `product_id` int(11) NOT NULL,
+  `quantity` int(11) NOT NULL DEFAULT 1,
+  PRIMARY KEY (`promotion_id`,`product_id`),
+  KEY `product_id` (`product_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `oc_promotion_freebie` (
+  `promotion_id` int(11) NOT NULL,
+  `product_id` int(11) NOT NULL,
+  PRIMARY KEY (`promotion_id`,`product_id`),
+  KEY `product_id` (`product_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+03/23/2026 - Promotion Manager: thumb + landing banners (admin)
+ALTER TABLE `oc_promotion` ADD COLUMN `thumb_banner` varchar(255) NOT NULL DEFAULT '' AFTER `minimum_total`;
+ALTER TABLE `oc_promotion` ADD COLUMN `landing_banner_web` varchar(255) NOT NULL DEFAULT '' AFTER `thumb_banner`;
+ALTER TABLE `oc_promotion` ADD COLUMN `landing_banner_mobile` varchar(255) NOT NULL DEFAULT '' AFTER `landing_banner_web`;
+
+03/23/2026 - Promotion Manager: description + sort order (admin General)
+ALTER TABLE `oc_promotion` ADD COLUMN `description` text NOT NULL AFTER `name`;
+ALTER TABLE `oc_promotion` ADD COLUMN `sort_order` int(11) NOT NULL DEFAULT 0 AFTER `description`;

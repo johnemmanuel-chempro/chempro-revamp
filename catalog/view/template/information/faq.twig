@@ -1,0 +1,26 @@
+{{ header }}
+
+<div class="container">
+  <ul class="breadcrumb position-absolute top-0">
+    {% for breadcrumb in breadcrumbs %}
+    <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+    {% endfor %}
+  </ul>
+</div>
+{{ content_top }}
+
+<div id="information-faq" class="container">
+  
+  <div class="row pt-5">
+    {{ column_left }}
+    <div id="content" class="col">
+      <h1 class="text-primary fw-bold pt-0 mt-0">{{ heading_title }}</h1>
+      {{ description }}{{ content_bottom }}</div>
+    {{ column_right }}
+  </div>
+
+  <div class="mt-5">
+   
+  </div>
+</div>
+{{ footer }}

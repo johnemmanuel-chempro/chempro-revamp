@@ -1,0 +1,99 @@
+<nav id="menu" aria-label="{{ text_nav }}">
+  <div class="container">
+  <ul>
+    <li>
+      <button type="button">{{ text_product }} <i class="fa-solid fa-chevron-down" aria-hidden="true"></i></button>
+      {% if categories %}
+        <ul>
+          {% for category in categories %}
+            <li>
+              <a href="{{ category.href }}">{{ category.name }}{% if category.level_2 %} <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>{% endif %}</a>
+              {% if category.level_2 %}
+                <ul>
+                  {% for child in category.level_2 %}
+                    <li>
+                      <a href="{{ child.href }}">{{ child.name }}{% if child.level_3 %} <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>{% endif %}</a>
+                      {% if child.level_3 %}
+                        <ul>
+                          {% for grandchild in child.level_3 %}
+                            <li>
+                              <a href="{{ grandchild.href }}">{{ grandchild.name }}{% if grandchild.level_4 %} <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>{% endif %}</a>
+                              {% if grandchild.level_4 %}
+                                <ul>
+                                  {% for item in grandchild.level_4 %}
+                                    <li><a href="{{ item.href }}">{{ item.name }}</a></li>
+                                  {% endfor %}
+                                </ul>
+                              {% endif %}
+                            </li>
+                          {% endfor %}
+                        </ul>
+                      {% endif %}
+                    </li>
+                  {% endfor %}
+                </ul>
+              {% endif %}
+            </li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+    </li>
+    <li><a href="{{ clearance }}">{{ text_clearance }}</a></li>
+    <li><a href="{{ manufacturer }}">{{ text_brand }}</a></li>
+    <li><a href="{{ catalogue }}">{{ text_catalogue }}</a></li>
+    <li><a href="{{ prescription }}">{{ text_prescriptions }}</a></li>
+    <li><a href="{{ compound }}">{{ text_compounding }}</a></li>
+    <li><a href="{{ smoking }}">{{ text_quit_smoking }}</a></li>
+    <li>
+      {% if services %}
+        <button type="button">{{ text_instore_services }} <i class="fa-solid fa-chevron-down" aria-hidden="true"></i></button>
+        <ul>
+          {% for service in services %}
+            <li><a href="{{ service.href }}">{{ service.name }}</a></li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <span>{{ text_instore_services }} <i class="fa-solid fa-chevron-down" aria-hidden="true"></i></span>
+      {% endif %}
+    </li>
+    <li>
+      <button type="button">{{ text_whats_on }} <i class="fa-solid fa-chevron-down" aria-hidden="true"></i></button>
+      {% if whats_on %}
+        <ul>
+          {% for item in whats_on %}
+            <li><a href="{{ item.href }}">{{ item.name }}</a></li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+    </li>
+  </ul>
+  </div>
+</nav>
+<script>
+(function () {
+  var menu = document.getElementById('menu');
+  var toggle = document.querySelector('.menu-toggle');
+  if (!menu || !toggle) return;
+
+  toggle.addEventListener('click', function () {
+    menu.classList.toggle('open');
+  });
+
+  menu.addEventListener('click', function (event) {
+    if (window.innerWidth >= 992) return;
+
+    var button = event.target.closest('button');
+    if (button) {
+      button.parentElement.classList.toggle('open');
+      return;
+    }
+
+    var link = event.target.closest('a');
+    var item = link && link.parentElement;
+    if (item && item.querySelector('ul') && !item.classList.contains('open')) {
+      event.preventDefault();
+      item.classList.add('open');
+    }
+  });
+})();
+</script>

@@ -1,0 +1,1555 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="float-end">
+        <button type="submit" form="form-setting" data-bs-toggle="tooltip" title="{{ button_save }}" class="btn btn-primary"><i class="fas fa-save"></i>&nbsp;{{ button_save }}</button>
+        <div class="btn-group" role="group">
+          <button type="button" class="btn btn-warning dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+            <i class="fa-regular fa-square-check"></i>&nbsp;{{ button_selective }}&nbsp;<i class="fa-solid fa-caret-down"></i>
+          </button>
+          <ul class="dropdown-menu" >
+            <li><a onclick="resetSelectedAlerts();" class="dropdown-item"><i class="fa fa-undo"></i>&nbsp;{{ button_reset_selected }}</a></li>
+            <li><a onclick="deleteSelectedAlerts();" style="color:red;" class="dropdown-item"><i class="fa-solid fa-trash"></i>&nbsp;{{ button_delete_selected }}</a></li>
+            <li><a onclick="emailSelected();" style="color:green;" class="dropdown-item"><i class="fa fa-envelope"></i>&nbsp;{{ button_notify_selected }}</a></li>
+          </ul>
+        </div>
+        <a class="btn btn-success" onclick="notify();" style="background-color: #f44336; border-color:#ab0c00;" ><i class="fa-solid fa-bolt"></i>&nbsp;{{ button_notify }}</a>
+        
+        {% if (store_id == 0) %} 
+        <div class="btn-group" role="group">
+        <button type="button" class="btn btn-success dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+          <i class="fas fa-file-csv"></i>&nbsp;{{ text_export }}&nbsp;<i class="fa-solid fa-caret-down"></i>
+        </button>
+        <ul class="dropdown-menu">
+          <li><a onclick="export2csv_report();" class="dropdown-item"><i class="fa fa-download"></i>&nbsp;{{ text_export_reports }}</a></li>
+          <li><a onclick="export2csv_product();" class="dropdown-item"><i class="fa fa-download"></i>&nbsp;{{ text_export_products }}</a></li>
+          <li><a onclick="export2csv_demand();" class="dropdown-item"><i class="fa fa-download"></i>&nbsp;{{ text_export_demands }}</a></li>
+        </ul>
+        </div>
+        {% endif %}
+
+        <div class="btn-group">
+          <button type="button" class="btn btn-light dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+            <i class="fa-solid fa-life-ring"></i>&nbsp;Help&nbsp;<i class="fa-solid fa-caret-down"></i>
+          </button>
+          <ul class="dropdown-menu dropdown-menu-right">
+            <li><a href="{{ docs_link }}" target="_blank" class="dropdown-item"><i class="fas fa-book"></i>&nbsp;{{ button_docs }}</a></li>
+            <li><a href="https://www.huntbee.com/get-support"  target="_blank" class="dropdown-item"><i class="fa fa-ticket"></i>&nbsp;Get Support</a></li>
+          </ul>
+        </div>
+
+        <a href="{{ back }}" data-bs-toggle="tooltip" title="{{ button_back }}" class="btn btn-light"><i class="fas fa-reply"></i></a></div>
+
+      <h1>{{ heading_title }}</h1>
+      <ol class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+          <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+        {% endfor %}
+      </ol>
+    </div>
+  </div>
+  <div class="container-fluid">
+    <div class="card">
+      <div class="card-header"><i class="fas fa-bell"></i> {{ heading_title }}
+      
+        {% if (stores) %} 
+        <div class="float-end">
+        <select id="store" class="form-select">
+          <option value="0" {{ store_id == 0?'selected':'' }}>Default Store</option>
+          {% for store in stores %} 
+            <option value="{{ store['store_id'] }}" {{ store_id == store['store_id']?'selected':'' }}>{{ store['name'] }}</option>
+          {% endfor %} 
+        </select>
+        </div>
+        {% endif %} 
+
+      </div>
+
+      <div class="card-body">
+
+        <div id="output-console"></div>
+
+        <!--Tabs UL Starts-->
+        <ul class="nav nav-tabs">
+          <li class="nav-item"><a href="#tab-report" onclick="loadBlock('reports');" data-bs-toggle="tab" class="nav-link active"><i class="fas fa-bell"></i> {{ tab_report }}</a></li>
+          <li class="nav-item"><a href="#tab-demand" onclick="loadBlock('demands');" data-bs-toggle="tab" class="nav-link"><i class="fas fa-list"></i> {{ tab_demand }}</a></li>
+          <li class="nav-item"><a href="#tab-product" onclick="loadBlock('products');" data-bs-toggle="tab" class="nav-link"><i class="fas fa-battery-quarter"></i> {{ tab_product }}</a></li>
+          <li class="nav-item"><a href="#tab-stats" onclick="loadBlock('stats');" data-bs-toggle="tab" class="nav-link"><i class="fas fa-line-chart"></i> {{ tab_stats }}</a></li>
+          <li class="nav-item"><a href="#tab-template" onclick="loadBlock('templates');" data-bs-toggle="tab" class="nav-link"><i class="fas fa-envelope-open-text"></i> {{ tab_template }}</a></li>
+          <li class="nav-item"><a href="#tab-setting" data-bs-toggle="tab" class="nav-link"><i class="fas fa-cogs"></i> {{ tab_setting }}</a></li>
+          <li class="nav-item"><a href="#tab-logs" onclick="loadBlock('logs');" data-bs-toggle="tab" class="nav-link"><i class="fas fa-sticky-note"></i> {{ tab_log }}</a></li>
+          {% if (store_id == 0) %} 
+          <li class="nav-item"><a href="#tab-tool" data-bs-toggle="tab" class="nav-link"><i class="fas fa-wrench"></i> {{ tab_tool }}</a></li>
+          {% endif %}
+        </ul>
+        <!--Tabs UL Ends-->
+
+        <div class="tab-content">
+          <div id="tab-report" class="tab-pane active">
+              <div class="row mb-3">
+                <div class="col-sm-4">
+                  <div class="input-group mb-3">
+                    <input type="text" id="search-report-value" onkeyup="searchReport();" class="form-control" placeholder="{{ text_search_report }}">
+                    <div class="input-group-append" id="search-report-button" onclick="searchReport();">
+                      <span class="input-group-text btn btn-info"><i class="fas fa-search"></i></span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="col-sm-2">
+                  <div class="input-group mb-3">
+                    <div class="input-group-prepend">
+                      <span class="input-group-text"><i class="fa fa-filter"></i>&nbsp;{{ text_category }}</span>
+                    </div>
+                    <input type="text" id="r_category_lookup" class="form-control" data-oc-target="list-r-category" autocomplete="off" placeholder="{{ text_category_lookup }}">
+                    <input type="hidden" id="search_r_category_id">
+                    <ul id="list-r-category" class="dropdown-menu"></ul>
+                  </div>
+                </div>
+
+                <div class="col-sm-2">
+                  <div class="input-group mb-3">
+                    <div class="input-group-prepend">
+                      <span class="input-group-text"><i class="fa fa-filter"></i>&nbsp;{{ text_manufacturer }}</span>
+                    </div>
+                    <input type="text" id="r_manufacturer_lookup" class="form-control" data-oc-target="list-r-manufacturer" autocomplete="off" placeholder="{{ text_manufacturer_lookup }}">
+                    <input type="hidden" id="search_r_manufacturer_id">
+                    <ul id="list-r-manufacturer" class="dropdown-menu"></ul>
+                  </div>
+                </div>
+
+                <div class="col-sm-2">
+                  <div class="input-group mb-3">
+                    <div class="input-group-prepend">
+                      <span class="input-group-text"><i class="fa fa-filter"></i>&nbsp;{{ text_status }}</span>
+                    </div>
+                    <select id="search_r_status" class="form-select" onchange="searchReport();">
+                      <option value="">{{ text_all }}</option>
+                      <option value="1">{{ text_enable }}</option>
+                      <option value="0">{{ text_disable }}</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="col-sm-2">
+                  <div class="input-group mb-3">
+                    <div class="input-group-prepend">
+                      <span class="input-group-text"><i class="fa fa-filter"></i>&nbsp;{{ text_notified }}</span>
+                    </div>
+                    <select id="search_r_notified" class="form-select" onchange="searchReport();">
+                      <option value="">{{ text_all }}</option>
+                      <option value="1">{{ text_yes }}</option>
+							        <option value="0">{{ text_no }}</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <div id="reports-block"></div>
+          </div><!--tab-alert-->
+
+          <div id="tab-demand" class="tab-pane">
+              <div class="row mb-3">
+                <div class="col-sm-4">
+                  <div class="input-group mb-3">
+                    <input type="text" id="search-demand-value" onkeyup="searchDemand();" class="form-control" placeholder="{{ text_search_report }}">
+                    <div class="input-group-append" id="search-demand-button" onclick="searchDemand();">
+                      <span class="input-group-text btn btn-info"><i class="fas fa-search"></i></span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="col-sm-2">
+                  <div class="input-group mb-3">
+                    <div class="input-group-prepend">
+                      <span class="input-group-text"><i class="fa fa-filter"></i>&nbsp;{{ text_category }}</span>
+                    </div>
+                    <input type="text" id="d_category_lookup" class="form-control" data-oc-target="list-d-category" autocomplete="off" placeholder="{{ text_category_lookup }}">
+                    <input type="hidden" id="search_d_category_id">
+                    <ul id="list-d-category" class="dropdown-menu"></ul>
+                  </div>
+                </div>
+
+                <div class="col-sm-2">
+                  <div class="input-group mb-3">
+                    <div class="input-group-prepend">
+                      <span class="input-group-text"><i class="fa fa-filter"></i>&nbsp;{{ text_manufacturer }}</span>
+                    </div>
+                    <input type="text" id="d_manufacturer_lookup" class="form-control" data-oc-target="list-d-manufacturer" autocomplete="off" placeholder="{{ text_manufacturer_lookup }}">
+                    <input type="hidden" id="search_d_manufacturer_id">
+                    <ul id="list-d-manufacturer" class="dropdown-menu"></ul>
+                  </div>
+                </div>
+
+                <div class="col-sm-2">
+                  <div class="input-group mb-3">
+                    <div class="input-group-prepend">
+                      <span class="input-group-text"><i class="fa fa-filter"></i>&nbsp;{{ text_status }}</span>
+                    </div>
+                    <select id="search_d_status" class="form-select" onchange="searchDemand();">
+                      <option value="">{{ text_all }}</option>
+                      <option value="1">{{ text_enable }}</option>
+                      <option value="0">{{ text_disable }}</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="col-sm-2">
+                  <div class="input-group mb-3">
+                    <div class="input-group-prepend">
+                      <span class="input-group-text"><i class="fa fa-filter"></i>&nbsp;{{ text_notified }}</span>
+                    </div>
+                    <select id="search_d_notified" class="form-select" onchange="searchDemand();">
+                      <option value="">{{ text_all }}</option>
+                      <option value="1">{{ text_yes }}</option>
+							        <option value="0">{{ text_no }}</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <div id="demands-block"></div>
+          </div><!--tab-demand-->
+
+          <div id="tab-product" class="tab-pane">
+              <div class="row mb-3">
+                <div class="col-sm-4">
+                  <div class="input-group mb-3">
+                    <input type="text" id="search-product-value" onkeyup="searchProduct();" class="form-control" placeholder="{{ text_search_report }}">
+                    <div class="input-group-append" id="search-product-button" onclick="searchProduct();">
+                      <span class="input-group-text btn btn-info"><i class="fas fa-search"></i></span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="col-sm-2">
+                  <div class="input-group mb-3">
+                    <div class="input-group-prepend">
+                      <span class="input-group-text"><i class="fa fa-filter"></i>&nbsp;{{ text_category }}</span>
+                    </div>
+                    <input type="text" id="category_lookup" class="form-control" data-oc-target="list-category" autocomplete="off" placeholder="{{ text_category_lookup }}">
+                    <input type="hidden" id="search_category_id">
+                    <ul id="list-category" class="dropdown-menu"></ul>
+                  </div>
+                </div>
+
+                <div class="col-sm-2">
+                  <div class="input-group mb-3">
+                    <div class="input-group-prepend">
+                      <span class="input-group-text"><i class="fa fa-filter"></i>&nbsp;{{ text_manufacturer }}</span>
+                    </div>
+                    <input type="text" id="manufacturer_lookup" class="form-control" data-oc-target="list-manufacturer" autocomplete="off" placeholder="{{ text_manufacturer_lookup }}">
+                    <input type="hidden" id="search_manufacturer_id">
+                    <ul id="list-manufacturer" class="dropdown-menu"></ul>
+                  </div>
+                </div>
+
+                <div class="col-sm-2">
+                  <div class="input-group mb-3">
+                    <div class="input-group-prepend">
+                      <span class="input-group-text"><i class="fa fa-filter"></i>&nbsp;{{ text_status }}</span>
+                    </div>
+                    <select id="search_status" class="form-select" onchange="searchProduct();">
+                      <option value="">{{ text_all }}</option>
+                      <option value="1">{{ text_enable }}</option>
+                      <option value="0">{{ text_disable }}</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="col-sm-2">
+                  <div class="input-group mb-3">
+                    <div class="input-group-prepend">
+                      <span class="input-group-text"><i class="fa fa-filter"></i>&nbsp;{{ text_alert_status }}</span>
+                    </div>
+                    <select id="search_alert" class="form-select" onchange="searchProduct();">
+                      <option value="">{{ text_all }}</option>
+                      {% if (psa_manual_rule) %} 
+                        <option value="1">{{ text_enable }}</option>
+                        <option value="0">{{ text_disable }}</option>
+                      {% endif %}
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <div id="products-block"></div>
+          </div><!--tab-products-->
+
+          <div id="tab-setting" class="tab-pane">
+            <form id="form-setting" action="{{ save }}" method="post" data-oc-toggle="ajax">
+
+              <!--Tabs UL Starts-->
+              <ul class="nav nav-tabs">
+                <li class="nav-item"><a href="#tab-setting-template" data-bs-toggle="tab" class="nav-link active"><i class="fa fa-envelope"></i>&nbsp;{{ text_heading_template_setting }}</a></li>
+                <li class="nav-item"><a href="#tab-setting-sms" data-bs-toggle="tab" class="nav-link"><i class="fa fa-mobile"></i>&nbsp;{{ text_heading_sms_setting }}</a></li>
+                <li class="nav-item"><a href="#tab-setting-rule" data-bs-toggle="tab" class="nav-link"><i class="fa fa-calculator"></i>&nbsp;{{ text_heading_rule_setting }}</a></li>
+                <li class="nav-item"><a href="#tab-setting-form" data-bs-toggle="tab" class="nav-link"><i class="fa fa-desktop"></i>&nbsp;{{ text_heading_form_setting }}</a></li>
+                <li class="nav-item"><a href="#tab-setting-analytics" data-bs-toggle="tab" class="nav-link"><i class="fa fa-bar-chart"></i>&nbsp;{{ text_heading_analytics_setting }}</a></li>
+                <li class="nav-item"><a href="#tab-setting-cron" data-bs-toggle="tab" class="nav-link"><i class="fa fa-terminal"></i>&nbsp;{{ text_heading_cron_setting }}</a></li>
+                <li class="nav-item"><a href="#tab-setting-admin" data-bs-toggle="tab" class="nav-link"><i class="fa fa-table"></i>&nbsp;{{ text_heading_admin_setting }}</a></li>
+                <li class="nav-item"><a href="#tab-setting-language" data-bs-toggle="tab" class="nav-link"><i class="fa fa-language"></i>&nbsp;{{ tab_language }}</a></li>
+              </ul>
+              <!--Tabs UL Ends-->
+
+              <div class="tab-content">
+                <div class="tab-pane active" id="tab-setting-template">
+                  <div class="row mb-3">
+                    <label class="col-sm-3 col-form-label">{{ text_back_in_stock_email }}</label>
+                    <div class="col-sm-4">
+                      {% for language in languages %}
+                        <div class="input-group">
+                          <div class="input-group-text"><img src="{{ language.image }}" title="{{ language.name }}"/></div>
+                          <select class="form-select" name="psa_backstock_template{{ language['language_id'] }}">
+                            <option value="0"> No Template Selected </option>
+                            {% if email_templates %}
+                              {% for template in email_templates %}
+                                <option value="{{ template.id }}" {{ psa_backstock_template[language['language_id']] == template.id?'selected':'' }}>{{ template.template_label }} ({{ template['id'] }})</option>
+                              {% endfor %}
+                            {% endif %}
+                          </select>
+                        </div>
+                      {% endfor %}
+                    </div>	
+                    <div class="col-sm-2">
+                      <div class="form-check form-switch form-switch-lg">
+                        <input type="checkbox" name="psa_backstock_status" class="form-check-input" value="1" {{ psa_backstock_status == 1? 'checked':'' }} />
+                      </div>
+                    </div>		
+                  </div>
+        
+                  <div class="row mb-3">
+                    <label class="col-sm-3 col-form-label">{{ text_ack_template }}</label>
+                    <div class="col-sm-4">
+                      {% for language in languages %}
+                        <div class="input-group">
+                          <div class="input-group-text"><img src="{{ language.image }}" title="{{ language.name }}"/></div>
+                          <select class="form-select" name="psa_ack_template{{ language['language_id'] }}">
+                            <option value="0"> No Template Selected </option>
+                            {% if email_templates %}
+                              {% for template in email_templates %}
+                                <option value="{{ template.id }}" {{ psa_ack_template[language['language_id']] == template.id?'selected':'' }}>{{ template.template_label }} ({{ template['id'] }})</option>
+                              {% endfor %}
+                            {% endif %}
+                          </select>
+                        </div>
+                      {% endfor %}
+                    </div>	
+                    <div class="col-sm-2">
+                      <div class="form-check form-switch form-switch-lg">
+                        <input type="checkbox" name="psa_ack_status" class="form-check-input" value="1" {{ psa_ack_status == 1? 'checked':'' }} />
+                      </div>
+                    </div>	
+                  </div>
+        
+                  <div class="row mb-3">
+                    <label class="col-sm-3 col-form-label">{{ text_admin_template }}</label>
+                    <div class="col-sm-4">
+                      <select class="form-select" name="psa_admin_template">
+                        <option value="0"> No Template Selected </option>
+                        {% if (email_templates) %} 
+                          {% for template in email_templates %} 
+                            <option value="{{ template['id'] }}" {{ psa_admin_template == template['id']?'selected':'' }}>{{ template['template_label'] }} ({{ template['id'] }})</option>
+                          {% endfor %} 
+                        {% endif %} 
+                      </select>
+                    </div>	
+                    <div class="col-sm-3">
+                      <div class="input-group">
+                        <div class="input-group-text"><i class="fa fa-envelope"></i>&nbsp;{{ text_to }}</div>
+                        <input type="text" name="psa_admin_to" class="form-control" value="{{ psa_admin_to }}">
+                      </div>
+                    </div>	
+                    <div class="col-sm-2">
+                      <div class="form-check form-switch form-switch-lg">
+                        <input type="checkbox" name="psa_admin_notify" class="form-check-input" value="1" {{ psa_admin_notify == 1? 'checked':'' }} />
+                      </div>
+                    </div>		
+                  </div>
+                </div> <!-- tab-setting-template -->
+
+                <div class="tab-pane" id="tab-setting-sms">
+                  <div class="row mb-3">
+                    <label class="col-sm-3 col-form-label">{{ text_back_in_stock_sms }}</label>
+                    <div class="col-sm-6">
+                      <div class="row">
+                        {% for language in languages %}
+                        <div class="input-group">
+                          <div class="input-group-text"><img src="{{ language.image }}" title="{{ language.name }}"/></div>
+                          <textarea name="psa_backstock_sms{{ language['language_id'] }}" class="form-control">{{ psa_backstock_sms[language['language_id']] }}</textarea>
+                        </div>
+                        {% endfor %}
+                      </div>
+                    </div>	
+                    <div class="col-sm-3">
+                      <div class="form-check form-switch form-switch-lg">
+                        <input type="checkbox" name="psa_backstock_sms_status" class="form-check-input" value="1" {{ psa_backstock_sms_status == 1? 'checked':'' }} />
+                      </div>
+                    </div>		
+                  </div>
+        
+                  <div class="row mb-3">
+                    <label class="col-sm-3 col-form-label">{{ text_ack_sms }}</label>
+                    <div class="col-sm-6">
+                      <div class="row">
+                        {% for language in languages %}
+                        <div class="input-group">
+                          <div class="input-group-text"><img src="{{ language.image }}" title="{{ language.name }}"/></div>
+                          <textarea name="psa_ack_sms{{ language['language_id'] }}" class="form-control">{{ psa_ack_sms[language['language_id']] }}</textarea>
+                        </div>
+                        {% endfor %}
+                      </div>
+                    </div>	
+        
+                    <div class="col-sm-3">
+                      <div class="form-check form-switch form-switch-lg">
+                        <input type="checkbox" name="psa_ack_sms_status" class="form-check-input" value="1" {{ psa_ack_sms_status == 1? 'checked':'' }} />
+                      </div>
+                    </div>		
+                  </div>
+        
+                  <div class="row mb-3">
+                    <label class="col-sm-3 col-form-label">{{ text_sms_http_api }}</label>
+                    <div class="col-sm-9">
+                      {% if (sms_extn_linked) %} 
+                        <div class="alert alert-success alert-dismissible"><i class="fa fa-check"></i>&nbsp;{{ text_sms_app_connected }}</div><br>
+                      {% else %} 
+                        <input type="text" name="psa_sms_http_api" class="form-control" value="{{ psa_sms_http_api }}" />
+                        <br>
+                        <div class="alert alert-info">{{ text_sms_http_api_instruction }}</div>
+                      {% endif %} 
+                    </div>
+                  </div>
+                </div> <!-- tab-setting-sms -->
+
+                <div class="tab-pane" id="tab-setting-rule">
+                  <div class="row mb-3">
+                    <label class="col-sm-3 col-form-label">{{ text_mode_manual }}</label>
+                    <div class="col-sm-9">
+                      <div class="form-check form-switch form-switch-lg">
+                        <input type="checkbox" id="manual_rule" name="psa_manual_rule" class="form-check-input" onchange="disableQtyRule();" value="1" {{ psa_manual_rule == 1? 'checked':'' }} />
+                      </div>
+                    </div>
+                  </div>
+        
+                  <div class="row mb-3 col_qty_rule">
+                    <label class="col-sm-3 col-form-label">{{ text_rule_qty }}</label>
+                    <div class="col-sm-4">
+                      <input type="number" name="psa_product_qty" class="form-control" value="{{ psa_product_qty }}" />
+                    </div>
+                  </div>
+        
+                  <div class="row mb-3 col_qty_rule">
+                    <label class="col-sm-3 col-form-label">{{ text_rule_stock_status }}</label>
+                    <div class="col-sm-4">
+                      <div class="form-control" style="height: 150px; overflow: auto;">
+                        {% for stock_status in stock_statuses %} 
+                        <div class="form-check">
+                          <label>
+                          {% if stock_status['stock_status_id'] in psa_stock_status %} 
+                          <input type="checkbox" class="form-check-input" name="psa_stock_status[]" value="{{ stock_status['stock_status_id'] }}" checked="checked" />
+                          {{ stock_status['name'] }} 
+                          {% else %} 
+                          <input type="checkbox" class="form-check-input" name="psa_stock_status[]" value="{{ stock_status['stock_status_id'] }}" />
+                          {{ stock_status['name'] }} 
+                          {% endif %} 
+                          </label>
+                        </div>
+                        {% endfor %} 
+                        </div>
+                    </div>			
+                  </div>
+                </div> <!-- tab-setting-rule -->
+
+                <div class="tab-pane" id="tab-setting-form">
+                  <div class="row mb-3">
+                    <label class="col-sm-3 col-form-label">{{ text_show_email }}</label>
+                    <div class="col-sm-1">
+                      <div class="form-check form-switch form-switch-lg">
+                        <input type="checkbox" name="psa_email_show" class="form-check-input" value="1" {{ psa_email_show == 1? 'checked':'' }} />
+                      </div>
+                    </div>
+                    <label class="col-sm-2 col-form-label">{{ text_required }}</label>
+                    <div class="col-sm-1">
+                      <div class="form-check form-switch form-switch-lg">
+                        <input type="checkbox" name="psa_email_required" class="form-check-input" value="1" {{ psa_email_required == 1? 'checked':'' }} />
+                      </div>
+                    </div>
+                  </div>
+        
+                  <div class="row mb-3">
+                    <label class="col-sm-3 col-form-label">{{ text_show_phone }}</label>
+                    <div class="col-sm-1">
+                      <div class="form-check form-switch form-switch-lg">
+                        <input type="checkbox" name="psa_phone_show" class="form-check-input" value="1" {{ psa_phone_show == 1? 'checked':'' }} />
+                      </div>
+                    </div>
+                    <label class="col-sm-2 col-form-label">{{ text_required }}</label>
+                    <div class="col-sm-1">
+                      <div class="form-check form-switch form-switch-lg">
+                        <input type="checkbox" name="psa_phone_required" class="form-check-input" value="1" {{ psa_phone_required == 1? 'checked':'' }} />
+                      </div>
+                    </div>
+        
+                    <div class="col-sm-2">
+                      <div class="input-group">
+                        <span class="input-group-text">{{ text_min_length }}</span>
+                        <input type="number" name="psa_mobile_validation_min" class="form-control" value="{{ psa_mobile_validation_min }}">
+                      </div>
+                    </div>
+                    
+                    <div class="col-sm-2">
+                      <div class="input-group">
+                        <span class="input-group-text">{{ text_max_length }}</span>
+                        <input type="number" name="psa_mobile_validation_max" class="form-control" value="{{ psa_mobile_validation_max }}">
+                      </div>
+                    </div>
+                  </div>
+        
+                  <div class="row mb-3">
+                    <label class="col-sm-3 col-form-label">{{ text_show_name }}</label>
+                    <div class="col-sm-1">
+                      <div class="form-check form-switch form-switch-lg">
+                        <input type="checkbox" name="psa_name_show" class="form-check-input" value="1" {{ psa_name_show == 1? 'checked':'' }} />
+                      </div>
+                    </div>
+                    <label class="col-sm-2 col-form-label">{{ text_required }}</label>
+                    <div class="col-sm-1">
+                      <div class="form-check form-switch form-switch-lg">
+                        <input type="checkbox" name="psa_name_required" class="form-check-input" value="1" {{ psa_name_required == 1? 'checked':'' }} />
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="row mb-3">
+                    <label class="col-sm-3 col-form-label">{{ text_show_comments }}</label>
+                    <div class="col-sm-3">
+                      <div class="form-check form-switch form-switch-lg">
+                        <input type="checkbox" name="psa_comment_show" class="form-check-input" value="1" {{ psa_comment_show == 1? 'checked':'' }} />
+                      </div>
+                    </div>
+                  </div>
+        
+                  <div class="row mb-3">
+                    <label class="col-sm-3 col-form-label">{{ text_show_captcha }}</label>
+                    <div class="col-sm-3">
+                      <div class="form-check form-switch form-switch-lg">
+                        <input type="checkbox" name="psa_captcha_show" class="form-check-input" value="1" {{ psa_captcha_show == 1? 'checked':'' }} />
+                      </div>
+                    </div>
+                  </div>
+        
+                  <div class="row mb-3">
+                    <label class="col-sm-3 col-form-label">{{ text_custom_css }}</label>
+                    <div class="col-sm-4">
+                      <textarea name="psa_css" rows="8" class="form-control">{{ psa_css }}</textarea>
+                    </div>
+                  </div>
+        
+                  <div class="row mb-3">
+                    <label class="col-sm-3 col-form-label">{{ text_popup_library }}</label>
+                    <div class="col-sm-3">
+                      <div class="form-check form-switch form-switch-lg">
+                        <input type="checkbox" name="psa_incl_magnific" class="form-check-input" value="1" {{ psa_incl_magnific == 1? 'checked':'' }} />
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="row mb-3">
+                    <label class="col-sm-3 col-form-label">{{ text_form_type }}</label>
+                    <div class="col-sm-4">
+                      <select class="form-select" name="psa_form_type">
+                        <option value="popup" {{ psa_form_type == 'popup'? 'selected':'' }} >{{ text_form_popup }}</option>
+                        <option value="embed" {{ psa_form_type == 'embed'? 'selected':'' }} >{{ text_form_embed }}</option>
+                      </select>
+                    </div>
+                  </div>
+        
+                  <div class="row mb-3">
+                    <label class="col-sm-3 col-form-label">{{ text_popup_style }}</label>
+                    <div class="col-sm-3">
+                      <select name="psa_animation" class="form-select">
+                        <option value="mfp-zoom-in" {{ psa_animation == 'mfp-zoom-in'? 'selected':'' }} >Zoom</option>
+                        <option value="mfp-newspaper" {{ psa_animation == 'mfp-newspaper'? 'selected':'' }} >Newspaper</option>
+                        <option value="mfp-move-horizontal" {{ psa_animation == 'mfp-move-horizontal'? 'selected':'' }}>Horizontal Move</option>
+                        <option value="mfp-move-from-top" {{ psa_animation == 'mfp-move-from-top'? 'selected':'' }}>Move from top</option>
+                        <option value="mfp-3d-unfold" {{ psa_animation == 'mfp-3d-unfold'? 'selected':'' }}>3D unfold</option>
+                        <option value="mfp-zoom-out" {{ psa_animation == 'mfp-zoom-out'? 'selected':'' }}>Zoom-out</option>
+                      </select>
+                    </div>
+                  </div>
+                </div> <!-- tab-setting-form -->
+
+                <div class="tab-pane" id="tab-setting-analytics">
+                  <div class="row mb-3">
+                    <label class="col-sm-3 col-form-label">{{ text_campaign }}</label>
+                    <div class="col-sm-9">
+                      <input type="text" name="psa_campaign" class="form-control" value="{{ psa_campaign }}" />
+                    </div>
+                  </div>
+                </div> <!-- tab-setting-analytics -->
+
+                <div class="tab-pane" id="tab-setting-cron">
+                  <div class="row mb-3">
+                    <label class="col-sm-3 col-form-label">{{ text_cron_command }}</label>
+                    <div class="col-sm-9">
+                      <input type="hidden" name="psa_authkey" class="form-control" value="{{ psa_authkey }}" />
+                      <div class="input-group">
+                        <span class="input-group-text"><i class="fa-regular fa-clock"></i></span>
+                        <textarea class="form-control" readonly>{{ psa_cron_command }}</textarea>
+                      </div>
+                      <br>
+                      <div class="alert alert-info">{{ text_cron_command_instruction }}</div>
+                    </div>
+                  </div>
+        
+                  <div class="row mb-3">
+                    <label class="col-sm-3 col-form-label">{{ text_demand_cron }}</label>
+                    <div class="col-sm-9">
+                      <div class="input-group">
+                        <span class="input-group-text"><i class="fa-regular fa-clock"></i></span>
+                        <textarea class="form-control" readonly>{{ psa_cron_demand }}</textarea>
+                      </div>
+                      <br>
+                      <div class="alert alert-info">{{ text_cron_demand_instruction }}</div>
+                    </div>
+                  </div>
+                </div> <!-- tab-setting-cron -->
+
+                <div class="tab-pane" id="tab-setting-admin">
+                  <div class="row mb-3">
+                    <label class="col-sm-3 col-form-label">{{ text_notified_color }}</label>
+                    <div class="col-sm-3">
+                      <input type="text" name="psa_notified_color" class="form-control color" value="{{ psa_notified_color }}" />
+                    </div>				
+                  </div>
+                    
+                  <div class="row mb-3">
+                    <label class="col-sm-3 col-form-label">{{ text_list_columns }}</label>
+                    <div class="col-sm-3">
+                      <table class="table table-bordered table-hover">
+                        {% for column in product_columns %} 
+                          <tr>
+                            <td>{{ column['column_name'] }}</td>
+                            <td>
+                              <div class="form-check form-switch form-switch-sm">
+                                <input type="checkbox" name="psa_col_{{ column['column_id'] }}" class="form-check-input" value="1" {{ psa_col[column['column_id']] == 1? 'checked':'' }} />
+                              </div>
+                            </td>
+                          </tr>
+                        {% endfor %} 
+                      </table>
+                    </div>
+                  </div>
+        
+                  <div class="row mb-3">
+                    <label class="col-sm-3 col-form-label">{{ text_enable_logs }}</label>
+                    <div class="col-sm-9">
+                      <div class="form-check form-switch form-switch-lg">
+                        <input type="checkbox" name="psa_worklog" class="form-check-input" value="1" {{ psa_worklog == 1? 'checked':'' }} />
+                      </div>
+                    </div>
+                  </div>
+        
+                  <div class="row mb-3">
+                    <label class="col-sm-3 col-form-label">{{ text_optional_apps }}</label>
+                    <div class="col-sm-9">
+                      {% if (et_extn_linked) %} 
+                        <div class="alert alert-success alert-dismissible"><i class="fa fa-check"></i>&nbsp;{{ text_et_connected }}</div>
+                      {% else %} 
+                        <a class="btn btn-light" href="https://www.huntbee.com/email-marketing-tools-campaign-management?utm_source=PSA-Extension&utm_medium=extension&utm_campaign=add-feature" target="_blank"><i class="fa fa-download"></i>&nbsp;{{ text_install_et }}</a>
+                      {% endif %} 
+
+                      {% if (sms_extn_linked) %} 
+                        <div class="alert alert-success alert-dismissible"><i class="fa fa-check"></i>&nbsp;{{ text_sms_connected }}</div>
+                      {% else %} 
+                        <br><br><a class="btn btn-light" href="https://www.huntbee.com/opencart-sms?utm_source=PSA&utm_medium=extension&utm_campaign=add-feature" target="_blank"><i class="fa fa-download"></i>&nbsp;{{ text_install_sms }}</a>
+                      {% endif %}
+                    </div>
+                  </div>
+                </div> <!-- tab-setting-admin -->
+
+                <div class="tab-pane" id="tab-setting-language">
+                  <ul class="nav nav-tabs" id="t-languages">
+                    {% for language in languages %} 
+                      <li class="nav-item"><a href="#t-languages{{ language['language_id'] }}" data-bs-toggle="tab" class="nav-link{% if loop.first %} active{% endif %}"><img src="{{ language.image }}" title="{{ language.name }}"/>&nbsp;{{ language.name }}</a></li>
+                    {% endfor %} 
+                  </ul>
+              
+                  <div class="tab-content">
+                  <!-- language tab content -->
+                  {% for language in languages %} 
+                  <div class="tab-pane{% if loop.first %} active{% endif %}" id="t-languages{{ language['language_id'] }}">
+                    <div class="row mb-3">
+                      <label class="col-sm-3 col-form-label">Notify Button on Product Page</label>
+                      <div class="col-sm-9">
+                        <input type="text" class="form-control" name="psa_notifybtn_p{{ language['language_id'] }}" value="{{ psa_notifybtn_p[language['language_id']] }}" />
+                      </div>
+                    </div>
+            
+                    <div class="row mb-3">
+                      <label class="col-sm-3 col-form-label">Notify Button on Popup form</label>
+                      <div class="col-sm-9">
+                        <input type="text" class="form-control" name="psa_notifybtn_f{{ language['language_id'] }}" value="{{ psa_notifybtn_f[language['language_id']] }}" />
+                      </div>
+                    </div>
+            
+                    <div class="row mb-3">
+                      <label class="col-sm-3 col-form-label">Notify Button on other pages</label>
+                      <div class="col-sm-9">
+                        <input type="text" class="form-control" name="psa_notifybtn_o{{ language['language_id'] }}" value="{{ psa_notifybtn_o[language['language_id']] }}" />
+                      </div>
+                    </div>
+            
+                    <div class="row mb-3">
+                      <label class="col-sm-3 col-form-label">Information Text</label>
+                      <div class="col-sm-9">
+                        <textarea class="form-control" name="psa_t_info{{ language['language_id'] }}" id="info{{ language['language_id'] }}" >{{ psa_t_info[language['language_id']] }}</textarea>
+                      </div>
+                    </div>
+            
+                    <div class="row mb-3">
+                      <label class="col-sm-3 col-form-label">Information Text for Option</label>
+                      <div class="col-sm-9">
+                        <textarea class="form-control" name="psa_t_info_opt{{ language['language_id'] }}" id="info-opt{{ language['language_id'] }}" >{{ psa_t_info_opt[language['language_id']] }} </textarea>
+                      </div>
+                    </div>
+                    
+                    <div class="row mb-3">
+                      <label class="col-sm-3 col-form-label">Success Text</label>
+                      <div class="col-sm-9">
+                        <input type="text" class="form-control" name="psa_t_success{{ language['language_id'] }}" value="{{ psa_t_success[language['language_id']] }}" />
+                      </div>
+                    </div>
+            
+                    <div class="row mb-3">
+                      <label class="col-sm-3 col-form-label">Name Label</label>
+                      <div class="col-sm-9">
+                        <input type="text" class="form-control" name="psa_t_name{{ language['language_id'] }}" value="{{ psa_t_name[language['language_id']] }}" />
+                      </div>
+                    </div>
+                    <div class="row mb-3">
+                      <label class="col-sm-3 col-form-label">Email Label</label>
+                      <div class="col-sm-9">
+                        <input type="text" class="form-control" name="psa_t_email{{ language['language_id'] }}" value="{{ psa_t_email[language['language_id']] }}" />
+                      </div>
+                    </div>
+            
+                    <div class="row mb-3">
+                      <label class="col-sm-3 col-form-label">Phone Label</label>
+                      <div class="col-sm-9">
+                        <input type="text" class="form-control" name="psa_t_phone{{ language['language_id'] }}" value="{{ psa_t_phone[language['language_id']] }}" />
+                      </div>
+                    </div>
+
+                    <div class="row mb-3">
+                      <label class="col-sm-3 col-form-label">Comment Label</label>
+                      <div class="col-sm-9">
+                        <input type="text" class="form-control" name="psa_t_comment{{ language['language_id'] }}" value="{{ psa_t_comment[language['language_id']] }}" />
+                      </div>
+                    </div>
+
+                    <div class="row mb-3">
+                      <label class="col-sm-3 col-form-label">Name Placeholder</label>
+                      <div class="col-sm-9">
+                        <input type="text" class="form-control" name="psa_t_name_ph{{ language['language_id'] }}" value="{{ psa_t_name_ph[language['language_id']] }}" />
+                      </div>
+                    </div>
+
+                    <div class="row mb-3">
+                      <label class="col-sm-3 col-form-label">Email Placeholder</label>
+                      <div class="col-sm-9">
+                        <input type="text" class="form-control" name="psa_t_email_ph{{ language['language_id'] }}" value="{{ psa_t_email_ph[language['language_id']] }}" />
+                      </div>
+                    </div>
+
+                    <div class="row mb-3">
+                      <label class="col-sm-3 col-form-label">Phone Placeholder</label>
+                      <div class="col-sm-9">
+                        <input type="text" class="form-control" name="psa_t_phone_ph{{ language['language_id'] }}" value="{{ psa_t_phone_ph[language['language_id']] }}" />
+                      </div>
+                    </div>
+
+                    <div class="row mb-3">
+                      <label class="col-sm-3 col-form-label">Comments Placeholder</label>
+                      <div class="col-sm-9">
+                        <input type="text" class="form-control" name="psa_t_comment_ph{{ language['language_id'] }}" value="{{ psa_t_comment_ph[language['language_id']] }}" />
+                      </div>
+                    </div>
+
+                    <div class="row mb-3">
+                      <label class="col-sm-3 col-form-label">Name Error</label>
+                      <div class="col-sm-9">
+                        <input type="text" class="form-control" name="psa_t_error_email{{ language['language_id'] }}" value="{{ psa_t_error_email[language['language_id']] }}" />
+                      </div>
+                    </div>
+
+                    <div class="row mb-3">
+                      <label class="col-sm-3 col-form-label">Email Error</label>
+                      <div class="col-sm-9">
+                        <input type="text" class="form-control" name="psa_t_error_name{{ language['language_id'] }}" value="{{ psa_t_error_name[language['language_id']] }}" />
+                      </div>
+                    </div>
+
+                    <div class="row mb-3">
+                      <label class="col-sm-3 col-form-label">Phone Error</label>
+                      <div class="col-sm-9">
+                        <input type="text" class="form-control" name="psa_t_error_phone{{ language['language_id'] }}" value="{{ psa_t_error_phone[language['language_id']] }}" />
+                      </div>
+                    </div>
+
+                    <div class="row mb-3">
+                      <label class="col-sm-3 col-form-label">Comments Error</label>
+                      <div class="col-sm-9">
+                        <input type="text" class="form-control" name="psa_t_error_comment{{ language['language_id'] }}" value="{{ psa_t_error_comment[language['language_id']] }}" />
+                      </div>
+                    </div>
+                    
+                    <div class="row mb-3">
+                      <label class="col-sm-3 col-form-label">Captcha Select</label>
+                      <div class="col-sm-9">
+                        <input type="text" class="form-control" name="psa_t_warn_captcha{{ language['language_id'] }}" value="{{ psa_t_warn_captcha[language['language_id']] }}" />
+                      </div>
+                    </div>
+
+                    <div class="row mb-3">
+                      <label class="col-sm-3 col-form-label">Captcha Error</label>
+                      <div class="col-sm-9">
+                        <input type="text" class="form-control" name="psa_t_error_captcha{{ language['language_id'] }}" value="{{ psa_t_error_captcha[language['language_id']] }}" />
+                      </div>
+                    </div>
+
+                    <div class="row mb-3">
+                      <label class="col-sm-3 col-form-label">Duplicate Alert Entry</label>
+                      <div class="col-sm-9">
+                        <input type="text" class="form-control" name="psa_t_duplicate{{ language['language_id'] }}" value="{{ psa_t_duplicate[language['language_id']] }}" />
+                      </div>
+                    </div>
+
+                    <div class="row mb-3">
+                      <label class="col-sm-3 col-form-label">Invalid Product</label>
+                      <div class="col-sm-9">
+                        <input type="text" class="form-control" name="psa_t_invalid{{ language['language_id'] }}" value="{{ psa_t_invalid[language['language_id']] }}" />
+                      </div>
+                    </div>
+                  </div>
+                  {% endfor %} 
+                  </div>
+                </div> <!-- tab-setting-language -->
+
+              </div><!--setting ul tab content end-->
+            </form>
+
+          </div><!--tab-setting-->
+
+          <div id="tab-template" class="tab-pane">
+            <div class="row mb-3">
+              <div class="col-sm-6">
+                <div class="row mb-3">
+                  <div class="col-sm-8">
+                    <div class="input-group">
+                      <input type="text" id="search-value" onkeyup="searchTemplate();" class="form-control" placeholder="{{ text_search_label }}">
+                      <span class="input-group-text btn-info" id="search-template-button" onclick="searchTemplate();"><i class="fas fa-search"></i></span>
+                    </div>
+                  </div>
+                  <div class="col-sm-4">
+                      <a href="{{ create_template }}" class="btn btn-success col-sm-12"><i class="fas fa-plus"></i>&nbsp;{{ button_create_template }}</a>
+                  </div>
+                </div>
+                
+                <div class="row mb-3" style="margin-top:10px;">
+                  <div class="col-sm-12">
+                    <div id="templates-block">LIST</div>
+                  </div>
+                </div>
+              </div>
+              
+              <div class="col-sm-6">
+                <div id="template-preview">
+                  <center><iframe id="iframe" width="100%" height="800px"></iframe></center>
+                </div>
+              </div>
+            </div>
+
+          </div><!--tab-template-->
+
+          <!--TOOLS TAB-->
+        <div class="tab-pane" id="tab-tool">
+          <div class="table-responsive">
+            <table class="table table-bordered table-hover">
+              <tr>
+                <td class="col-sm-4"><strong>{{ text_delete_all }}</strong></td>
+                <td><a class="btn btn-danger col-sm-4" onclick="confirm('{{ text_confirm }}') ? delete_records('all') : false;"><i class="fa fa-trash-o"></i>&nbsp;{{ button_delete }}</a></td>
+              </tr>
+              <tr>
+                <td><strong>{{ text_delete_pending }}</strong></td>
+                <td><a class="btn btn-danger col-sm-4"  onclick="confirm('{{ text_confirm }}') ? delete_records('pending') : false;"><i class="fa fa-trash-o"></i>&nbsp;{{ button_delete }}</a></td>
+              </tr>
+              <tr>
+                <td><strong>{{ text_delete_notified }}</strong></td>
+                <td><a class="btn btn-danger col-sm-4" onclick="confirm('{{ text_confirm }}') ? delete_records('notified') : false;"><i class="fa fa-trash-o"></i>&nbsp;{{ button_delete }}</a></td>
+              </tr>
+              <tr>
+                <td><strong>{{ text_fix_dates }}</strong></td>
+                <td><a class="btn btn-warning col-sm-4" onclick="date_fix();"><i class="fa fa-wrench"></i>&nbsp;{{ text_fix }}</a></td>
+              </tr>
+            </table>
+          </div>
+        </div>
+        <!--end tab tools-->
+
+          <!--STATS TAB-->
+          <div class="tab-pane" id="tab-stats">
+            <div id="stats-block"></div>
+          </div>
+          <!--end tab STATS-->
+
+          <div id="tab-logs" class="tab-pane">
+            <div id="logs-block"></div>
+
+            <div class="float-end" style="margin-top:10px;">
+              <a onclick="confirm('Are you sure?') ? location.href='{{ clear }}' : false;" data-toggle="tooltip" title="Clear Logs" class="btn btn-danger"><i class="fas fa-eraser"></i>&nbsp;{{ button_clear_logs }}</a>
+            </div>
+          </div><!--tab-logs-->
+        </div><!--main tab-content-->
+
+        
+      </div>
+    </div>
+
+    <div class="row mb-3 mt-3">
+      <div class="col-sm-12 text-center">{{ copyright }}</div>
+    </div>
+    
+
+  </div>
+
+  
+</div>
+
+<style type="text/css">
+{% for key,value in show %} 
+	{% if (value == constant('false') ) %} 
+	.hbp_{{ key }}{display: none;}
+	{% endif %} 
+{% endfor %} 
+
+.loaddiv{margin:100px;color:#0099CC;}
+body {
+    font-family: 'Segoe UI Emoji', 'Apple Color Emoji', 'Noto Color Emoji', sans-serif;
+}
+li a{cursor: pointer;}
+
+.table-category td{
+	padding: 0px 3px;
+}
+
+.updated_green{
+	color: green;
+}
+
+.customer_info_table{
+	margin-bottom: 0px !important;
+}
+
+.sub_heading {
+    font-size: 16px;
+    color: #0099CC;
+    font-weight: bold;
+    margin-bottom: 10px;
+    text-transform: uppercase;
+    line-height: 3;
+}
+
+.quickview-button{
+	display: none;
+}
+
+tr:hover > .hbp_name:hover .quickview-button {
+	display: block;
+	z-index: 4;
+	position: relative;
+	overflow: hidden;
+}
+</style>
+
+<script type="text/javascript">
+$(document).ready(function() {
+	loadBlock('products');
+});
+</script>
+
+<script type="text/javascript">
+$(document).ready(function() {
+	loadBlock('reports');
+	disableQtyRule();
+});
+
+function disableQtyRule(){
+	if ($('#manual_rule').is(':checked')) {
+        $('.col_qty_rule').hide();
+    }else{
+		$('.col_qty_rule').show();
+	}
+}
+</script>
+
+<script type="text/javascript">
+function loadBlock(name){
+	$('#reports-block').html('');
+	$('#products-block').html('');
+	$('#demands-block').html('');
+	$('#'+name+'-block').html('<center><div class="spinner-border text-primary" role="status"><span class="visually-hidden">Loading...</span></div></center>');
+	$('#'+name+'-block').load('index.php?route=extension/huntbee_psa/module/psa.'+name+'&user_token={{ user_token }}&store_id={{ store_id }}');
+}
+
+$('#reports-block').delegate('.pagination a', 'click', function(e) {
+	e.preventDefault();
+	$('#reports-block').load(this.href);
+});
+
+$('#products-block').delegate('.pagination a', 'click', function(e) {
+	e.preventDefault();
+	$('#products-block').load(this.href);
+});
+
+$('#demands-block').delegate('.pagination a', 'click', function(e) {
+	e.preventDefault();
+	$('#demands-block').load(this.href);
+});
+
+$('#templates-block').delegate('.pagination a', 'click', function(e) {
+	e.preventDefault();
+	$('#templates-block').load(this.href);
+});
+
+function searchTemplate() {
+	$('#templates-block').html('<center><div class="spinner-border text-primary" role="status"><span class="visually-hidden">Loading...</span></div></center>');
+	var search_value = $('#search-value').val();
+	$('#templates-block').load('index.php?route=extension/huntbee_psa/module/psa.templates&user_token={{ user_token }}&store_id={{ store_id }}&search='+encodeURIComponent(search_value));
+};
+
+function delete_template(id){
+	$('#output-console').html('<center><div class="spinner-border text-primary" role="status"><span class="visually-hidden">Loading...</span></div></center>');
+	$.ajax({
+		type: 'post',
+		url: 'index.php?route=extension/huntbee_psa/module/psa.delete_template&user_token={{ user_token }}',
+		data: {id : id},
+		dataType: 'json',
+		success: function(json) {
+			if (json['success']) {
+				  $('#output-console').html('<div class="alert alert-success alert-dismissible"><i class="fa fa-check"></i> '+json['success']+'<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>');
+				  loadBlock('templates');
+			}
+		},			
+		error: function(xhr, ajaxOptions, thrownError) { alert(thrownError + "\r\n" + xhr.statusText + "\r\n" + xhr.responseText); }
+	 });
+}
+
+function preview(id) {
+	document.getElementById('iframe').src='{{ preview_link }}&authkey={{ psa_authkey }}&template_id='+id;
+}
+
+function searchReport() {
+	var searchvalue = $('#search-report-value').val();
+	var search_category_id 		= $('#search_r_category_id').val();
+	var search_manufacturer_id 	= $('#search_r_manufacturer_id').val();
+	var search_status 			= $('#search_r_status').val();
+	var search_notified 		= $('#search_r_notified').val();
+
+	if (search_category_id == '' || search_category_id == 0){
+		search_category_id = '';
+	}
+
+	if (search_manufacturer_id == '' || search_manufacturer_id == 0){
+		search_manufacturer_id = '';
+	}
+
+	$('#reports-block').load('index.php?route=extension/huntbee_psa/module/psa.reports&user_token={{ user_token }}&search='+encodeURIComponent(searchvalue)+'&search_category_id='+search_category_id+'&search_manufacturer_id='+search_manufacturer_id+'&search_status='+search_status+'&search_notified='+search_notified);
+};
+
+function searchDemand() {
+	var searchvalue = $('#search-demand-value').val();
+	var search_category_id 		= $('#search_d_category_id').val();
+	var search_manufacturer_id 	= $('#search_d_manufacturer_id').val();
+	var search_status 			= $('#search_d_status').val();
+	var search_notified 		= $('#search_d_notified').val();
+
+	if (search_category_id == '' || search_category_id == 0){
+		search_category_id = '';
+	}
+
+	if (search_manufacturer_id == '' || search_manufacturer_id == 0){
+		search_manufacturer_id = '';
+	}
+
+	$('#demands-block').load('index.php?route=extension/huntbee_psa/module/psa.demands&user_token={{ user_token }}&search='+encodeURIComponent(searchvalue)+'&search_category_id='+search_category_id+'&search_manufacturer_id='+search_manufacturer_id+'&search_status='+search_status+'&search_notified='+search_notified);
+};
+
+function searchProduct() {
+	var searchvalue = $('#search-product-value').val();
+	var search_category_id 		= $('#search_category_id').val();
+	var search_manufacturer_id 	= $('#search_manufacturer_id').val();
+	var search_status 			= $('#search_status').val();
+	var search_alert 			= $('#search_alert').val();
+
+	if (search_category_id == '' || search_category_id == 0){
+		search_category_id = '';
+	}
+
+	if (search_manufacturer_id == '' || search_manufacturer_id == 0){
+		search_manufacturer_id = '';
+	}
+
+	$('#products-block').load('index.php?route=extension/huntbee_psa/module/psa.products&user_token={{ user_token }}&search='+encodeURIComponent(searchvalue)+'&search_category_id='+search_category_id+'&search_manufacturer_id='+search_manufacturer_id+'&search_status='+search_status+'&search_alert='+search_alert);
+};
+
+function export2csv_report() {
+	var searchvalue 			= $('#search-report-value').val();
+	var search_category_id 		= $('#search_r_category_id').val();
+	var search_manufacturer_id 	= $('#search_r_manufacturer_id').val();
+	var search_status 			= $('#search_r_status').val();
+	var search_notified 		= $('#search_r_notified').val();
+
+	if (search_category_id == '' || search_category_id == 0){
+		search_category_id = '';
+	}
+
+	if (search_manufacturer_id == '' || search_manufacturer_id == 0){
+		search_manufacturer_id = '';
+	}
+
+	var url = 'index.php?route=extension/huntbee_psa/module/psa.export2csv_report&user_token={{ user_token }}&search='+encodeURIComponent(searchvalue)+'&search_category_id='+search_category_id+'&search_manufacturer_id='+search_manufacturer_id+'&search_status='+search_status+'&search_notified='+search_notified;			
+    location.href = url;
+};
+
+function export2csv_demand() {
+	var searchvalue 			= $('#search-demand-value').val();
+	var search_category_id 		= $('#search_d_category_id').val();
+	var search_manufacturer_id 	= $('#search_d_manufacturer_id').val();
+	var search_status 			= $('#search_d_status').val();
+	var search_notified 		= $('#search_d_notified').val();
+
+	if (search_category_id == '' || search_category_id == 0){
+		search_category_id = '';
+	}
+
+	if (search_manufacturer_id == '' || search_manufacturer_id == 0){
+		search_manufacturer_id = '';
+	}
+
+	var url = 'index.php?route=extension/huntbee_psa/module/psa.export2csv_demand&user_token={{ user_token }}&search='+encodeURIComponent(searchvalue)+'&search_category_id='+search_category_id+'&search_manufacturer_id='+search_manufacturer_id+'&search_status='+search_status+'&search_notified='+search_notified;			
+    location.href = url;
+};
+
+function export2csv_product() {
+	var searchvalue 			= $('#search-product-value').val();
+	var search_category_id 		= $('#search_category_id').val();
+	var search_manufacturer_id 	= $('#search_manufacturer_id').val();
+	var search_status 			= $('#search_status').val();
+	var search_alert 		= $('#search_alert').val();
+
+	if (search_category_id == '' || search_category_id == 0){
+		search_category_id = '';
+	}
+
+	if (search_manufacturer_id == '' || search_manufacturer_id == 0){
+		search_manufacturer_id = '';
+	}
+
+	var url = 'index.php?route=extension/huntbee_psa/module/psa.export2csv_product&user_token={{ user_token }}&search='+encodeURIComponent(searchvalue)+'&search_category_id='+search_category_id+'&search_manufacturer_id='+search_manufacturer_id+'&search_status='+search_status+'&search_alert='+search_alert;			
+    location.href = url;
+};
+
+function saveProductQuantity(product_id){
+  $('.alert-dismissible').remove();
+	var qty = $('#product_quantity'+product_id).val();
+	$.ajax({
+		type: 'post',
+		url: 'index.php?route=extension/huntbee_psa/module/psa.update_quantity&user_token={{ user_token }}',
+		data: {product_id : product_id, value: qty},
+		dataType: 'json',
+		success: function(json) {
+			if (json['success']) {
+				$('#alert').prepend('<div class="alert alert-success alert-dismissible"><i class="fas fa-check-circle"></i> ' + json['success'] + ' <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>');
+				$('#qty'+product_id).html('<span class="updated_green">'+json['qty']+'</span>');
+			}
+			if (json['warning']) {
+				  $('#output-console').html('<div class="alert alert-danger alert-dismissible"><i class="fa fa-exclamation"></i> '+json['warning']+'<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>');
+			}
+		},			
+		error: function(xhr, ajaxOptions, thrownError) { alert(thrownError + "\r\n" + xhr.statusText + "\r\n" + xhr.responseText); }
+	 });
+}
+
+function saveProductOptionQuantity(product_id, product_option_value_id){
+  $('.alert-dismissible').remove();
+	var qty = $('#product_option_qty'+product_option_value_id).val();
+	$.ajax({
+		type: 'post',
+		url: 'index.php?route=extension/huntbee_psa/module/psa.update_option_quantity&user_token={{ user_token }}',
+		data: {product_id : product_id, product_option_value_id: product_option_value_id, value: qty},
+		dataType: 'json',
+		success: function(json) {
+			if (json['success']) {
+				$('#alert').prepend('<div class="alert alert-success alert-dismissible"><i class="fas fa-check-circle"></i> ' + json['success'] + ' <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>');
+				$('#qty'+product_id).html('<span class="updated_green">'+json['qty']+'</span>');
+
+				$('#option_qty'+product_option_value_id).html('<span class="updated_green">'+json['option_qty']+'</span>');
+			}
+			if (json['warning']) {
+				  $('#output-console').html('<div class="alert alert-danger alert-dismissible"><i class="fa fa-exclamation"></i> '+json['warning']+'<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>');
+			}
+		},			
+		error: function(xhr, ajaxOptions, thrownError) { alert(thrownError + "\r\n" + xhr.statusText + "\r\n" + xhr.responseText); }
+	 });
+}
+
+function saveProductStatus(product_id){
+  $('.alert-dismissible').remove();
+	var status = $('#product_status'+product_id).val();
+	$.ajax({
+		type: 'post',
+		url: 'index.php?route=extension/huntbee_psa/module/psa.update_status&user_token={{ user_token }}',
+		data: {product_id : product_id, value: status},
+		dataType: 'json',
+		success: function(json) {
+			if (json['success']) {
+				$('#alert').prepend('<div class="alert alert-success alert-dismissible"><i class="fas fa-check-circle"></i> ' + json['success'] + ' <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>');
+			}
+			if (json['warning']) {
+				  $('#output-console').html('<div class="alert alert-danger alert-dismissible"><i class="fa fa-exclamation"></i> '+json['warning']+'<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>');
+			}
+		},			
+		error: function(xhr, ajaxOptions, thrownError) { alert(thrownError + "\r\n" + xhr.statusText + "\r\n" + xhr.responseText); }
+	 });
+}
+
+function saveNotifyStatus(product_id){
+	if ($('#product_notify'+product_id).is(':checked')) {
+		var notify = 'checked';
+	}else{
+		var notify = 'unchecked';
+	}
+
+  $('.alert-dismissible').remove();
+	$.ajax({
+		type: 'post',
+		url: 'index.php?route=extension/huntbee_psa/module/psa.update_notify_status&user_token={{ user_token }}',
+		data: {product_id : product_id, notify: notify},
+		dataType: 'json',
+		success: function(json) {
+			if (json['success']) {
+				$('#alert').prepend('<div class="alert alert-success alert-dismissible"><i class="fas fa-check-circle"></i> ' + json['success'] + ' <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>');
+			}
+			if (json['warning']) {
+				  $('#output-console').html('<div class="alert alert-danger alert-dismissible"><i class="fa fa-exclamation"></i> '+json['warning']+'<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>');
+			}
+		},			
+		error: function(xhr, ajaxOptions, thrownError) { alert(thrownError + "\r\n" + xhr.statusText + "\r\n" + xhr.responseText); }
+	 });
+}
+
+function saveStockStatus(product_id){
+  $('.alert-dismissible').remove();
+	var stock_status_id = $('#product_stock_status'+product_id).val();
+	$.ajax({
+		type: 'post',
+		url: 'index.php?route=extension/huntbee_psa/module/psa.update_stock_status&user_token={{ user_token }}',
+		data: {product_id : product_id, stock_status_id: stock_status_id},
+		dataType: 'json',
+		success: function(json) {
+			if (json['success']) {
+				$('#alert').prepend('<div class="alert alert-success alert-dismissible"><i class="fas fa-check-circle"></i> ' + json['success'] + ' <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>');
+			}
+			if (json['warning']) {
+				  $('#output-console').html('<div class="alert alert-danger alert-dismissible"><i class="fa fa-exclamation"></i> '+json['warning']+'<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>');
+			}
+		},			
+		error: function(xhr, ajaxOptions, thrownError) { alert(thrownError + "\r\n" + xhr.statusText + "\r\n" + xhr.responseText); }
+	 });
+}
+
+//selective operation
+function deleteSelectedAlerts(){
+	$('#output-console').html('<center><div class="spinner-border text-primary" role="status"><span class="visually-hidden">Loading...</span></div></center>');
+	var selected_items = $('input[name="selected[]"]:checked').map(function(){
+        return this.value;
+    }).get();
+	
+	$.ajax({
+		  type: 'post',
+		  url: 'index.php?route=extension/huntbee_psa/module/psa.delete_selected&user_token={{ user_token }}',
+		  data: {selected : selected_items},
+		  dataType: 'json',
+		  success: function(json) {
+				if (json['success']) {
+					  $('#output-console').html('<div class="alert alert-success alert-dismissible">'+json['success']+'<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>');
+					  searchReport();
+				}
+				if (json['warning']) {
+					  $('#output-console').html('<div class="alert alert-danger alert-dismissible">'+json['warning']+'<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>');
+				}
+		  },			
+		  error: function(xhr, ajaxOptions, thrownError) { alert(thrownError + "\r\n" + xhr.statusText + "\r\n" + xhr.responseText); }
+	 });
+}
+
+function resetSelectedAlerts(){
+	$('#output-console').html('<center><div class="spinner-border text-primary" role="status"><span class="visually-hidden">Loading...</span></div></center>');
+	var selected_items = $('input[name="selected[]"]:checked').map(function(){
+        return this.value;
+    }).get();
+	
+	$.ajax({
+		  type: 'post',
+		  url: 'index.php?route=extension/huntbee_psa/module/psa.reset_selected&user_token={{ user_token }}',
+		  data: {selected : selected_items},
+		  dataType: 'json',
+		  success: function(json) {
+				if (json['success']) {
+					  $('#output-console').html('<div class="alert alert-success alert-dismissible">'+json['success']+'<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>');
+					  searchReport();
+				}
+				if (json['warning']) {
+					  $('#output-console').html('<div class="alert alert-danger alert-dismissible">'+json['warning']+'<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>');
+				}
+		  },			
+		  error: function(xhr, ajaxOptions, thrownError) { alert(thrownError + "\r\n" + xhr.statusText + "\r\n" + xhr.responseText); }
+	 });	
+}
+
+function emailSelected(){
+	$('#output-console').html('<center><div class="spinner-border text-primary" role="status"><span class="visually-hidden">Loading...</span></div></center>');
+	var selected_items = $('input[name="selected[]"]:checked').map(function(){
+        return this.value;
+    }).get();
+	if (selected_items.length < 1) {
+		$('#output-console').html('<div class="alert alert-danger alert-dismissible">{{ error_no_record_selected }}<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>');
+		return false;
+	}else{
+		$.ajax({
+			type: 'post',
+			url: '{{ store_url }}index.php?route=extension/huntbee_psa/module/psa.notify_selected&authkey={{ psa_authkey }}',
+			data: {selected : selected_items},
+			success: function(result) {
+				$('#output-console').html('<div class="alert alert-info alert-dismissible">'+result+'<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>');
+				searchReport();
+			},			
+			error: function(xhr, ajaxOptions, thrownError) { $('#output-console').html(''); alert(thrownError + "\r\n" + xhr.statusText + "\r\n" + xhr.responseText); }
+		});
+	}	
+}
+
+function notify(){
+	$('#output-console').html('<center><div class="spinner-border text-primary" role="status"><span class="visually-hidden">Loading...</span></div></center>');
+
+	$.ajax({
+		url: '{{ store_url }}index.php?route=extension/huntbee_psa/module/psa.notify&authkey={{ psa_authkey }}',
+		success: function(result) {
+			$('#output-console').html('<div class="alert alert-info alert-dismissible">'+result+'<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>');
+			searchReport();
+		},			
+		error: function(xhr, ajaxOptions, thrownError) { $('#output-console').html(''); alert(thrownError + "\r\n" + xhr.statusText + "\r\n" + xhr.responseText); }
+	});
+
+}
+
+//tools
+
+function delete_records(type){
+	$('#output-console').html('<center><div class="spinner-border text-primary" role="status"><span class="visually-hidden">Loading...</span></div></center>');
+	$.ajax({
+		url: 'index.php?route=extension/huntbee_psa/module/psa.delete_records&user_token={{ user_token }}&type='+type,
+		dataType: 'json',
+		success: function(json) {
+			if (json['success']) {
+				  $('#output-console').html('<div class="alert alert-success alert-dismissible"><i class="fa fa-check"></i> '+json['success']+'<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>');
+			}
+			if (json['warning']) {
+				  $('#output-console').html('<div class="alert alert-danger alert-dismissible"><i class="fa fa-exclamation"></i> '+json['warning']+'<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>');
+			}
+		},			
+		error: function(xhr, ajaxOptions, thrownError) { alert(thrownError + "\r\n" + xhr.statusText + "\r\n" + xhr.responseText); }
+	 });
+}
+
+function date_fix(){
+	$('#output-console').html('<center><div class="spinner-border text-primary" role="status"><span class="visually-hidden">Loading...</span></div></center>');
+	$.ajax({
+		url: 'index.php?route=extension/huntbee_psa/module/psa.notified_date_fix&user_token={{ user_token }}',
+		dataType: 'json',
+		success: function(json) {
+			if (json['success']) {
+				  $('#output-console').html('<div class="alert alert-success alert-dismissible"><i class="fa fa-check"></i> '+json['success']+'<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>');
+			}
+			if (json['warning']) {
+				  $('#output-console').html('<div class="alert alert-danger alert-dismissible"><i class="fa fa-exclamation"></i> '+json['warning']+'<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>');
+			}
+		},			
+		error: function(xhr, ajaxOptions, thrownError) { alert(thrownError + "\r\n" + xhr.statusText + "\r\n" + xhr.responseText); }
+	 });
+}
+
+//lookup
+$('#r_category_lookup').autocomplete({
+  'source': function (request, response) {
+        $.ajax({
+            url: 'index.php?route=catalog/category.autocomplete&user_token={{ user_token }}&filter_name=' + encodeURIComponent(request),
+            dataType: 'json',
+            success: function (json) {
+                json.unshift({
+                  category_id: 0,
+                  name: '--NONE--'
+                });
+                response($.map(json, function (item) {
+                    return {
+                        label: item['name'],
+                        value: item['category_id']
+                    }
+                }));
+            }
+        });
+    },
+    'select': function(item) {
+      $('#search_r_category_id').val(item['value']);
+      $('#r_category_lookup').val(item['label']);
+      searchProduct();
+    }
+});
+
+$('#r_manufacturer_lookup').autocomplete({
+  'source': function (request, response) {
+        $.ajax({
+            url: 'index.php?route=catalog/manufacturer.autocomplete&user_token={{ user_token }}&filter_name=' + encodeURIComponent(request),
+            dataType: 'json',
+            success: function (json) {
+                json.unshift({
+                    manufacturer_id: 0,
+                    name: '{{ text_none }}'
+                });
+
+                response($.map(json, function (item) {
+                    return {
+                        label: item['name'],
+                        value: item['manufacturer_id']
+                    }
+                }));
+            }
+        });
+    },
+    'select': function (item) {
+        $('#r_manufacturer_lookup').val(item['label']);
+        $('#search_r_manufacturer_id').val(item['value']);
+        searchProduct();
+    }
+});
+
+$('#d_category_lookup').autocomplete({
+  'source': function (request, response) {
+        $.ajax({
+            url: 'index.php?route=catalog/category.autocomplete&user_token={{ user_token }}&filter_name=' + encodeURIComponent(request),
+            dataType: 'json',
+            success: function (json) {
+                json.unshift({
+                  category_id: 0,
+                  name: '--NONE--'
+                });
+                response($.map(json, function (item) {
+                    return {
+                        label: item['name'],
+                        value: item['category_id']
+                    }
+                }));
+            }
+        });
+    },
+    'select': function(item) {
+      $('#search_d_category_id').val(item['value']);
+      $('#d_category_lookup').val(item['label']);
+      searchProduct();
+    }
+});
+
+$('#d_manufacturer_lookup').autocomplete({
+  'source': function (request, response) {
+        $.ajax({
+            url: 'index.php?route=catalog/manufacturer.autocomplete&user_token={{ user_token }}&filter_name=' + encodeURIComponent(request),
+            dataType: 'json',
+            success: function (json) {
+                json.unshift({
+                    manufacturer_id: 0,
+                    name: '{{ text_none }}'
+                });
+
+                response($.map(json, function (item) {
+                    return {
+                        label: item['name'],
+                        value: item['manufacturer_id']
+                    }
+                }));
+            }
+        });
+    },
+    'select': function (item) {
+        $('#d_manufacturer_lookup').val(item['label']);
+        $('#search_d_manufacturer_id').val(item['value']);
+        searchProduct();
+    }
+});
+
+$('#category_lookup').autocomplete({
+  'source': function (request, response) {
+        $.ajax({
+            url: 'index.php?route=catalog/category.autocomplete&user_token={{ user_token }}&filter_name=' + encodeURIComponent(request),
+            dataType: 'json',
+            success: function (json) {
+                json.unshift({
+                  category_id: 0,
+                  name: '--NONE--'
+                });
+                response($.map(json, function (item) {
+                    return {
+                        label: item['name'],
+                        value: item['category_id']
+                    }
+                }));
+            }
+        });
+    },
+    'select': function(item) {
+      $('#search_category_id').val(item['value']);
+      $('#category_lookup').val(item['label']);
+      searchProduct();
+    }
+});
+
+$('#manufacturer_lookup').autocomplete({
+  'source': function (request, response) {
+        $.ajax({
+            url: 'index.php?route=catalog/manufacturer.autocomplete&user_token={{ user_token }}&filter_name=' + encodeURIComponent(request),
+            dataType: 'json',
+            success: function (json) {
+                json.unshift({
+                    manufacturer_id: 0,
+                    name: '{{ text_none }}'
+                });
+
+                response($.map(json, function (item) {
+                    return {
+                        label: item['name'],
+                        value: item['manufacturer_id']
+                    }
+                }));
+            }
+        });
+    },
+    'select': function (item) {
+        $('#manufacturer_lookup').val(item['label']);
+        $('#search_manufacturer_id').val(item['value']);
+        searchProduct();
+    }
+});
+</script>
+{{ footer }}

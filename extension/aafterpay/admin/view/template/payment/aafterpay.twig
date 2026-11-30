@@ -1,0 +1,101 @@
+{{ header }}{{ column_left }}
+<div id="content">
+    <div class="page-header">
+        <div class="container-fluid">
+            <div class="float-end">
+                <button type="submit" form="form-payment" data-bs-toggle="tooltip" title="{{ button_save }}" class="btn btn-primary"><i class="fa-solid fa-save"></i></button>
+                <a href="{{ back }}" data-bs-toggle="tooltip" title="{{ button_back }}" class="btn btn-light"><i class="fa-solid fa-reply"></i></a></div>
+            <h1>{{ heading_title }}</h1>
+            <ol class="breadcrumb">
+                {% for breadcrumb in breadcrumbs %}
+                    <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+                {% endfor %}
+            </ol>
+        </div>
+    </div>
+    <div class="container-fluid">
+        <div class="card">
+            <div class="card-header"><i class="fa-solid fa-pencil"></i> {{ text_edit }}</div>
+            <div class="card-body">
+                <form id="form-payment" action="{{ save }}" method="post" data-oc-toggle="ajax">
+                    <div class="row mb-3">
+                      <label class="col-sm-2 col-form-label" for="input-status">{{ entry_mode }}</label>
+                      <div class="col-sm-10">
+                        <select name="payment_aafterpay_mode" id="input-mode" class="form-control">
+                          {% if payment_aafterpay_mode %}
+                          <option value="1" selected="selected">{{ entry_mode_live }}</option>
+                          <option value="0">{{ entry_mode_sandbox }}</option>
+                          {% else %}
+                          <option value="1">{{ entry_mode_live }}</option>
+                          <option value="0" selected="selected">{{ entry_mode_sandbox }}</option>
+                          {% endif %}
+                        </select>
+                      </div>
+                    </div>
+                    <div class="row mb-3">
+                      <label class="col-sm-2 col-form-label" for="input-merchant-id">{{ entry_merchant_id }}</label>
+                      <div class="col-sm-10">
+                        <input type="text" name="payment_aafterpay_merchant_id" value="{{ payment_aafterpay_merchant_id }}" placeholder="{{ entry_merchant_id }}" id="input-merchant-id" class="form-control" />
+                      </div>
+                    </div>
+                    <div class="row mb-3">
+                      <label class="col-sm-2 col-form-label" for="input-secret-key">{{ entry_secret_key }}</label>
+                      <div class="col-sm-10">
+                        <input type="text" name="payment_aafterpay_secret_key" value="{{ payment_aafterpay_secret_key }}" placeholder="{{ entry_secret_key }}" id="input-secret-key" class="form-control" />
+                      </div>
+                    </div>
+                    <div class="row mb-3">
+                      <label class="col-sm-2 col-form-label" for="input-order-status">{{ entry_order_status }}</label>
+                      <div class="col-sm-10">
+                        <select name="payment_aafterpay_order_status_id" id="input-order-status" class="form-control">
+                          {% for order_status in order_statuses %}
+                          {% if order_status.order_status_id == payment_aafterpay_order_status_id %}
+                          <option value="{{ order_status.order_status_id }}" selected="selected">{{ order_status.name }}</option>
+                          {% else %}
+                          <option value="{{ order_status.order_status_id }}">{{ order_status.name }}</option>
+                          {% endif %}
+                          {% endfor %}
+                        </select>
+                      </div>
+                    </div>
+                    <div class="row mb-3">
+                      <label class="col-sm-2 col-form-label" for="input-geo-zone">{{ entry_geo_zone }}</label>
+                      <div class="col-sm-10">
+                        <select name="payment_aafterpay_geo_zone_id" id="input-geo-zone" class="form-control">
+                          <option value="0">{{ text_all_zones }}</option>
+                          {% for geo_zones in geo_zone %}
+                          {% if geo_zone.geo_zone_id == payment_aafterpay_geo_zone_id %}
+                          <option value="{{ geo_zone.geo_zone_id }}" selected="selected">{{ geo_zone.name }}</option>
+                          {% else %}
+                          <option value="{{ geo_zone.geo_zone_id }}">{{ geo_zone.name }}</option>
+                          {% endif %}
+                          {% endfor %}
+                        </select>
+                      </div>
+                    </div>
+                    <div class="row mb-3">
+                      <label class="col-sm-2 col-form-label" for="input-status">{{ entry_status }}</label>
+                      <div class="col-sm-10">
+                        <select name="payment_aafterpay_status" id="input-status" class="form-control">
+                          {% if payment_aafterpay_status %}
+                          <option value="1" selected="selected">{{ text_enabled }}</option>
+                          <option value="0">{{ text_disabled }}</option>
+                          {% else %}
+                          <option value="1">{{ text_enabled }}</option>
+                          <option value="0" selected="selected">{{ text_disabled }}</option>
+                          {% endif %}
+                        </select>
+                      </div>
+                    </div>
+                    <div class="row mb-3">
+                      <label class="col-sm-2 col-form-label" for="input-sort-order">{{ entry_sort_order }}</label>
+                      <div class="col-sm-10">
+                        <input type="text" name="payment_aafterpay_sort_order" value="{{ payment_aafterpay_sort_order }}" placeholder="{{ entry_sort_order }}" id="input-sort-order" class="form-control" />
+                      </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{{ footer }}

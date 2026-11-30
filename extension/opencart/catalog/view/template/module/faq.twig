@@ -1,0 +1,72 @@
+<style>
+
+</style>
+
+<div class="mt-5" id="faq-accordion">
+    {% if faqs %}
+  {% set outer_id = 'faq-main-accordion' %}
+
+  <div class="accordion" id="{{ outer_id }}">
+    {% for main in faqs %}
+      {% set main_id = 'faq-main-' ~ loop.index %}
+
+      <div class="accordion-item mb-1">
+        <h4 class="accordion-header " id="{{ main_id }}-heading">
+          <button
+            class="accordion-button fw-bold  btn-primary  text-light {{ loop.first ? '' : 'collapsed' }}"
+            type="button"
+            data-bs-toggle="collapse"
+            data-bs-target="#{{ main_id }}-collapse"
+            aria-expanded="{{ loop.first ? 'true' : 'false' }}"
+            aria-controls="{{ main_id }}-collapse">
+            <span class="text-capitalize p-2">{{ main.title }}</span>
+          </button>
+        </h2>
+
+        <div
+          id="{{ main_id }}-collapse"
+          class="accordion-collapse collapse {{ loop.first ? 'show' : '' }}"
+          aria-labelledby="{{ main_id }}-heading"
+          data-bs-parent="#{{ outer_id }}">
+          <div class="accordion-body p-0">
+
+            {# inner accordion stays the same (questions) #}
+            {% set inner_id = main_id ~ '-questions' %}
+            <div class="accordion" id="{{ inner_id }}">
+              {% for item in (main.items ?? []) %}
+                {% if item.question %}
+                  {% set q_id = main_id ~ '-q-' ~ loop.index %}
+                  <div class="accordion-item">
+                    <h4 class="accordion-header" id="{{ q_id }}-heading">
+                      <button class="accordion-button {{ loop.first ? '' : 'collapsed' }} faq-question-btn"
+                              type="button"
+                              data-bs-toggle="collapse"
+                              data-bs-target="#{{ q_id }}-collapse"
+                              aria-expanded="false"
+                              aria-controls="{{ q_id }}-collapse">
+                        <span class="faq-icon"></span>
+                        <p class="ms-2 fw-bol p-0 m-0 text-dark">{{ item.question }}</p>
+                      </button>
+                    </h4>
+
+                    <div id="{{ q_id }}-collapse"
+                         class="accordion-collapse collapse {{ loop.first ? 'show' : '' }}"
+                         aria-labelledby="{{ q_id }}-heading"
+                         data-bs-parent="#{{ inner_id }}">
+                      <div class="accordion-body">
+                        {{ item.answer }}
+                      </div>
+                    </div>
+                  </div>
+                {% endif %}
+              {% endfor %}
+            </div>
+
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+{% endif %}
+</div>
+

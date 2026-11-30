@@ -1,0 +1,159 @@
+{% if (month_rows) %} 
+<div class="row mb-3" style="min-height: 600px;">
+    <div class="col-sm-8">
+        <div id="chart_line" style="height:500px; padding: 20px;"></div>
+    </div>
+
+    <div class="col-sm-4">
+        <div id="chart_pie" style="height:500px; padding: 20px;"></div>
+    </div>
+</div>
+
+<div class="row mb-3" style="min-height: 600px;">
+    <div class="col-sm-6">
+        <div id="chart_brand" style="height:500px; padding: 20px;"></div>
+    </div>
+
+    <div class="col-sm-6">
+        <div id="chart_category" style="height:500px; padding: 20px;"></div>
+    </div>
+</div>
+
+<div class="row mb-3" style="min-height: 700px;">
+    <div class="col-sm-12">
+        <div id="chart_product" style="height:600px; padding: 20px;"></div>
+    </div>
+</div>
+{% else %} 
+    <div class="alert alert-info">{{ text_data_insufficient }}</div>
+{% endif %} 
+{% if (month_rows) %} 
+    <script type="text/javascript">
+        google.charts.load('current', {'packages':['line']});
+        google.charts.setOnLoadCallback(drawChart);
+
+        function drawChart() {
+
+        var data = new google.visualization.DataTable();
+        data.addColumn('string', 'Month');
+        {% for year in year_range %} 
+            data.addColumn('number', '{{ year }}');
+        {% endfor %} 
+
+        data.addRows([
+            {% for row in month_rows %} 
+                {{ row }},
+            {% endfor %}  
+        ]);
+
+        var options = {
+        chart: {
+            title: '{{ text_chart_title_total_alerts }}',
+            subtitle: '{{ text_chart_subtitle_total_alerts }}'
+        },
+        height: 500
+        };
+
+        var chart = new google.charts.Line(document.getElementById('chart_line'));
+
+        chart.draw(data, google.charts.Line.convertOptions(options));
+        }
+    </script> 
+{% endif %} 
+
+{% if (pie_data) %} 
+    <script type="text/javascript">
+    google.charts.load("current", {packages:["corechart"]});
+    google.charts.setOnLoadCallback(drawTypesDonut);
+
+    function drawTypesDonut() {
+        var data = google.visualization.arrayToDataTable({{ pie_data }});
+
+        var options = {
+            title: '{{ text_chart_title_notification_stats }}',
+            pieHole: 0.4,
+            //is3D: true, 
+            legend: { position: 'bottom' },
+            colors: ['#75a74d', '#f44336'],
+            width: '100%', 
+            height: '100%'
+        };
+
+        var chart = new google.visualization.PieChart(document.getElementById('chart_pie'));
+        chart.draw(data, options);
+    }
+    </script>
+{% endif %} 
+
+{% if (brand_data) %} 
+    <script type="text/javascript">
+        google.charts.load('current', {'packages':['bar']});
+        google.charts.setOnLoadCallback(drawBrandChart);
+
+        function drawBrandChart() {
+            var data = google.visualization.arrayToDataTable({{ brand_data }});
+
+            var options = {
+                legend: { position: 'none' },
+                chart: {
+                    title: '{{ text_chart_title_brand_demands }}',
+                    subtitle: '{{ text_chart_subtitle_brand_demands }}' },
+                width: '100%', 
+                height: 500,
+                colors:['#00bcd4']
+            };
+
+            var chart = new google.charts.Bar(document.getElementById('chart_brand'));
+            chart.draw(data, google.charts.Bar.convertOptions(options));
+        }
+    </script>
+{% endif %} 
+
+{% if (category_data) %} 
+    <script type="text/javascript">
+        google.charts.load('current', {'packages':['bar']});
+        google.charts.setOnLoadCallback(drawCategoryChart);
+
+        function drawCategoryChart() {
+            var data = google.visualization.arrayToDataTable({{ category_data }});
+
+            var options = {
+                legend: { position: 'none' },
+                chart: {
+                    title: '{{ text_chart_title_category_demands }}',
+                    subtitle: '{{ text_chart_subtitle_category_demands }}' },
+                width: '100%', 
+                height: 500,
+                colors:['#ff9800']
+            };
+
+            var chart = new google.charts.Bar(document.getElementById('chart_category'));
+            chart.draw(data, google.charts.Bar.convertOptions(options));
+        }
+    </script>
+{% endif %} 
+
+{% if (product_data) %} 
+    <script type="text/javascript">
+        google.charts.load('current', {'packages':['bar']});
+        google.charts.setOnLoadCallback(drawProductChart);
+
+        function drawProductChart() {
+            var data = google.visualization.arrayToDataTable({{ product_data }});
+
+            var options = {
+                legend: { position: 'none' },
+                chart: {
+                    title: '{{ text_chart_title_product_demands }}',
+                    subtitle: '{{ text_chart_subtitle_product_demands }}' },
+                width: '100%', 
+                height: 500,
+                bars: 'horizontal',
+                colors:['#4caf50']
+            };
+
+            var chart = new google.charts.Bar(document.getElementById('chart_product'));
+            chart.draw(data, google.charts.Bar.convertOptions(options));
+        }
+    </script>
+{% endif %}

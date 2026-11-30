@@ -1,0 +1,114 @@
+<div id="send_pres_main" class="col-12 product-special-option rounded bg-white mt-3 mb-3 d-none">
+    <div class="product-special-option-title fw-bold d-flex justify-content-between align-items-center">
+        <span> Prescription Required </span>
+         <span id="send_pres_main_exit" type="button" class="fw-bold text-white" onclick="document.getElementById('e-script-box').classList.add('d-none')"><i class='fa fa-arrow-left'></i> GO BACK</span>   
+    </div>
+    <div class="product-special-option-details cdarkgray">
+        <p class='px-2 fw-bold'> If you are sending us a prescription: Please select the "I will be mailing the script(s)" option below, then write your order number on the back of the envelope.</p>
+        <p class='px-2'>If {{ config_name }} already has your script(s) on file, select the "My script(s) are on file" option below. </p>
+
+        <div class='row col-12'>
+            <div id="script_detail_row" class='col-12'>
+                <select name="script_detail" id="script_detail" class="form-select fw-bold">
+                    <option value="" disabled="" selected="">Please select an option</option>
+                    <option value="T">Enter your E-script token number</option>
+                    <option value="M">I will be mailing the script(s)</option>
+                    <option value="F">My script(s) are on file</option>
+                    <option value="C">I'm emailing a copy of the prescription to <b> {{ config_email }}</b></option>
+                </select>
+                <div id="error-script-detail" class="invalid-feedback"></div>
+            </div>
+            <div class='col-6'>
+                <select name="script_action" id="script_action" class="d-none form-select">
+                    <option value="" disabled="" selected="">Please select an option</option>
+                    <option value="R">Return my Repeat Scripts</option>
+                    <option value="K">Keep Script on File</option>
+                </select>
+                <div id="error-script-action" class="invalid-feedback"></div>
+            </div>
+        </div>
+    
+    </div>
+</div>
+<div id="prescription_instruction" class='product-special-option col-sm-12 rounded bg-white mt-3 mb-3 d-none'>
+    <div class="product-special-option-title fw-bold d-flex justify-content-between align-items-center">
+        <span> Instructions for Prescription Medication </span>
+        <span id="instruction_med_exit" type="button" class="fw-bold text-white" onclick="document.getElementById('e-script-box').classList.add('d-none')"><i class='fa fa-arrow-left'></i> GO BACK</span>   
+    </div>
+    
+    <div class="product-special-option-details cdarkgray">
+        <p class='px-2'>
+            This item cannot be posted until your script is received and processed by our Pharmacist.
+            A valid Australian prescription is required to purchase this item.
+            </p>
+
+            <p class="px-2 fw-bold cdarkblue">
+            Mail your current script safely and confidentially to:<br>
+            {{ config_name }}<br>
+            {{ config_prescription_address }} <br/>
+            E-Script:  Send your E-Script token to {{ config_prescription_email }} 
+            </p>
+
+            <p class="px-2 fw-bold">
+            NB: Don't forget to indicate if you would like us to keep your script on file
+            for easy, no-fuss refilling of subsequent scripts.
+            </p>
+
+    </div>
+</div>
+<script>
+$(document).on('change', 'select[name^="script_detail"]', function () {
+    if(this.value == "T"){
+        $("#script_action").addClass("d-none");
+        $('#send_pres_main').addClass('d-none');
+        $('#e-script-box').removeClass('d-none');
+        $('#div-cart').removeClass('d-none');
+    } else if(this.value == "F"){
+        $("#script_action").addClass("d-none");
+        $('#e-script-box').addClass('d-none');
+        $('#div-cart').removeClass('d-none');
+    } else if(this.value == "M"){
+        $('#script_detail_row').removeClass('col-12').addClass('col-6');
+        $("#script_action").removeClass("d-none");
+    } else if (this.value == "C"){
+        $('#send_pres_main').addClass('d-none');
+        $("#prescription_instruction").removeClass("d-none");
+        $('#div-cart').removeClass('d-none');
+    } else {
+        $("#script_action").addClass("d-none");
+    }
+});
+
+$(document).on('change', 'select[name^="script_action"]', function () {
+
+    if(this.value == "R"){
+        $('#send_pres_main').addClass('d-none');
+        $("#prescription_instruction").removeClass("d-none");
+        $('#div-cart').removeClass('d-none');
+    } else if (this.value == "K"){
+        $('#send_pres_main').addClass('d-none');
+        $("#prescription_instruction").removeClass("d-none");
+        $('#div-cart').removeClass('d-none');
+    } 
+});
+
+
+$(document).on('click', '#send_pres_main_exit', function (){
+    $('#input-patient-profile').prop('selectedIndex', 0).trigger('change');
+    $('#send_pres_main').addClass('d-none');
+    $('#patient_profile').removeClass('d-none');
+    $('#script_detail').prop('selectedIndex', 0).trigger('change');
+    $('#script_action').prop('selectedIndex', 0).trigger('change');
+    $('#div-cart').addClass('d-none');
+});
+
+$(document).on('click', '#instruction_med_exit', function (){
+    $('#send_pres_main').removeClass('d-none');
+    $('#prescription_instruction').addClass('d-none');
+    $('#script_detail').prop('selectedIndex', 0).trigger('change');
+    $('#script_action').prop('selectedIndex', 0).trigger('change');
+    $('#div-cart').addClass('d-none');
+});
+
+
+</script>

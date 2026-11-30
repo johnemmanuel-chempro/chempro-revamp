@@ -1,0 +1,92 @@
+<style>
+  .border-primary { border-color: #035090 !important; }
+  .review-swiper { width: 100%; }
+  .review-swiper .swiper-slide { height: auto; }
+
+  .review-swiper .swiper-button-next {
+    right: 0px !important;
+  }
+
+  .review-swiper .swiper-button-prev {
+    left: 0px !important;
+  }
+
+  .review-text {
+    word-break: break-word;
+    overflow-wrap: break-word;
+    white-space: normal;
+  }
+
+</style>
+
+{% if reviews %}
+  <div class="row">
+    <div class="col-12 col-lg-3 col-md-12">
+      <div class="text-center h-75 rounded-3 p-3 d-flex justify-content-center align-items-center">
+        <div>
+          <p class="mb-0">{{ text_write_description }}</p>
+          <button class="btn btn-primary mt-4" id="button-write-review">WRITE A REVIEW</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-12 col-lg-9 col-md-12">
+      {# ONE swiper only #}
+      <div class="swiper review-swiper">
+        <div class="swiper-wrapper">
+          {% for review in reviews %}
+            <div class="swiper-slide">
+              <div class="border border-2 border-light rounded-3 p-2 position-relative pb-5 review-content">
+                <div class="p-2 ">
+                  
+                  <div class="d-flex align-items-center gap-2">
+                    <i class="fa-solid fa-user fa-lg fs-1 me-2"></i>
+                    <div>
+                      <div class="rating">
+                        {% for i in 1..5 %}
+                          {% if review.rating < i %}
+                            <span class="fa-stack"><i class="fa-regular fa-star fa-stack-1x"></i></span>
+                          {% else %}
+                            <span class="fa-stack"><i class="fa-solid fa-star fa-stack-1x"></i><i class="fa-regular fa-star fa-stack-1x"></i></span>
+                          {% endif %}
+                        {% endfor %}
+                      </div>
+      
+                      <p class="mb-0 author"><strong>{{ review.author }}</strong></p>
+                    </div>
+                  </div>
+
+                  <p class="mb-0 mt-2 text-muted review-text">
+                    {% if review.text|length > 200 %}
+                      {{ review.text|slice(0, 200) }}...
+                    {% else %}
+                      {{ review.text }}
+                    {% endif %}
+                  </p>
+  
+                </div>
+                <p class="mb-0 position-absolute bottom-0 start-0 ms-3 mb-2"><small>Posted on {{ review.date_added }}</small></p>
+
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+
+        {# controls (scoped under this swiper) #}
+        <div class="swiper-button-next"></div>
+        <div class="swiper-button-prev"></div>
+        
+      </div>
+
+      <div class="text-end">{{ pagination }}</div>
+    </div>
+  </div>
+{% else %}
+  <div class="text-center rounded-3 p-5 d-flex justify-content-center align-items-center">
+    <div>
+      <p class="mb-0 ms-2 fw-bold fs-5">{{ text_no_results }}</p>
+      <p class="mb-0 ms-2">{{ text_no_results_description }}</p>
+      <button class="btn btn-primary mt-4" id="button-write-review">WRITE A REVIEW</button>
+    </div>
+  </div>
+{% endif %}

@@ -1,0 +1,47 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
+<meta name="viewport" content="width=device-width"/>
+<title>{email_subject}</title>
+<style type="text/css">
+#outlook a{padding:0;}body{width:100%!important;min-width:100%;-webkit-text-size-adjust:100%;-ms-text-size-adjust:100%;margin:0;padding:0;}img{outline:none;text-decoration:none;-ms-interpolation-mode:bicubic;max-width:100%;height:auto;}table{border-spacing:0;border-collapse:collapse;}td{word-break:normal;border-collapse:collapse!important;}table,tr,td{padding:0;vertical-align:top;}body,table.body,h1,h2,h3,h4,h5,h6,p,td{font-family:Helvetica,Arial,sans-serif;font-weight:normal;margin:0;line-height:1.3;}body,table.body,p,td{font-size:14px;line-height:23px;color:#444444;}p{margin-bottom:10px;}a{text-decoration:none;color:#{color2};}
+@media only screen and (max-width: 620px){table[class="container"]{width:95%!important;}td[class="content-cell"]{padding:10px!important;}}
+</style>
+</head>
+<body style="margin:0;padding:0;background-color:#{color1};">
+<table class="body" width="100%" bgcolor="#{color1}" border="0" cellpadding="0" cellspacing="0" style="background-color:#{color1};">
+<tbody>
+<tr>
+<td align="center" valign="top" style="padding:40px 10px;">
+<table class="container" width="100%" border="0" cellpadding="0" cellspacing="0" style="max-width:{width}px;background-color:#{color4};border-radius:8px 8px 6px 6px;">
+<tbody>
+<tr>
+<td align="center" bgcolor="#{color2}" style="background-color:#{color2};padding:40px 15px;border-radius:6px 6px 0 0;text-align:center;">
+<a href="{store_url}" style="text-decoration:none;"><img src="{logo}" alt="{store_name}" style="display:inline-block;max-width:100%;height:auto;border:0;" /></a>
+</td>
+</tr>
+<tr>
+<td class="content-cell" style="padding:10px 15px;font-family:Helvetica,Arial,sans-serif;font-size:14px;line-height:23px;color:#444444;">
+{content}
+</td>
+</tr>
+<tr>
+<td style="padding:20px 15px 10px 15px;font-family:Helvetica,Arial,sans-serif;font-size:14px;line-height:22px;color:#444444;">
+<p style="margin:0 0 10px 0;">Sincerely,</p>
+<p style="margin:0;">{store_name}</p>
+</td>
+</tr>
+<tr>
+<td class="footer" bgcolor="#e9e9e9" style="background-color:#e9e9e9;padding:10px 15px;border-radius:0 0 6px 6px;font-family:Helvetica,Arial,sans-serif;font-size:12px;line-height:1.4;color:#444444;text-align:center;">
+<p style="margin:10px 0;">{store_url}</p>
+</td>
+</tr>
+</tbody>
+</table>
+</td>
+</tr>
+</tbody>
+</table>
+</body>
+</html>

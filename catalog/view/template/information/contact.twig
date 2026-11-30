@@ -1,0 +1,203 @@
+{{ header }}
+<div class="relative">
+  {{ content_top }}
+  <div class="banner-breadcrumb">
+    <div class="container">
+      <ul class="breadcrumb"> {% for breadcrumb in breadcrumbs %} <li class="breadcrumb-item">
+          <a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a>
+        </li> {% endfor %} </ul>
+    </div>
+  </div>
+</div>
+<div id="information-contact" class="container pt-5 pb-5">
+  <div class="row">{{ column_left }}
+    <div id="content" class="col">
+    <h1 class="cdarkblue">Need to Contact Pharmacy Direct?</h1>
+      <div class="row">
+        <div class="col-lg-3 col-md-6 col-sm-6 col-12 mb-3">
+          <div class="contact-padding d-flex flex-column h-100">
+            <div class="icon">
+              <img src="./catalog/view/image/mail.png" width="60" height="60" alt="">
+            </div>
+            <div class="details d-flex flex-column flex-grow-1">
+              <h3>Email Us</h3>
+              <span>Email our pharmacy support team and we’ll respond as soon as possible.</span>
+              <br>
+              <a class="btn btn-primary btn-contact-us mt-auto px-1" href="mailto:pharmacy@pharmacydirect.com.au">Send an Email</a>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-3 col-md-6 col-sm-6 col-12 mb-3">
+          <div class="contact-padding d-flex flex-column h-100">
+            <div class="icon">
+              <img src="./catalog/view/image/chat.png" width="60" height="60" alt="">
+            </div>
+            <div class="details d-flex flex-column flex-grow-1">
+              <h3>Chat Now</h3>
+              <span>Our customer care team is ready to help you—Start a conversation now.</span>
+              <br>
+              <span>Mon - Fri: 8:30 am - 4:00 pm AEST</span>
+              <br>
+              <a class="btn btn-primary btn-contact-us mt-auto px-0" onclick="LC_API.open_chat_window();return false">Click here to chat</a>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-3 col-md-6 col-sm-6 col-12 mb-3">
+          <div class="contact-padding d-flex flex-column h-100">
+            <div class="icon">
+              <img src="./catalog/view/image/text.png" width="60" height="60" alt="">
+            </div>
+            <div class="details d-flex flex-column flex-grow-1">
+              <h3>Text Anytime</h3>
+              <span>Shoot us a text—We'll get back to you as soon as we can.</span>
+              <br>
+              <span>Australian numbers only</span>
+              <br>
+              <a class="btn btn-primary btn-contact-us mt-auto px-1" href="tel:0483910101">0483 910 101</a>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-3 col-md-6 col-sm-6 col-12 mb-3">
+          <div class="contact-padding d-flex flex-column h-100">
+            <div class="icon">
+              <img src="./catalog/view/image/call.png" width="60" height="60" alt="">
+            </div>
+            <div class="details d-flex flex-column flex-grow-1">
+              <h3>Call Us</h3>
+              <span>We're just a phone call away—Dial us today, we'll be here to assist.</span>
+              <br>
+              <span>Mon - Fri: 8:30 am - 4:00 pm AEST</span>
+              <br>
+              <a class="btn btn-primary btn-contact-us mt-auto px-1" href="tel:1300934785">Talk to Us</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="bg-white pt-5 pb-5">
+  <div class="container">
+    <div class="row">
+      <h2 class="cdarkblue pb-3 fw-bold">Frequently Asked Questions</h2>
+      <div class="contact-us-faq">
+        <div class="title">
+          <h4 class="mb-0">Looking for help? You might find the answer to your question here.</h4>
+        </div>
+        <div class="accordion accordion-flush" id="accordion-contact-faqs">
+          <div class="accordion-item rounded-3 border-0 mb-0">
+            <h2 class="accordion-header">
+              <button class="accordion-button border-bottom collapsed fw-semibold" type="button" data-bs-toggle="collapse" data-bs-target="#flush-collapseOne" aria-expanded="false" aria-controls="flush-collapseOne">Why did I receive an email saying an item is out-of-stock, but on your website it shows In-Stock when I ordered it? </button>
+            </h2>
+            <div id="flush-collapseOne" class="accordion-collapse collapse" data-bs-parent="#accordionFlushExample">
+              <div class="accordion-body">We apologise for the confusion! Because our items move quickly, another order may have been finalised just moments before yours during the processing window. When this happens, we send a notification with an estimated timeframe for when we expect the product back in stock. If that timeframe doesn't work for you, we also offer to substitute the product for another size/item/etc., or provide a full refund. Feel free to contact us by email<a href="mailto:pharmacy@pharmacydirect.com.au">pharmacy@pharmacydirect.com.au)</a> or on <a href="tel:1300934785">1300 934 785</a> so we can find the solution that is best for you.</div>
+            </div>
+          </div>
+          <div class="accordion-item rounded-3 border-0 mb-0">
+            <h2 class="accordion-header">
+              <button class="accordion-button border-bottom collapsed fw-semibold" type="button" data-bs-toggle="collapse" data-bs-target="#flush-collapseOneOne" aria-expanded="false" aria-controls="flush-collapseOneOne">Why does a medical cannabis product show as available but become unavailable after ordering?</button>
+            </h2>
+            <div id="flush-collapseOneOne" class="accordion-collapse collapse" data-bs-parent="#accordionFlushExample">
+              <div class="accordion-body">Due to the sensitive storage requirements for medical cannabis, we manage our inventory in close coordination with our partner suppliers. This ensures that every product is kept in optimal conditions before it reaches you. Because of this necessary process, an item may occasionally become unavailable if the remaining stock is claimed by orders that were finalised just ahead of yours. In these cases, we send an email with an estimated timeframe of the product’s availability. We also offer a suitable substitute or a full refund. </div>
+            </div>
+          </div>
+          <div class="accordion-item rounded-3 border-0 mb-0">
+            <h2 class="accordion-header">
+              <button class="accordion-button border-bottom collapsed fw-semibold" type="button" data-bs-toggle="collapse" data-bs-target="#flush-collapseTwo" aria-expanded="false" aria-controls="flush-collapseTwo"> Do you offer free delivery? </button>
+            </h2>
+            <div id="flush-collapseTwo" class="accordion-collapse collapse" data-bs-parent="#accordionFlushExample">
+              <div class="accordion-body">You can get a FREE standard postage when you order over $99, with a weight limit of 3-5kgs*. <br/>
+                *Medical Cannabis orders are not eligible for free delivery. It has a flat rate of $15 for Premium Express Freight, with a maximum weight of 5kg. 
+            </div>
+            </div>
+          </div>
+          <div class="accordion-item rounded-3 border-0 mb-0">
+            <h2 class="accordion-header">
+              <button class="accordion-button border-bottom collapsed fw-semibold" type="button" data-bs-toggle="collapse" data-bs-target="#flush-collapseThree" aria-expanded="false" aria-controls="flush-collapseThree">I was wondering if my order has been shipped already.  </button>
+            </h2>
+            <div id="flush-collapseThree" class="accordion-collapse collapse" data-bs-parent="#accordionFlushExample">
+              <div class="accordion-body">Once your order has been dispatched, you will receive an automated email with tracking details. To ensure you receive these updates, please verify that your email address is correct at the time of purchase. You can update your contact information at any time via the My Account section of our website. </div>
+            </div>
+          </div>
+          <div class="accordion-item rounded-3 border-0 mb-0">
+            <h2 class="accordion-header">
+              <button class="accordion-button border-bottom collapsed fw-semibold" type="button" data-bs-toggle="collapse" data-bs-target="#flush-collapseFour" aria-expanded="false" aria-controls="flush-collapseFour"> How to order scripts online? </button>
+            </h2>
+            <div id="flush-collapseFour" class="accordion-collapse collapse" data-bs-parent="#accordion-contact-faqs">
+              <div class="accordion-body">
+                <p>To order scripts online, search for your prescription in the search box. From the product page, select your patient profile (required), then select from the following options to provide your prescription:</p>
+                <ul class="unstyled">
+                  <li>Mail your script to the address provided below, with your order number written on the envelope. You can choose to have your script returned to you or securely kept on file for future orders.<br/>
+                  <strong><span>Pharmacy Direct</span></strong><br/>
+                  <strong><span>Reply Paid 87026 MOLENDINAR, 4214</span></strong></li>
+                  <li>Enter your e-script token number</li>
+                  <li>Use a script already on file</li>
+                  <li>Email a copy of your prescription to Pharmacy Direct. Your order will be posted once the prescription has been reviewed and processed by our pharmacist.</li>
+                </ul>
+              
+              </div>
+            </div>
+          </div>
+          <div class="accordion-item rounded-3 border-0 mb-0">
+            <h2 class="accordion-header">
+              <button class="accordion-button border-bottom collapsed fw-semibold" type="button" data-bs-toggle="collapse" data-bs-target="#flush-collapseFive" aria-expanded="false" aria-controls="flush-collapseFive">Can I still change my order after confirming?</button>
+            </h2>
+            <div id="flush-collapseFive" class="accordion-collapse collapse" data-bs-parent="#accordion-contact-faqs">
+              <div class="accordion-body">You can still request changes to your order after receiving your order placement email (Subject line: Your order # has been received!). After payment confirmation or the sending of any subsequent emails, your order is finalised and cannot be changed.</div>
+            </div>
+          </div>
+          <div class="pt-5 text-center">
+            <a href="{{ view_all_faqs }}" class="btn btn-primary">View All FAQs</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="container">
+  <div>
+    <div>
+      <div class="row pt-5">
+        <div class="col-sm-6 col-12">
+          <form id="form-contact" action="{{ send }}" method="post" data-oc-toggle="ajax">
+            <fieldset>
+              <legend class="cdarkblue">Send us a message</legend>
+              <div class="row mb-3 required">
+                <div class="col-sm-12">
+                  <input type="text" name="name" value="{{ name }}" placeholder="{{ entry_name }}" id="input-name" class="form-control" />
+                  <div id="error-name" class="invalid-feedback"></div>
+                </div>
+              </div>
+              <div class="row mb-3 required">
+                <div class="col-sm-12">
+                  <input type="text" name="email" value="{{ email }}" placeholder="{{ entry_email }}" id="input-email" class="form-control" />
+                  <div id="error-email" class="invalid-feedback"></div>
+                </div>
+              </div>
+              <div class="row mb-3 required">
+                <div class="col-sm-12">
+                  <textarea name="enquiry" rows="10" id="input-enquiry" placeholder="{{ entry_enquiry }}" class="form-control"></textarea>
+                  <div id="error-enquiry" class="invalid-feedback"></div>
+                </div>
+              </div>
+              {{ captcha }}
+            </fieldset>
+            <div class="row">
+              <div class="col-sm-12 text-end">
+                <button type="submit" class="btn btn-primary">{{ button_submit }}</button>
+              </div>
+            </div>
+          </form>
+        </div>
+        <div class="col-sm-6 col-12 mt-3 mt-md-0">
+          <div class="pd-map">
+            <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3523.621289978141!2d153.3759289763465!3d-27.974882238421188!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x6b911b1756089b2b%3A0xd1b1fbce0d9248b7!2sPharmacy%20Direct!5e0!3m2!1sen!2sph!4v1768472997780!5m2!1sen!2sph" width="100%" height="450" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Map showing Pharmacy Direct store location"></iframe>
+          </div>
+        </div>
+      </div>
+      {{ content_bottom }}
+    </div>
+    {{ column_right }}
+  </div>
+</div>
+{{ footer }}

@@ -1,0 +1,91 @@
+<div>
+    <div class="health-confirm-box mb-4 mt-2">
+        <h5 class="health-confirm-title">Before proceeding:</h5>
+
+        <p class="health-confirm-text mb-2">
+        Has your healthcare practitioner recommended this product and
+        reviewed your current medications, medical conditions, and
+        supplements? Have you used this medication previously?
+        </p>
+
+        <p class="health-confirm-text mb-4"> Please confirm below before continuing.</p>
+        <div class="row g-3">
+            <div class="col-12 col-md-6">
+                <button id="health-btn-yes" class="btn btn-primary health-btn w-100"> Yes, they have </button>
+            </div>
+            <div class="col-12 col-md-6">
+                <button id="health-btn-no" class="btn btn-light health-btn w-100"> No, not yet </button>
+            </div>
+            <input type="hidden" id="practitioner_recom" name="practitioner_recom" value=""> 
+        </div>
+    </div>
+    <div class='health-questionnaire-none d-none'></div>
+    <div class="practitioner-health-questionnaire mb-4 d-none">
+
+        <div class="product-special-option-title fw-bold d-flex justify-content-between align-items-center">
+           Practitioner Questionnaire
+        </div>
+
+
+        <div class="practitioner-body">
+            <p class="practitioner-intro">
+                To make sure this product is right for you, our qualified health team
+                may need a little more information. Please take a moment to complete
+                this short questionnaire. Once reviewed and approved, you’ll be able
+                to purchase this item with confidence — it’s our way of supporting
+                your health safely and responsibly.
+            </p>
+
+            <!-- Question 1 -->
+            <div class="question-row">
+                <div class="question-text">1. Are you currently taking any medications or supplements?
+                <br/>  <div id="error-practitioner-q1" class="invalid-feedback"></div>
+                </div>
+                <div class="option-group">
+                    <label class="option-btn"><input type="radio" name="practitioner_q1" name="practitioner_q1" value="Yes"><span>Yes</span></label>
+                    <label class="option-btn"><input type="radio" name="practitioner_q1" value="No"><span>No</span></label>
+                </div>
+               
+            </div>
+
+            <!-- Question 2 -->
+            <div class="question-row">
+                <div class="question-text">2. Are you pregnant, planning to become pregnant, or currently breastfeeding? <br/> <div id="error-practitioner-q2" class="invalid-feedback"></div></div>
+                <div class="option-group">
+                    <label class="option-btn"><input type="radio" name="practitioner_q2" name="practitioner_q2" value="Yes"><span>Yes</span></label>
+                    <label class="option-btn"><input type="radio" name="practitioner_q2" value="No"><span>No</span></label>
+                </div>
+                
+            </div>
+
+            <!-- Question 3 -->
+            <div class="question-row">
+                <div class="question-text">3. Do you have any known allergies or sensitivities?<small>(Including food, medication, or ingredient-related allergies.)</small> <div id="error-practitioner-q3" class="invalid-feedback"></div></div>
+                <div class="option-group">
+                    <label class="option-btn"><input type="radio" name="practitioner_q3" name="practitioner_q3" value="Yes"><span>Yes</span></label>
+                    <label class="option-btn"><input type="radio" name="practitioner_q3" value="No"><span>No</span></label>
+                </div>
+                
+            </div>
+        </div>
+  </div>
+</div>
+<script>
+$(document).ready(function () {
+    $('#div-cart').addClass('d-none');
+    $(document).on('click', 'button[id^="health-btn-yes"]', function (e) {
+        e.preventDefault();
+        $('.health-confirm-box').addClass('d-none');
+        $('#div-cart').removeClass('d-none');
+        $('#practitioner_recom').val('yes');
+    });
+
+    $(document).on('click', 'button[id^="health-btn-no"]', function (e) {
+        e.preventDefault();
+        $('.health-confirm-box').addClass('d-none');
+        $('.practitioner-health-questionnaire').removeClass('d-none');
+         $('#div-cart').removeClass('d-none');
+         $('#practitioner_recom').val('no');
+    });
+});
+</script>

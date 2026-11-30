@@ -1,0 +1,695 @@
+{{ header }}
+<div id="account-register" class="container">
+  <ul class="breadcrumb d-none">
+    {% for breadcrumb in breadcrumbs %}
+      <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+    {% endfor %}
+  </ul>
+  <div class="row">
+   
+    <div id="content" class="col pt-5">{{ content_top }}
+      <div class="row justify-content-center align-items-center">
+      <div class="col-12 col-lg-8 col-md-8 col-sm-12 mb-3 mx-auto">
+      <div class="border rounded-3 border-2 p-4 d-flex flex-column h-100 bg-white">
+      <h1 class="fw-bold cdarkblue">{{ heading_title }}</h1>
+      <p>{{ text_account_already }}</p>
+      <form id="form-register" action="{{ register }}" method="post" data-oc-toggle="ajax">
+        <fieldset id="account">
+          <!--<legend>{{ text_your_details }}</legend>-->
+          {% if customer_groups|length > 1 %}
+            <div class="row mb-3 required">
+              <!-- <label class="col-sm-2 col-form-label">{{ entry_customer_group }}</label> -->
+              <div class="col-sm-12">
+                <select name="customer_group_id" id="input-customer-group" class="form-select">
+                  {% for customer_group in customer_groups %}
+                    <option value="{{ customer_group.customer_group_id }}"{% if customer_group.customer_group_id == customer_group_id %} selected{% endif %}>{{ customer_group.name }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+            </div>
+          {% endif %}
+          <div class="row mb-3 required">
+            <!-- <label for="input-firstname" class="col-sm-2 col-form-label">{{ entry_firstname }}</label> -->
+            <div class="col-sm-12">
+              <input type="text" name="firstname" value="" placeholder="{{ entry_firstname }}" id="input-firstname" class="form-control"/>
+              <div id="error-firstname" class="invalid-feedback"></div>
+            </div>
+          </div>
+          <div class="row mb-3 required">
+            <!-- <label for="input-lastname" class="col-sm-2 col-form-label">{{ entry_lastname }}</label> -->
+            <div class="col-sm-12">
+              <input type="text" name="lastname" value="" placeholder="{{ entry_lastname }}" id="input-lastname" class="form-control"/>
+              <div id="error-lastname" class="invalid-feedback"></div>
+            </div>
+          </div>
+          <div class="row mb-3 required">
+            <!-- <label for="input-email" class="col-sm-2 col-form-label">{{ entry_email }}</label> -->
+            <div class="col-sm-12">
+              <input type="email" name="email" value="" placeholder="{{ entry_email }}" id="input-email" class="form-control"/>
+              <div id="error-email" class="invalid-feedback"></div>
+            </div>
+          </div>
+
+          {% if config_telephone_display %}
+            <div class="row {% if config_telephone_required %} required{% endif %}">
+              <!-- <label for="input-telephone" class="col-sm-2 col-form-label">{{ entry_telephone }}</label> -->
+              <div class="col-sm-12">
+                <input type="tel" name="telephone" value="" placeholder="{{ entry_telephone }}" id="input-telephone" class="form-control"/>
+                <div id="error-telephone" class="invalid-feedback"></div>
+              </div>
+            </div>
+          {% endif %}
+
+          {% for custom_field in custom_fields %}
+
+            {% if custom_field.type == 'select' %}
+              <div class="row mb-3 custom-field custom-field-{{ custom_field.custom_field_id }}">
+                <!-- <label for="input-custom-field-{{ custom_field.custom_field_id }}" class="col-sm-2 col-form-label"> -->{{ custom_field.name }}</label>
+                <div class="col-sm-12">
+                  <select name="custom_field[{{ custom_field.custom_field_id }}]" id="input-custom-field-{{ custom_field.custom_field_id }}" class="form-select">
+                    <option value="">{{ text_select }}</option>
+                    {% for custom_field_value in custom_field.custom_field_value %}
+                      <option value="{{ custom_field_value.custom_field_value_id }}">{{ custom_field_value.name }}</option>
+                    {% endfor %}
+                  </select>
+                  <div id="error-custom-field-{{ custom_field.custom_field_id }}" class="invalid-feedback"></div>
+                </div>
+              </div>
+            {% endif %}
+
+            {% if custom_field.type == 'radio' %}
+              <div class="row mb-3 custom-field custom-field-{{ custom_field.custom_field_id }}">
+                <!-- <label class="col-sm-2 col-form-label">{{ custom_field.name }}</label> -->
+                <div class="col-sm-12">
+                  <div id="input-custom-field-{{ custom_field.custom_field_id }}">
+                    {% for custom_field_value in custom_field.custom_field_value %}
+                      <div class="form-check">
+                        <input type="radio" name="custom_field[{{ custom_field.custom_field_id }}]" value="{{ custom_field_value.custom_field_value_id }}" id="input-custom-value-{{ custom_field_value.custom_field_value_id }}" class="form-check-input"/> <label for="input-custom-value-{{ custom_field_value.custom_field_value_id }}" class="form-check-label">{{ custom_field_value.name }}</label>
+                      </div>
+                    {% endfor %}
+                  </div>
+                  <div id="error-custom-field-{{ custom_field.custom_field_id }}" class="invalid-feedback"></div>
+                </div>
+              </div>
+            {% endif %}
+
+            {% if custom_field.type == 'checkbox' %}
+              <div class="row mb-3 custom-field custom-field-{{ custom_field.custom_field_id }}">
+                <!-- <label class="col-sm-2 col-form-label">{{ custom_field.name }}</label> -->
+                <div class="col-sm-12">
+                  <div id="input-custom-field-{{ custom_field.custom_field_id }}">
+                    {% for custom_field_value in custom_field.custom_field_value %}
+                      <div class="form-check">
+                        <input type="checkbox" name="custom_field[{{ custom_field.custom_field_id }}][]" value="{{ custom_field_value.custom_field_value_id }}" id="input-custom-value-{{ custom_field_value.custom_field_value_id }}" class="form-check-input"/> <label for="input-custom-value-{{ custom_field_value.custom_field_value_id }}" class="form-check-label">{{ custom_field_value.name }}</label>
+                      </div>
+                    {% endfor %}
+                  </div>
+                  <div id="error-custom-field-{{ custom_field.custom_field_id }}" class="invalid-feedback"></div>
+                </div>
+              </div>
+            {% endif %}
+
+            {% if custom_field.type == 'text' %}
+              <div class="row mb-3 custom-field custom-field-{{ custom_field.custom_field_id }}">
+                <!-- <label for="input-custom-field-{{ custom_field.custom_field_id }}" class="col-sm-2 col-form-label">{{ custom_field.name }}</label> -->
+                <div class="col-sm-12">
+                  <input type="text" name="custom_field[{{ custom_field.custom_field_id }}]" value="{{ custom_field.value }}" placeholder="{{ custom_field.name }}" id="input-custom-field-{{ custom_field.custom_field_id }}" class="form-control"/>
+                  <div id="error-custom-field-{{ custom_field.custom_field_id }}" class="invalid-feedback"></div>
+                </div>
+              </div>
+            {% endif %}
+
+            {% if custom_field.type == 'textarea' %}
+              <div class="row mb-3 custom-field custom-field-{{ custom_field.custom_field_id }}">
+                <!-- <label for="input-custom-field-{{ custom_field.custom_field_id }}" class="col-sm-2 col-form-label">{{ custom_field.name }}</label> -->
+                <div class="col-sm-12">
+                  <textarea name="custom_field[{{ custom_field.custom_field_id }}]" rows="5" placeholder="{{ custom_field.name }}" id="input-custom-field-{{ custom_field.custom_field_id }}" class="form-control">{{ custom_field.value }}</textarea>
+                  <div id="error-custom-field-{{ custom_field.custom_field_id }}" class="invalid-feedback"></div>
+                </div>
+              </div>
+            {% endif %}
+
+            {% if custom_field.type == 'file' %}
+              <div class="row mb-3 custom-field custom-field-{{ custom_field.custom_field_id }}">
+                <!-- <label class="col-sm-2 col-form-label">{{ custom_field.name }}</label> -->
+                <div class="col-sm-12">
+                  <div>
+                    <button type="button" data-oc-toggle="upload" data-oc-url="{{ upload }}" data-oc-size-max="{{ config_file_max_size }}" data-oc-size-error="{{ error_upload_size }}" data-oc-target="#input-custom-field-{{ custom_field.custom_field_id }}" class="btn btn-light"><i class="fa-solid fa-upload"></i> {{ button_upload }}</button>
+                    <input type="hidden" name="custom_field[{{ custom_field.custom_field_id }}]" value="" id="input-custom-field-{{ custom_field.custom_field_id }}"/>
+                  </div>
+                  <div id="error-custom-field-{{ custom_field.custom_field_id }}" class="invalid-feedback"></div>
+                </div>
+              </div>
+            {% endif %}
+
+            {% if custom_field.type == 'date' %}
+              <div class="row mb-3 custom-field custom-field-{{ custom_field.custom_field_id }}">
+                <!-- <label for="input-custom-field-{{ custom_field.custom_field_id }}" class="col-sm-2 col-form-label">{{ custom_field.name }}</label> -->
+                <div class="col-sm-12">
+                  <input type="date" name="custom_field[{{ custom_field.custom_field_id }}]" value="{{ custom_field.value }}" placeholder="{{ custom_field.name }}" id="input-custom-field-{{ custom_field.custom_field_id }}" class="form-control"/>
+                  <div id="error-custom-field-{{ custom_field.custom_field_id }}" class="invalid-feedback"></div>
+                </div>
+              </div>
+            {% endif %}
+
+            {% if custom_field.type == 'time' %}
+              <div class="row mb-3 custom-field custom-field-{{ custom_field.custom_field_id }}">
+                <!-- <label for="input-custom-field-{{ custom_field.custom_field_id }}" class="col-sm-2 col-form-label">{{ custom_field.name }}</label> -->
+                <div class="col-sm-12">
+                  <input type="time" name="custom_field[{{ custom_field.custom_field_id }}]" value="{{ custom_field.value }}" placeholder="{{ custom_field.name }}" id="input-custom-field-{{ custom_field.custom_field_id }}" class="form-control"/>
+                  <div id="error-custom-field-{{ custom_field.custom_field_id }}" class="invalid-feedback"></div>
+                </div>
+              </div>
+            {% endif %}
+
+            {% if custom_field.type == 'datetime' %}
+              <div class="row mb-3 custom-field custom-field-{{ custom_field.custom_field_id }}">
+                <!-- <label for="input-custom-field-{{ custom_field.custom_field_id }}" class="col-sm-2 col-form-label">{{ custom_field.name }}</label> -->
+                <div class="col-sm-12">
+                  <input type="datetime-local" name="custom_field[{{ custom_field.custom_field_id }}]" value="{{ custom_field.value }}" placeholder="{{ custom_field.name }}" id="input-custom-field-{{ custom_field.custom_field_id }}" class="form-control"/>
+                  <div id="error-custom-field-{{ custom_field.custom_field_id }}" class="invalid-feedback"></div>
+                </div>
+              </div>
+            {% endif %}
+
+          {% endfor %}
+        </fieldset>
+
+        <fieldset>
+         <!-- <legend>{{ text_your_password }}</legend>-->
+          <div class="row required">
+            <!-- <label for="input-password" class="col-sm-2 col-form-label">{{ entry_password }}</label> -->
+            <div class="col-sm-12">
+              <input type="password" name="password" value="" placeholder="{{ entry_password }}" id="input-password" class="form-control"/>
+              <div id="error-password" class="invalid-feedback"></div>
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset id="address">
+          <!-- Address 1 (Full width) -->
+          <div class="row mb-3 required">
+            <div class="col-12">
+              <div id="address-1-wrapper" class="input-group">
+                <input type="text" name="address_1" placeholder="Address 1" id="input-address-1" class="form-control" style="flex:1;"/>
+                <input type="text" placeholder="Address 1" id="input-address-1-manual" class="form-control d-none" style="flex:1;" data-name="address_1"/>
+                <div class="input-group-append">
+                  <button type="button" class="btn btn-autocomplete d-none" id="btn-address-auto" data-mode="auto">AUTO</button>
+                  <button type="button" class="btn btn-autocomplete" id="btn-address-manual" data-mode="manual">MANUAL</button>
+                </div>
+              </div>
+              <input type="hidden" name="company" value=""/>
+              <div id="error-address-1" class="invalid-feedback"></div>
+            </div>
+          </div>
+
+          <!-- Suburb / City + Postcode -->
+          <div class="row mb-3">
+            <div class="col-md-6 col-12 required">
+              <input type="text" name="city" placeholder="Suburb / City"
+                    id="input-city" class="form-control"/>
+              <div id="error-city" class="invalid-feedback"></div>
+            </div>
+
+            <div class="col-md-6 col-12 required">
+              <input type="text" name="postcode" placeholder="Post Code"
+                    id="input-postcode" class="form-control"/>
+              <div id="error-postcode" class="invalid-feedback"></div>
+            </div>
+          </div>
+
+          <!-- Country + Zone -->
+          <div class="row mb-3">
+            <div class="col-md-6 col-12 required">
+              <select name="country_id" id="input-country" class="form-select">
+                <option value="">{{ text_select }}</option>
+                {% for country in countries %}
+                  <option value="{{ country.country_id }}" data-iso-code-2="{{ country.iso_code_2|default('') }}">{{ country.name }}</option>
+                {% endfor %}
+              </select>
+              <div id="error-country" class="invalid-feedback"></div>
+            </div>
+
+            <div class="col-md-6 col-12 required">
+              <select name="zone_id" id="input-zone" class="form-select">
+                <option value="">{{ text_select }}</option>
+              </select>
+              <div id="error-zone" class="invalid-feedback"></div>
+            </div>
+          </div>
+        </fieldset>
+
+        {% if add_profile %}
+        <input type="hidden" name="add_profile" value="1"/>
+        {% if redirect %}
+        <input type="hidden" name="redirect" value="{{ redirect }}"/>
+        {% endif %}
+        <fieldset id="patient-profile" class="">
+          <p class="fw-bold fs-5 cdarkblue">{{ text_patient_profile }}</p>
+          <div class="alert alert-info mt-4">
+            <p class="mb-0"><b>Please Note:</b> Prescription products can only be shipped within Australia.</p>
+          </div>
+          <p class="text-muted">{{ text_patient_profile_help }}</p>
+
+          <div class="row mb-3 required">
+            <div class="col-sm-6">
+              <input type="text" name="patient_firstname" value="" placeholder="{{ entry_firstname }}" id="input-patient-firstname" class="form-control"/>
+              <div id="error-patient-firstname" class="invalid-feedback"></div>
+            </div>
+            <div class="col-sm-6">
+              <input type="text" name="patient_lastname" value="" placeholder="{{ entry_lastname }}" id="input-patient-lastname" class="form-control"/>
+              <div id="error-patient-lastname" class="invalid-feedback"></div>
+            </div>
+          </div>
+
+          <div class="row mb-3">
+            <div class="col-sm-6 required">
+              <div class="form-floating">
+                <input type="date" name="patient_birthday" value="" placeholder="{{ entry_birthday }}" id="input-patient-birthday" class="form-control" data-date-format="YYYY-MM-DD" autocomplete="off"/>
+                <label for="input-patient-birthday">{{ entry_birthday }}</label>
+              </div>
+              <div id="error-patient-birthday" class="invalid-feedback"></div>
+            </div>
+            <div class="col-sm-6 required">
+              <div class="form-floating">
+                <select name="patient_gender" class="form-select" id="input-patient-gender">
+                  <option value="" selected disabled>{{ text_select }}</option>
+                  <option value="Male">Male</option>
+                  <option value="Female">Female</option>
+                  <option value="Other">Other</option>
+                </select>
+                <label for="input-patient-gender">{{ entry_gender }}</label>
+              </div>
+              <div id="error-patient-gender" class="invalid-feedback"></div>
+            </div>
+          </div>
+
+          <div class="row mb-3 required">
+            <div class="col-sm-12">
+              <input type="text" name="patient_telephone" value="" placeholder="{{ entry_contact_number }}" id="input-patient-telephone" class="form-control"/>
+              <div id="error-patient-telephone" class="invalid-feedback"></div>
+            </div>
+          </div>
+
+          <div class="row mb-3 required">
+            <div class="col-sm-12">
+              <input type="text" name="patient_address_1" value="" placeholder="{{ entry_address_1 }}" id="input-patient-address-1" class="form-control"/>
+              <div id="error-patient-address-1" class="invalid-feedback"></div>
+            </div>
+          </div>
+
+          <div class="row mb-3 required">
+            <div class="col-sm-6">
+              <input type="text" name="patient_city" value="" placeholder="{{ entry_city }}" id="input-patient-city" class="form-control"/>
+              <div id="error-patient-city" class="invalid-feedback"></div>
+            </div>
+            <div class="col-sm-6">
+              <input type="text" name="patient_postcode" value="" placeholder="{{ entry_postcode }}" id="input-patient-postcode" class="form-control"/>
+              <div id="error-patient-postcode" class="invalid-feedback"></div>
+            </div>
+          </div>
+
+          <div class="row mb-3 required">
+            <div class="col-sm-6">
+              <select name="patient_country_id" id="input-patient-country" class="form-select">
+                <option value="">{{ text_select }}</option>
+                {% for country in countries %}
+                  <option value="{{ country.country_id }}">{{ country.name }}</option>
+                {% endfor %}
+              </select>
+              <div id="error-patient-country" class="invalid-feedback"></div>
+            </div>
+            <div class="col-sm-6">
+              <select name="patient_zone_id" id="input-patient-zone" class="form-select">
+                <option value="">{{ text_select }}</option>
+              </select>
+              <div id="error-patient-zone" class="invalid-feedback"></div>
+            </div>
+          </div>
+
+          <div class="mb-2">
+            <p class="mb-2">{{ entry_allow_generic }}</p>
+          </div>
+          <div class="row mb-3">
+            <label class="col-sm-2 col-form-label text-start">{{ entry_substitute }}</label>
+            <div class="col-sm-10">
+              <div class="form-check-inline">
+                <input type="radio" name="patient_generic" value="Y" id="input-patient-generic-yes" autocomplete="off"/>
+                <label for="input-patient-generic-yes" class="form-check-label">{{ text_yes }}</label>
+              </div>
+              <div class="form-check-inline">
+                <input type="radio" name="patient_generic" value="N" id="input-patient-generic-no" autocomplete="off" checked/>
+                <label for="input-patient-generic-no" class="form-check-label">{{ text_no }}</label>
+              </div>
+              <div class="mt-2">
+                <a href="/generic-medicine-information" target="_blank">What is a preferred generic brand?</a>
+              </div>
+            </div>
+          </div>
+        </fieldset>
+        {% endif %}
+
+        <fieldset>
+          <!--<legend>{{ text_newsletter }}</legend>-->
+          <div class="row mb-3">
+            <div class="col-sm-12">
+              <div class="d-flex align-items-center gap-3">
+                <div>
+                  <label class="col-form-label mb-0 py-0" for="input-newsletter">Subscribe to our newsletter</label>
+                  <div class="form-text mt-0">Get a coupon code for 10% off, plus ongoing access to health tips and exclusive offers.</div>
+                </div>
+                <div class="form-check form-switch form-switch-lg m-0">
+                  <input type="hidden" name="newsletter" value="0"/>
+                  <input type="checkbox" name="newsletter" value="1" id="input-newsletter" class="form-check-input"/>
+                </div>
+              </div>
+            </div>
+          </div>
+        </fieldset>
+        {{ captcha }}
+        <div class="text-end">
+          {% if text_agree %}
+            <div class="form-check form-switch form-switch-lg form-check-reverse form-check-inline">
+              <label class="form-check-label">{{ text_agree }}</label> <input type="checkbox" name="agree" value="1" class="form-check-input"/>
+            </div>
+          {% endif %}
+          <button type="submit" class="btn btn-primary">{{ button_continue }}</button>
+        </div>
+      </form>
+      {{ content_bottom }}
+</div>
+</div>
+   </div>   
+    </div>
+
+    {{ column_right }}
+  </div>
+</div>
+<style>
+#btn-address-manual,
+#btn-address-auto {
+  height: 100%;
+  border-radius: 0px 5px 5px 0px;
+}
+</style>
+<script type="text/javascript"><!--
+function initAddressAutocomplete() {
+  const input = document.getElementById('input-address-1');
+  if (!input || !window.google || !window.google.maps || !window.google.maps.places) return;
+
+  const autocomplete = new google.maps.places.Autocomplete(input, {
+    types: ['address'],
+    fields: ['address_components', 'formatted_address']
+  });
+
+  geolocate(autocomplete);
+
+  autocomplete.addListener('place_changed', function() {
+    const place = autocomplete.getPlace();
+    if (!place.address_components) return;
+
+    let streetNumber = '', route = '', locality = '', adminArea2 = '', adminArea1 = '', postalCode = '', countryCode = '';
+    place.address_components.forEach(function(component) {
+      if (component.types.includes('street_number')) streetNumber = component.long_name;
+      if (component.types.includes('route')) route = component.long_name;
+      if (component.types.includes('locality')) locality = component.long_name;
+      if (component.types.includes('administrative_area_level_2')) adminArea2 = component.long_name;
+      if (component.types.includes('administrative_area_level_1')) adminArea1 = component.long_name;
+      if (component.types.includes('postal_code')) postalCode = component.long_name;
+      if (component.types.includes('country')) countryCode = component.short_name;
+    });
+
+    const streetLine = (streetNumber + ' ' + route).trim() || place.formatted_address || '';
+
+    // Places Autocomplete writes the suggestion back into this field after
+    // place_changed. That write can replace the space after the street number
+    // with the street's first letter ("81 Tottenham" -> "81TTottenham").
+    let applyingStreet = false;
+    const writeStreet = function () {
+      if (applyingStreet || input.value === streetLine) return;
+      applyingStreet = true;
+      input.value = streetLine;
+      $(input).trigger('input');
+      applyingStreet = false;
+    };
+
+    writeStreet();
+
+    const streetFixTimers = [];
+    const stopStreetFix = function () {
+      streetFixTimers.forEach(clearTimeout);
+      input.removeEventListener('input', writeStreet);
+      input.removeEventListener('keydown', stopStreetFix);
+      input.removeEventListener('paste', stopStreetFix);
+    };
+
+    input.addEventListener('input', writeStreet);
+    input.addEventListener('keydown', stopStreetFix);
+    input.addEventListener('paste', stopStreetFix);
+
+    [0, 50, 200, 500].forEach(function (delay) {
+      streetFixTimers.push(setTimeout(function () {
+        writeStreet();
+        if (delay === 500) stopStreetFix();
+      }, delay));
+    });
+
+    $('#input-city').val(locality || adminArea2).trigger('input');
+    $('#input-postcode').val(postalCode).trigger('input');
+
+    const countryOpt = $('#input-country option[data-iso-code-2="' + countryCode + '"]');
+    if (countryOpt.length) {
+      $('#input-country').val(countryOpt.val()).trigger('input');
+      $.ajax({
+        url: 'index.php?route=localisation/country&country_id=' + countryOpt.val() + '&language={{ language }}',
+        dataType: 'json',
+        success: function(json) {
+          let html = '<option value="">{{ text_select }}</option>';
+          if (json.zone && json.zone.length) {
+            for (let i = 0; i < json.zone.length; i++) {
+              const z = json.zone[i];
+              let match = adminArea1 && (z.name === adminArea1 || (z.code && z.code === adminArea1));
+              if (!match && adminArea1) {
+                match = z.name.toLowerCase().indexOf(adminArea1.toLowerCase()) !== -1 ||
+                        adminArea1.toLowerCase().indexOf(z.name.toLowerCase()) !== -1;
+              }
+              html += '<option value="' + z.zone_id + '"' + (match ? ' selected' : '') + '>' + z.name + '</option>';
+            }
+          }
+          $('#input-zone').html(html).trigger('change');
+        }
+      });
+    }
+  });
+}
+
+function geolocate(autocomplete) {
+  if (navigator.geolocation) {
+    navigator.geolocation.getCurrentPosition((position) => {
+      const geolocation = {
+        lat: position.coords.latitude,
+        lng: position.coords.longitude,
+      };
+      const circle = new google.maps.Circle({
+        center: geolocation,
+        radius: position.coords.accuracy,
+      });
+      autocomplete.setBounds(circle.getBounds());
+    });
+  }
+}
+
+(function waitForPlaces() {
+  if (window.google && window.google.maps && window.google.maps.places) {
+    initAddressAutocomplete();
+  } else {
+    setTimeout(waitForPlaces, 100);
+  }
+})();
+
+var addressMode = 'auto';
+function setAddressMode(mode) {
+  var $auto = $('#input-address-1');
+  var $manual = $('#input-address-1-manual');
+  var $btnAuto = $('#btn-address-auto');
+  var $btnManual = $('#btn-address-manual');
+  if (mode === 'manual') {
+    $manual.val($auto.val()).removeClass('d-none').attr('name', 'address_1');
+    $auto.addClass('d-none').removeAttr('name');
+    $btnManual.addClass('d-none');
+    $btnAuto.removeClass('d-none');
+  } else {
+    $auto.val($manual.val()).removeClass('d-none').attr('name', 'address_1');
+    $manual.addClass('d-none').removeAttr('name');
+    $btnAuto.addClass('d-none');
+    $btnManual.removeClass('d-none');
+  }
+  addressMode = mode;
+}
+$('#btn-address-manual').on('click', function() { setAddressMode('manual'); });
+$('#btn-address-auto').on('click', function() { setAddressMode('auto'); });
+
+$('#input-country').on('change', function () {
+  $.ajax({
+    url: 'index.php?route=localisation/country&country_id=' + this.value + '&language={{ language }}',
+    dataType: 'json',
+    success: function (json) {
+      let html = '<option value="">{{ text_select }}</option>';
+
+      if (json.zone && json.zone.length) {
+        for (let i = 0; i < json.zone.length; i++) {
+          html += '<option value="' + json.zone[i].zone_id + '">' +
+                  json.zone[i].name + '</option>';
+        }
+      }
+
+      $('#input-zone').html(html).trigger('change');
+    }
+  });
+});
+
+$('#input-customer-group').on('change', function() {
+    $.ajax({
+        url: 'index.php?route=account/custom_field&customer_group_id=' + this.value + '&language={{ language }}',
+        dataType: 'json',
+        success: function(json) {
+            $('.custom-field').hide();
+            $('.custom-field').removeClass('required');
+
+            for (i = 0; i < json.length; i++) {
+                custom_field = json[i];
+
+                $('.custom-field-' + custom_field['custom_field_id']).show();
+
+                if (custom_field['required']) {
+                    $('.custom-field-' + custom_field['custom_field_id']).addClass('required');
+                }
+            }
+        },
+        error: function(xhr, ajaxOptions, thrownError) {
+            console.log(thrownError + "\r\n" + xhr.statusText + "\r\n" + xhr.responseText);
+        }
+    });
+});
+
+$('#input-customer-group').trigger('change');
+
+{% if add_profile %}
+(function () {
+  var syncEnabled = {
+    firstname: true,
+    lastname: true,
+    telephone: true,
+    address_1: true,
+    city: true,
+    postcode: true,
+    country_id: true,
+    zone_id: true
+  };
+
+  var accountIds = {
+    firstname: 'input-firstname',
+    lastname: 'input-lastname',
+    telephone: 'input-telephone',
+    address_1: 'input-address-1',
+    city: 'input-city',
+    postcode: 'input-postcode',
+    country_id: 'input-country',
+    zone_id: 'input-zone'
+  };
+
+  var patientIds = {
+    firstname: 'input-patient-firstname',
+    lastname: 'input-patient-lastname',
+    telephone: 'input-patient-telephone',
+    address_1: 'input-patient-address-1',
+    city: 'input-patient-city',
+    postcode: 'input-patient-postcode',
+    country_id: 'input-patient-country',
+    zone_id: 'input-patient-zone'
+  };
+
+  function getAccountValue(key) {
+    if (key === 'address_1') {
+      var $manual = $('#input-address-1-manual');
+      if ($manual.length && !$manual.hasClass('d-none') && $manual.attr('name') === 'address_1') {
+        return $manual.val();
+      }
+    }
+
+    return $('#' + accountIds[key]).val();
+  }
+
+  function loadPatientZones(countryId, selectedZoneId) {
+    if (!countryId) {
+      $('#input-patient-zone').html('<option value="">{{ text_select }}</option>');
+      return;
+    }
+
+    $.ajax({
+      url: 'index.php?route=localisation/country&country_id=' + countryId + '&language={{ language }}',
+      dataType: 'json',
+      success: function (json) {
+        var html = '<option value="">{{ text_select }}</option>';
+
+        if (json.zone && json.zone.length) {
+          for (var i = 0; i < json.zone.length; i++) {
+            var selected = selectedZoneId && String(json.zone[i].zone_id) === String(selectedZoneId) ? ' selected' : '';
+            html += '<option value="' + json.zone[i].zone_id + '"' + selected + '>' + json.zone[i].name + '</option>';
+          }
+        }
+
+        $('#input-patient-zone').html(html);
+      }
+    });
+  }
+
+  function syncFromAccount(key) {
+    if (!syncEnabled[key]) return;
+
+    var value = getAccountValue(key);
+    var $target = $('#' + patientIds[key]);
+
+    if (!$target.length) return;
+
+    if (key === 'country_id') {
+      $target.val(value || '');
+      loadPatientZones(value, syncEnabled.zone_id ? getAccountValue('zone_id') : '');
+      return;
+    }
+
+    if (key === 'zone_id') {
+      if (value && !$target.find('option[value="' + value + '"]').length) {
+        loadPatientZones(getAccountValue('country_id'), value);
+      } else {
+        $target.val(value || '');
+      }
+      return;
+    }
+
+    $target.val(value);
+  }
+
+  Object.keys(accountIds).forEach(function (key) {
+    var accountSelector = key === 'address_1'
+      ? '#input-address-1, #input-address-1-manual'
+      : '#' + accountIds[key];
+
+    $(document).on('input change', accountSelector, function () {
+      syncFromAccount(key);
+    });
+
+    $('#' + patientIds[key]).on('input change', function () {
+      syncEnabled[key] = false;
+    });
+  });
+
+  $('#input-patient-country').on('change', function () {
+    syncEnabled.country_id = false;
+    syncEnabled.zone_id = false;
+    loadPatientZones(this.value);
+  });
+})();
+{% endif %}
+//--></script>
+{{ footer }}

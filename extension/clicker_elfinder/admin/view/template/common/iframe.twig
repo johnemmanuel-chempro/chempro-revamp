@@ -1,0 +1,60 @@
+{# iframe template inside popup #}
+<!DOCTYPE html>
+<html dir="{{ direction }}" lang="{{ lang }}">
+<head>
+	<meta charset="UTF-8" />
+	<title>{{ title }}</title>
+	<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, minimum-scale=1.0, maximum-scale=1.0" />
+	<link type="text/css" href="view/stylesheet/stylesheet.css" rel="stylesheet" media="screen" />
+
+	<link type="text/css" href="../extension/clicker_elfinder/admin/view/css/script.css?t={{ ("now"|date("YmdH")) }}" rel="stylesheet" />
+	{# <script type="text/javascript" src="../extension/clicker_elfinder/admin/view/js/sweetalert2/sweetalert2.all.min.js?t={{ ("now"|date("YmdH")) }}"></script> #}
+	<script type="text/javascript" src="../extension/clicker_elfinder/admin/view/js/script.js?t={{ ("now"|date("YmdH")) }}"></script>
+</head>
+<body>
+
+<div id="elfinder" data-connector-url="{{ connector_url }}"></div>
+
+<script type="text/javascript" charset="utf-8">
+var elf = null;
+//$(function() {
+	elf = new c_elf({
+		version: '{{ version }}',
+		oc: '{{ oc_version }}',
+		token_name: '{{ token_name }}',
+		user_token: '{{ user_token }}',
+		settings_url: '{{ settings_url }}',
+		modal: {{ modal|number_format }},
+		iframe: {{ iframe|number_format }},
+		multiple: '{{ multiple }}',
+		thumb_image: '{{ thumb_image }}',
+		target_image: '{{ target_image }}',
+		target_ckeditor: '{{ target_ckeditor }}',
+		CKEditorFuncNum: '{{ CKEditorFuncNum }}',
+		button_cancel: '{{ button_cancel }}',
+		button_save: '{{ button_save }}',
+		text_confirm_clear_cache: '{{ text_confirm_clear_cache }}',
+		settings: {% if (el_settings) %} {{ el_settings|json_encode() }} {% else %} {} {% endif %},
+		// elfinder_src: '../extension/clicker_elfinder/admin/view/js/elfinder/js/elfinder.min.js',
+		// elfinder_css: '../extension/clicker_elfinder/admin/view/js/elfinder/css/elfinder.min.css',
+		// elfinder_theme: '../extension/clicker_elfinder/admin/view/js/elfinder/css/theme.css',
+		// alt_jquery_src: '//code.jquery.com/jquery-3.7.1.min.js',
+		// alt_jqueryui_src: '//code.jquery.com/ui/1.13.2/jquery-ui.min.js',
+		// alt_jqueryui_css: '//code.jquery.com/ui/1.13.2/themes/base/jquery-ui.min.css',
+		// alt_bootstrap_src: 'view/javascript/bootstrap/js/bootstrap.bundle.min.js',
+		// alt_bootstrap_css: 'view/stylesheet/bootstrap.css',
+		// alt_opencart_css: 'view/stylesheet/stylesheet.css',
+		// alt_fontawesome_css: 'view/stylesheet/icon/fontawesome/css/all.css',
+
+		el_options: {
+			'navbar': {
+				minWidth : 1500,
+				maxWidth : 5000,
+				autoHideUA: ['Mobile'],
+			}
+		}
+	});
+//});
+</script>
+
+</body></html>

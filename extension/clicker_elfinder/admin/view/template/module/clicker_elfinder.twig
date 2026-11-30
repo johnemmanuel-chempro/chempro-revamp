@@ -1,0 +1,629 @@
+{{ header }}{{ column_left }}
+<div id="content" class="fog">
+	<div class="page-header">
+		<div class="container-fluid">
+			<div class="float-end">
+				<button type="submit" form="form-module" data-bs-toggle="tooltip" title="{{ button_save }}" class="btn btn-primary"><i class="fas fa-save"></i></button>
+				<a href="{{ back }}" data-bs-toggle="tooltip" title="{{ button_back }}" class="btn btn-light"><i class="fas fa-reply"></i></a>
+			</div>
+			<h1><i class="fas fa-cog"></i> {{ heading_title }}</h1>
+			<ol class="breadcrumb">
+				{% for breadcrumb in breadcrumbs %}
+					<li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+				{% endfor %}
+			</ol>
+		</div>
+	</div>
+	<div class="container-fluid">
+		<div class="card">
+			<div class="card-header">
+				<div class="row">
+					<div class="col-12">
+						<i class="fas fa-cog"></i> {{ text_form }}
+					</div>
+				</div>
+			</div>
+			<div class="card-body">
+				<form id="form-module" action="{{ save }}" method="post" data-oc-toggle="ajax" autocomplete="off">
+
+					<div class="row mb-3">
+						<label for="input-status" class="col-lg-2 col-form-label">{{ entry_status }}</label>
+						<div class="col-lg-auto">
+							<div class="input-group">
+								<div class="form-check form-switch form-switch-lg">
+									<input type="hidden" name="module_clicker_elfinder_status" value="0"/>
+									<input type="checkbox" name="module_clicker_elfinder_status" value="1" id="input-status" class="form-check-input"{% if module_clicker_elfinder_status %} checked{% endif %}/>
+								</div>
+							</div>
+						</div>
+						<div class="col"></div>
+					</div>
+
+					<ul class="nav nav-tabs">
+						<li class="nav-item active"><a href="#tab-general" data-bs-toggle="tab" class="nav-link active">{{ tab_general }}</a></li>
+						<li class="nav-item"><a href="#tab-sanitizer" data-bs-toggle="tab" class="nav-link">{{ text_sanitizer }}</a></li>
+						<li class="nav-item"><a href="#tab-watermark" data-bs-toggle="tab" class="nav-link">{{ text_watermark }}</a></li>
+						<li class="nav-item"><a href="#tab-autoresize" data-bs-toggle="tab" class="nav-link">{{ text_autoresize }}</a></li>
+						<li class="nav-item"><a href="#tab-license" data-bs-toggle="tab" class="nav-link">{{ text_license }}</a></li>
+						<li class="nav-item"><a href="#tab-about" data-bs-toggle="tab" class="nav-link">{{ tab_about }}</a></li>
+					</ul>
+					<div class="tab-content">
+						<div class="tab-pane active" id="tab-general">
+
+							<div class="row mb-3">
+								<label class="col-lg-2 col-form-label" for="input-lang">{{ entry_language }}</label>
+								<div class="col-lg-10">
+									<select class="form-select" name="settings[lang]" id="input-lang">
+										{% for lang_key, lang_title in settings.lang_files %}
+										<option value="{{ lang_key }}">{{ lang_title }}</option>
+										{% endfor %}
+									</select>
+								</div>
+							</div>
+							<div class="row mb-3">
+								<label class="col-lg-2 col-form-label" for="input-path-custom">{{ text_path_settings }}</label>
+								<div class="col-lg-10">
+									<select class="form-select" name="settings[path_custom]" id="input-path-custom" onchange="if ($(this).val() == '2') { $(this).closest('form').find('.custom-path').show(); } else { $(this).closest('form').find('.custom-path').hide(); }">
+										<option value="0">{{ text_default_folder }}</option>
+										<option value="1">{{ text_parent_folder }}</option>
+										<option value="2">{{ text_custom }}</option>
+									</select>
+								</div>
+							</div>
+							<div class="row mb-3 custom-path">
+								<label class="col-lg-2 col-form-label" for="input-path">path</label>
+								<div class="col-lg-10">
+									<input type="text" name="settings[path]" value="" placeholder="" id="input-path" class="form-control"/>
+								</div>
+							</div>
+							<div class="row mb-3 custom-path">
+								<label class="col-lg-2 col-form-label" for="input-url">URL</label>
+								<div class="col-lg-10">
+									<input type="text" name="settings[URL]" value="" placeholder="" id="input-url" class="form-control"/>
+								</div>
+							</div>
+							<div class="row mb-3 custom-path">
+								<label class="col-lg-2 col-form-label" for="input-tmp-path">tmpPath</label>
+								<div class="col-lg-10">
+									<input type="text" name="settings[tmpPath]" value="" placeholder="" id="input-tmp-path" class="form-control"/>
+								</div>
+							</div>
+							<div class="row mb-3 custom-path">
+								<label class="col-lg-2 col-form-label" for="input-tmb-path">tmbPath</label>
+								<div class="col-lg-10">
+									<input type="text" name="settings[tmbPath]" value="" placeholder="" id="input-tmb-path" class="form-control"/>
+								</div>
+							</div>
+							<div class="row mb-3 custom-path">
+								<label class="col-lg-2 col-form-label" for="input-tmb-url">tmbURL</label>
+								<div class="col-lg-10">
+									<input type="text" name="settings[tmbURL]" value="" placeholder="" id="input-tmb-url" class="form-control"/>
+								</div>
+							</div>
+
+							<div class="row mb-3">
+								<label class="col-lg-2 col-form-label col-form-label" for="input-settings[trash]">{{ entry_trash }}</label>
+								<div class="col-lg-10">
+									<div class="input-group">
+										<div class="btn-group" role="group">
+											<input type="radio" class="btn-check" name="settings[trash]" id="input-trash-1" autocomplete="off" value="1" checked="checked">
+											<label class="btn btn-outline-secondary" for="input-trash-1"> {{ text_on }}</label>
+											<input type="radio" class="btn-check" name="settings[trash]" id="input-trash-0" autocomplete="off" value="0">
+											<label class="btn btn-outline-secondary" for="input-trash-0"> {{ text_off }}</label>
+										</div>
+									</div>
+								</div>
+							</div>
+
+							<div class="row mb-3">
+								<label class="col-lg-2 col-form-label col-form-label" for="input-imglib">{{ entry_image_library }}</label>
+								<div class="col-lg-2">
+									<select class="form-select" id="input-imglib" name="settings[imgLib]">
+										<option value="auto" selected="selected">Auto</option>
+										<option value="gd">GD</option>
+										<option value="imagick">ImageMagick</option>
+									</select>
+								</div>
+								<label class="col-lg-2 col-form-label col-form-label" for="input-mimedetect">{{ entry_mime_detect }}</label>
+								<div class="col-lg-2">
+									<select class="form-select" id="input-mimedetect" name="settings[mimeDetect]">
+										<option value="auto" selected="selected">Auto</option>
+										<option value="internal">Internal</option>
+										<option value="finfo">FInfo</option>
+										<option value="mime_content_type">Mime_Content_Type</option>
+									</select>
+								</div>
+							</div>
+
+							<!-- JS -->
+							<div class="row mb-3">
+								<label class="col-lg-2 col-form-label" for="input-load-tmbs">loadTmbs</label>
+								<div class="col-lg-2">
+									<input type="text" name="settings[js_loadTmbs]" value="15" placeholder="" id="input-load-tmbs" class="form-control"/>
+								</div>
+								<label class="col-lg-2 col-form-label" for="input-show-files">showFiles</label>
+								<div class="col-lg-2">
+									<input type="text" name="settings[js_showFiles]" value="60" placeholder="" id="input-show-files" class="form-control"/>
+								</div>
+							</div>
+							<div class="row mb-3">
+								<label class="col-lg-2 col-form-label" for="input-show-threshold">showThreshold</label>
+								<div class="col-lg-2">
+									<input type="text" name="settings[js_showThreshold]" value="200" placeholder="" id="input-show-threshold" class="form-control"/>
+								</div>
+								<label class="col-lg-2 col-form-label" for="input-show-threshold">{{ entry_relative_url }}</label>
+								<div class="col-lg-2">
+									<div class="input-group">
+										<div class="btn-group" role="group">
+											<input type="radio" class="btn-check" name="settings[relative_url]" id="input-relative_url-1" autocomplete="off" value="1">
+											<label class="btn btn-outline-secondary" for="input-relative_url-1"> {{ text_on }}</label>
+											<input type="radio" class="btn-check" name="settings[relative_url]" id="input-relative_url-0" autocomplete="off" value="0" checked="checked">
+											<label class="btn btn-outline-secondary" for="input-relative_url-0"> {{ text_off }}</label>
+										</div>
+									</div>
+								</div>
+							</div>
+
+							<div class="row mb-3">
+								<label class="col-lg-2 col-form-label col-form-label" for="input-settings[search_autofocus]">{{ entry_search_autofocus }}</label>
+								<div class="col-lg-2">
+									<div class="input-group">
+										<div class="btn-group" role="group">
+											<input type="radio" class="btn-check" name="settings[search_autofocus]" id="input-search_autofocus-1" autocomplete="off" value="1" checked="checked">
+											<label class="btn btn-outline-secondary" for="input-search_autofocus-1"> {{ text_on }}</label>
+											<input type="radio" class="btn-check" name="settings[search_autofocus]" id="input-search_autofocus-0" autocomplete="off" value="0">
+											<label class="btn btn-outline-secondary" for="input-search_autofocus-0"> {{ text_off }}</label>
+										</div>
+									</div>
+								</div>
+
+								<label class="col-lg-2 col-form-label col-form-label" for="input-settings[select_autoclose]">{{ entry_select_autoclose }}</label>
+								<div class="col-lg-2">
+									<div class="input-group">
+										<div class="btn-group" role="group">
+											<input type="radio" class="btn-check" name="settings[select_autoclose]" id="input-select_autoclose-1" autocomplete="off" value="1" checked="checked">
+											<label class="btn btn-outline-secondary" for="input-select_autoclose-1"> {{ text_on }}</label>
+											<input type="radio" class="btn-check" name="settings[select_autoclose]" id="input-select_autoclose-0" autocomplete="off" value="0">
+											<label class="btn btn-outline-secondary" for="input-select_autoclose-0"> {{ text_off }}</label>
+										</div>
+									</div>
+								</div>
+
+							</div>
+
+							<div class="row mb-3">
+								<label class="col-lg-2 col-form-label col-form-label" for="input-settings[clear_cache]">{{ entry_clear_cache }}</label>
+								<div class="col-lg-2">
+									<div class="input-group">
+										<div class="btn-group" role="group">
+											<input type="radio" class="btn-check" name="settings[clear_cache]" id="input-clear_cache-1" autocomplete="off" value="1" checked="checked">
+											<label class="btn btn-outline-secondary" for="input-clear_cache-1"> {{ text_on }}</label>
+											<input type="radio" class="btn-check" name="settings[clear_cache]" id="input-clear_cache-0" autocomplete="off" value="0">
+											<label class="btn btn-outline-secondary" for="input-clear_cache-0"> {{ text_off }}</label>
+										</div>
+									</div>
+								</div>
+
+								<label class="col-lg-2 col-form-label col-form-label" for="input-settings[debug]">{{ entry_debug }}</label>
+								<div class="col-lg-2">
+									<div class="input-group">
+										<div class="btn-group" role="group">
+											<input type="radio" class="btn-check" name="settings[debug]" id="input-debug-1" autocomplete="off" value="1">
+											<label class="btn btn-outline-secondary" for="input-debug-1"> {{ text_on }}</label>
+											<input type="radio" class="btn-check" name="settings[debug]" id="input-debug-0" autocomplete="off" value="0" checked="checked">
+											<label class="btn btn-outline-secondary" for="input-debug-0"> {{ text_off }}</label>
+										</div>
+									</div>
+								</div>
+							</div>
+
+							<div class="row mb-3">
+								<label class="col-lg-2 col-form-label col-form-label" for="input-settings[custom_json]">{{ entry_custom_json }}</label>
+								<div class="col-lg-10">
+									<textarea id="settings[custom_json]" name="settings[custom_json]" placeholder="" rows="3" class="form-control"></textarea>
+									<small class="form-text text-muted">{{ text_custom_json }}</small>
+								</div>
+							</div>
+
+						</div>
+
+						<div class="tab-pane" id="tab-sanitizer">
+							<div class="alert alert-info alert-dismissible"><i class="fa fa-exclamation-circle"></i> {{ help_sanitizer }}<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
+
+							<div class="row mb-3">
+								<label class="col-lg-2 col-form-label col-form-label" for="input-settings[sanitizer_enable]">{{ text_sanitizer }}</label>
+								<div class="col-lg-10">
+									<div class="input-group">
+										<div class="btn-group" role="group">
+											<input type="radio" class="btn-check" name="settings[sanitizer_enable]" id="input-sanitizer_enable-1" autocomplete="off" value="1">
+											<label class="btn btn-outline-secondary" for="input-sanitizer_enable-1"> {{ text_on }}</label>
+											<input type="radio" class="btn-check" name="settings[sanitizer_enable]" id="input-sanitizer_enable-0" autocomplete="off" value="0" checked="checked">
+											<label class="btn btn-outline-secondary" for="input-sanitizer_enable-0"> {{ text_off }}</label>
+										</div>
+									</div>
+								</div>
+							</div>
+
+							<div class="row mb-3">
+								<label class="col-lg-2 col-form-label col-form-label" for="input-settings[sanitizer_case]">{{ entry_case_filename }}</label>
+								<div class="col-lg-10">
+									<div class="input-group">
+										<div class="btn-group" role="group">
+											<input type="radio" class="btn-check" name="settings[sanitizer_case]" id="input-sanitizer_case-0" autocomplete="off" value="0">
+											<label class="btn btn-outline-secondary" for="input-trash-0"> {{ text_off }}</label>
+
+											<input type="radio" class="btn-check" name="settings[sanitizer_case]" id="input-sanitizer_case-lower" autocomplete="off" value="lower" checked="checked">
+											<label class="btn btn-outline-secondary" for="input-trash-lower"> {{ text_lower }}</label>
+
+											<input type="radio" class="btn-check" name="settings[sanitizer_case]" id="input-sanitizer_case-upper" autocomplete="off" value="upper">
+											<label class="btn btn-outline-secondary" for="input-sanitizer_case-upper"> {{ text_upper }}</label>
+
+											<input type="radio" class="btn-check" name="settings[sanitizer_case]" id="input-sanitizer_case-capitalize" autocomplete="off" value="capitalize">
+											<label class="btn btn-outline-secondary" for="input-sanitizer_case-capitalize"> {{ text_capitalize }}</label>
+										</div>
+									</div>
+								</div>
+							</div>
+
+							<div class="row mb-3">
+								<label class="col-lg-2 col-form-label col-form-label" for="input-settings[sanitizer_case_ext]">{{ entry_case_extension }}</label>
+								<div class="col-lg-10">
+									<div class="input-group">
+										<div class="btn-group" role="group">
+											<input type="radio" class="btn-check" name="settings[sanitizer_case_ext]" id="input-sanitizer_case_ext-0" autocomplete="off" value="0">
+											<label class="btn btn-outline-secondary" for="input-sanitizer_case_ext-0"> {{ text_off }}</label>
+
+											<input type="radio" class="btn-check" name="settings[sanitizer_case_ext]" id="input-sanitizer_case_ext-lower" autocomplete="off" value="lower" checked="checked">
+											<label class="btn btn-outline-secondary" for="input-sanitizer_case_ext-lower"> {{ text_lower }}</label>
+
+											<input type="radio" class="btn-check" name="settings[sanitizer_case_ext]" id="input-sanitizer_case_ext-upper" autocomplete="off" value="upper">
+											<label class="btn btn-outline-secondary" for="input-sanitizer_case_ext-upper"> {{ text_upper }}</label>
+										</div>
+									</div>
+								</div>
+							</div>
+
+							<legend>{{ entry_replace }}</legend>
+							<div class="row mb-3">
+								<label class="col-lg-2 col-form-label col-form-label" for="input-settings[sanitizer_replace]">{{ entry_replace }}</label>
+								<div class="col-lg-10">
+									<div class="input-group">
+										<div class="btn-group" role="group">
+											<input type="radio" class="btn-check" name="settings[sanitizer_replace]" id="input-sanitizer_replace-1" autocomplete="off" value="1" checked="checked">
+											<label class="btn btn-outline-secondary" for="input-sanitizer_replace-1"> {{ text_on }}</label>
+											<input type="radio" class="btn-check" name="settings[sanitizer_replace]" id="input-sanitizer_replace-0" autocomplete="off" value="0">
+											<label class="btn btn-outline-secondary" for="input-sanitizer_replace-0"> {{ text_off }}</label>
+										</div>
+									</div>
+								</div>
+							</div>
+							<div class="row mb-3">
+								<label class="col-lg-2 col-form-label col-form-label" for="input-settings[sanitizer_replace_chars]">{{ entry_replace_chars }}</label>
+								<div class="col-lg-10">
+									<textarea id="settings[sanitizer_replace_chars]" name="settings[sanitizer_replace_chars]" placeholder="|space|=>-,|comma|=>_%=>-," rows="3" class="form-control"></textarea>
+									<small class="form-text">{{ text_case_sensitive }}</small>
+								</div>
+							</div>
+
+							<div class="row mb-3">
+								<label class="col-lg-2 col-form-label col-form-label" for="input-settings[sanitizer_trim_chars]">{{ entry_trim_chars }}</label>
+								<div class="col-lg-10">
+									<input id="settings[sanitizer_trim_chars]" name="settings[sanitizer_trim_chars]" placeholder="-_ " rows="3" class="form-control" value="">
+									<small class="form-text">{{ text_trim }}</small>
+								</div>
+							</div>
+
+							<legend>{{ entry_translit }}</legend>
+							<div class="row mb-3">
+								<label class="col-lg-2 col-form-label col-form-label" for="input-settings[sanitizer_translit]">{{ entry_translit }}</label>
+								<div class="col-lg-10">
+									<div class="input-group">
+										<div class="btn-group" role="group">
+											<input type="radio" class="btn-check" name="settings[sanitizer_translit]" id="input-sanitizer_translit-1" autocomplete="off" value="1" checked="checked">
+											<label class="btn btn-outline-secondary" for="input-sanitizer_translit-1"> {{ text_on }}</label>
+											<input type="radio" class="btn-check" name="settings[sanitizer_translit]" id="input-sanitizer_translit-0" autocomplete="off" value="0">
+											<label class="btn btn-outline-secondary" for="input-sanitizer_translit-0"> {{ text_off }}</label>
+										</div>
+									</div>
+								</div>
+							</div>
+							<div class="row mb-3">
+								<label class="col-lg-2 col-form-label col-form-label" for="input-settings[sanitizer_translit_chars]">{{ entry_translit_chars }}</label>
+								<div class="col-lg-10">
+									<textarea id="settings[sanitizer_translit_chars]" name="settings[sanitizer_translit_chars]" placeholder="A=>Z,C=>Y,E=>X" rows="3" class="form-control"></textarea>
+									<small class="form-text">{{ text_case_insensitive }}</small>
+								</div>
+							</div>
+
+
+						</div>
+
+						<div class="tab-pane" id="tab-watermark">
+							<div class="row mb-3">
+								<label class="col-lg-2 col-form-label col-form-label" for="input-settings[watermark_enable]">{{ text_watermark }}</label>
+								<div class="col-lg-10">
+									<div class="input-group">
+										<div class="btn-group" role="group">
+											<input type="radio" class="btn-check" name="settings[watermark_enable]" id="input-watermark_enable-1" autocomplete="off" value="1">
+											<label class="btn btn-outline-secondary" for="input-watermark_enable-1"> {{ text_on }}</label>
+											<input type="radio" class="btn-check" name="settings[watermark_enable]" id="input-watermark_enable-0" autocomplete="off" value="0" checked="checked">
+											<label class="btn btn-outline-secondary" for="input-watermark_enable-0"> {{ text_off }}</label>
+										</div>
+									</div>
+								</div>
+							</div>
+							<div class="row mb-3">
+								<label class="col-lg-2 col-form-label col-form-label" for="input-watermark_source">{{ entry_watermark_source }}</label>
+								<div class="col-lg-10">
+									<input type="text" name="settings[watermark_source]" value="" placeholder="image/elfinder_watermark.png" id="input-watermark_source" class="form-control"/>
+								</div>
+							</div>
+							<div class="row mb-3">
+								<label class="col-lg-2 col-form-label col-form-label" for="input-watermark_targetMinPixel">{{ entry_watermark_targetMinPixel }}</label>
+								<div class="col-lg-10">
+									<input type="text" name="settings[watermark_targetMinPixel]" value="300" placeholder="200" id="input-watermark_targetMinPixel" class="form-control"/>
+								</div>
+							</div>
+							<div class="row mb-3">
+								<label class="col-lg-2 col-form-label col-form-label" for="input-watermark_position">{{ entry_watermark_position }}</label>
+								<div class="col-lg-2">
+									<select class="form-select" id="input-watermark_position" name="settings[watermark_position]">
+										<option value="LT">{{ text_left_top }}</option>
+										<option value="CT">{{ text_center_top }}</option>
+										<option value="RT">{{ text_right_top }}</option>
+										<option value="LM">{{ text_left_medium }}</option>
+										<option value="CM">{{ text_center_medium }}</option>
+										<option value="RM">{{ text_right_medium }}</option>
+										<option value="LB">{{ text_left_bottom }}</option>
+										<option value="CB">{{ text_center_bottom }}</option>
+										<option value="RB" selected="selected">{{ text_right_bottom }}</option>
+									</select>
+								</div>
+								<label class="col-lg-2 col-form-label col-form-label" for="input-watermark_ratio">{{ entry_watermark_ratio }}</label>
+								<div class="col-lg-2">
+									<input type="text" name="settings[watermark_ratio]" value="0.2" placeholder="0.2" id="input-watermark_ratio" class="form-control"/>
+								</div>
+							</div>
+							<div class="row mb-3">
+								<label class="col-lg-2 col-form-label col-form-label" for="input-watermark_marginX">{{ entry_watermark_marginX }}</label>
+								<div class="col-lg-2">
+									<input type="text" name="settings[watermark_marginX]" value="10" placeholder="10" id="input-watermark_marginX" class="form-control"/>
+								</div>
+								<label class="col-lg-2 col-form-label col-form-label" for="input-watermark_marginY">{{ entry_watermark_marginY }}</label>
+								<div class="col-lg-2">
+									<input type="text" name="settings[watermark_marginY]" value="10" placeholder="10" id="input-watermark_marginY" class="form-control"/>
+								</div>
+							</div>
+							<div class="row mb-3">
+								<label class="col-lg-2 col-form-label col-form-label" for="input-watermark_transparency">{{ entry_watermark_transparency }}</label>
+								<div class="col-lg-2">
+									<input type="text" name="settings[watermark_transparency]" value="60" placeholder="60" id="input-watermark_transparency" class="form-control"/>
+								</div>
+								<label class="col-lg-2 col-form-label col-form-label" for="input-watermark_quality">{{ entry_watermark_quality }}</label>
+								<div class="col-lg-2">
+									<input type="text" name="settings[watermark_quality]" value="95" placeholder="95" id="input-watermark_quality" class="form-control"/>
+								</div>
+							</div>
+							{# <div class="row mb-3">
+								<label class="col-lg-2 col-form-label col-form-label" for="input-watermark_targetMinPixel">{{ entry_watermark_targetType }}</label>
+								<div class="col-lg-2">
+									<input type="text" name="settings[watermark_targetType]" value="IMG_GIF|IMG_JPG|IMG_PNG|IMG_WBMP" placeholder="IMG_GIF|IMG_JPG|IMG_PNG|IMG_WBMP" id="input-watermark_targetType" class="form-control"/>
+								</div>
+								<label class="col-lg-2 col-form-label col-form-label" for="input-watermark_interlace">{{ entry_watermark_interlace }}</label>
+								<div class="col-lg-2">
+									<input type="text" name="settings[watermark_interlace]" value="IMG_GIF|IMG_JPG" placeholder="IMG_GIF|IMG_JPG" id="input-watermark_interlace" class="form-control"/>
+								</div>
+							</div> #}
+							<div class="row mb-3">
+								<label class="col-lg-2 col-form-label col-form-label" for="input-watermark_offDropWith">{{ entry_watermark_offDropWith }}</label>
+								<div class="col-lg-2">
+									<select class="form-select" id="input-watermark_offDropWith" name="settings[watermark_offDropWith]">
+										<option value="0"></option>
+										<option value="8">ALT</option>
+										<option value="4">CTRL</option>
+										<option value="2">META</option>
+										<option value="1" selected="selected">SHIFT</option>
+									</select>
+								</div>
+								<label class="col-lg-2 col-form-label col-form-label" for="input-watermark_onDropWith">{{ entry_watermark_onDropWith }}</label>
+								<div class="col-lg-2">
+									<select class="form-select" id="input-watermark_onDropWith" name="settings[watermark_onDropWith]">
+										<option value="0" selected="selected"></option>
+										<option value="8">ALT</option>
+										<option value="4">CTRL</option>
+										<option value="2">META</option>
+										<option value="1">SHIFT</option>
+									</select>
+								</div>
+							</div>
+						</div>
+
+						<div class="tab-pane" id="tab-autoresize">
+							<div class="row mb-3">
+								<label class="col-lg-2 col-form-label col-form-label" for="input-settings[autoresize_enable]">{{ text_autoresize }}</label>
+								<div class="col-lg-10">
+									<div class="input-group">
+										<div class="btn-group" role="group">
+											<input type="radio" class="btn-check" name="settings[autoresize_enable]" id="input-autoresize_enable-1" autocomplete="off" value="1">
+											<label class="btn btn-outline-secondary" for="input-autoresize_enable-1"> {{ text_on }}</label>
+											<input type="radio" class="btn-check" name="settings[autoresize_enable]" id="input-autoresize_enable-0" autocomplete="off" value="0" checked="checked">
+											<label class="btn btn-outline-secondary" for="input-autoresize_enable-0"> {{ text_off }}</label>
+										</div>
+									</div>
+								</div>
+							</div>
+							<div class="row mb-3">
+								<label class="col-lg-2 col-form-label col-form-label" for="input-autoresize_maxWidth">{{ entry_autoresize_maxWidth }}</label>
+								<div class="col-lg-2">
+									<input type="text" name="settings[autoresize_maxWidth]" value="1600" placeholder="10" id="input-autoresize_maxWidth" class="form-control"/>
+								</div>
+								<label class="col-lg-2 col-form-label col-form-label" for="input-autoresize_maxHeight">{{ entry_autoresize_maxHeight }}</label>
+								<div class="col-lg-2">
+									<input type="text" name="settings[autoresize_maxHeight]" value="1600" placeholder="10" id="input-autoresize_maxHeight" class="form-control"/>
+								</div>
+							</div>
+							<div class="row mb-3">
+								<label class="col-lg-2 col-form-label col-form-label" for="input-autoresize_quality">{{ entry_watermark_quality }}</label>
+								<div class="col-lg-10">
+									<input type="text" name="settings[autoresize_quality]" value="95" placeholder="95" id="input-autoresize_quality" class="form-control"/>
+								</div>
+							</div>
+							<div class="row mb-3">
+								<label class="col-lg-2 col-form-label col-form-label" for="input-autoresize_offDropWith">{{ entry_watermark_offDropWith }}</label>
+								<div class="col-lg-2">
+									<select class="form-select" id="input-autoresize_offDropWith" name="settings[autoresize_offDropWith]">
+										<option value="0"></option>
+										<option value="8">ALT</option>
+										<option value="4">CTRL</option>
+										<option value="2">META</option>
+										<option value="1" selected="selected">SHIFT</option>
+									</select>
+								</div>
+								<label class="col-lg-2 col-form-label col-form-label" for="input-autoresize_onDropWith">{{ entry_watermark_onDropWith }}</label>
+								<div class="col-lg-2">
+									<select class="form-select" id="input-autoresize_onDropWith" name="settings[autoresize_onDropWith]">
+										<option value="0" selected="selected"></option>
+										<option value="8">ALT</option>
+										<option value="4">CTRL</option>
+										<option value="2">META</option>
+										<option value="1">SHIFT</option>
+									</select>
+								</div>
+							</div>
+						</div>
+
+						<div class="tab-pane" id="tab-license">
+							<div class="row mb-3 action-group-default">
+								<div class="text-end">
+									<button type="button" id="btn-elfinder-updates-check" onclick="elf.checkUpdates({btn: this});" data-bs-toggle="tooltip" title="{{ text_check_updates }}" class="btn btn-warning"><i class="fa fa-refresh fas fa-sync-alt"></i> {{ text_check_updates }}</button>
+								</div>
+								<div class="elfinder-updates-check mt-2"></div>
+							</div>
+
+							<div class="alert alert-info alert-dismissible"><i class="fa fa-exclamation-circle"></i> {{ help_license }}<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
+							<div class="row mb-3 action-group-default">
+								<label class="col-lg-2 col-form-label" for="settings[webstore]">{{ entry_webstore }}</label>
+								<div class="col-lg-10">
+									<select name="settings[webstore]" id="settings[webstore]" class="form-select">
+										<option value="">{{ text_select }}</option>
+										<option value="1">OpenCart Marketplace (opencart.com)</option>
+										<option value="2">Cl!cker website (opencart.click)</option>
+									</select>
+									<small class="form-text">{{ help_webstore }}</small>
+								</div>
+							</div>
+							<div class="row mb-3 action-group-default">
+								<label class="col-lg-2 col-form-label" for="settings[order_id]">{{ entry_order_id }}</label>
+								<div class="col-lg-10">
+									<input type="text" name="settings[order_id]" value="" placeholder="" id="settings[order_id]" class="form-control" />
+									<small class="form-text">{{ help_order_id }}</small>
+								</div>
+							</div>
+						</div>
+
+						<div class="tab-pane" id="tab-about">
+							<div class="row mb-3">
+								<label class="col-sm-2 col-form-label">Product</label>
+								<label class="col-sm-10 col-form-label" style="text-align: left; font-weight: normal;">
+								File Manager (elFinder) integration v.{{ ex_version }} by Cl!cker
+								</label>
+							</div>
+							<div class="row mb-3">
+								<label class="col-sm-2 col-form-label">Support</label>
+								<label class="col-sm-10 col-form-label" style="text-align: left; font-weight: normal;">
+								info@clicker.com.ua
+								</label>
+							</div>
+							<div class="row mb-3">
+								<label class="col-sm-2 col-form-label">Our modules</label>
+								<label class="col-sm-10 col-form-label" style="text-align: left; font-weight: normal;">
+								<a href="https://www.opencart.com/index.php?route=marketplace/extension&filter_member=Cl!cker" target="_blank">OpenCart Marketplace</a> or <a href="https://opencart.click" target="_blank">opencart.click</a>
+								</label>
+							</div>
+						</div>
+					</div>
+				</form>
+			</div>
+		</div>
+	</div>
+</div>
+
+<script type="text/javascript" src="../extension/clicker_elfinder/admin/view/js/script.js?t={{ ("now"|date("YmdH")) }}"></script>
+
+<script>
+var elf = null;
+document.addEventListener("DOMContentLoaded", function() {
+	elf = new c_elf({
+		version: '{{ ex_version }}',
+		oc: '{{ oc_version }}',
+		token_name: '{{ token_name }}',
+		user_token: '{{ user_token }}',
+		settings_url: '{{ settings_url }}',
+		modal: {{ modal|number_format }},
+		iframe: {{ iframe|number_format }},
+		multiple: '{{ multiple }}',
+		thumb_image: '{{ thumb_image }}',
+		target_image: '{{ target_image }}',
+		target_ckeditor: '{{ target_ckeditor }}',
+		CKEditorFuncNum: '{{ CKEditorFuncNum }}',
+		button_cancel: '{{ button_cancel }}',
+		button_save: '{{ button_save }}',
+		text_confirm_clear_cache: '{{ text_confirm_clear_cache }}',
+		selector: '',
+		alt_jqueryui_src: '',
+		alt_jquery_src: '',
+		settings: {% if (settings) %} {{ settings|json_encode() }} {% else %} {} {% endif %},
+
+		el_options: {
+			'navbar': {
+				minWidth : 1500,
+				maxWidth : 5000,
+				autoHideUA: ['Mobile'],
+			}
+		}
+	});
+
+
+	if (elf.settings) {
+		for (idx in elf.settings) {
+			var element = $('form#form-module [name="settings[' + idx + ']"]');
+			var value = elf.settings[idx];
+			if ($(element).length) {
+				//console.log($(element));
+				if ($(element).is('input')) {
+					if ($(element).attr('type') == 'checkbox') {
+						if (value) {
+							$(element).removeAttr('checked').removeProp('checked').change().click();
+						} else {
+							$(element).attr('checked', 'checked').prop('checked', 'checked').change().click();
+						}
+
+					} else if ($(element).attr('type') == 'radio') {
+						if ($(element).parent().is('.btn-group')) {
+							$(element).each(function(k,v) {
+								if ($(this).val() == value) {
+									$(this).attr('checked', 'checked').prop('checked', 'checked');
+								} else {
+									$(this).removeAttr('checked').removeProp('checked');
+								}
+							});
+						}
+
+					} else {
+						//console.log(value);
+						$(element).val(value).change();
+					}
+				}
+				if ($(element).is('select')) {
+					$(element).val(value).change();
+				}
+				if ($(element).is('textarea')) {
+					$(element).val(value).change();
+				}
+			}
+		}
+	}
+});
+</script>
+
+{{ footer }}

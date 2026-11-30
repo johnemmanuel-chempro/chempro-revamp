@@ -1,0 +1,11 @@
+{% if modules %}
+{% if page_route starts with 'account/' %}
+<aside id="column-left" class="col-12 col-sm-3">
+{% else %}
+<aside id="column-left" class="col-3 d-none d-md-block">
+{% endif %}
+  {% for module in modules %}
+  {{ module }}
+  {% endfor %}
+</aside>
+{% endif %}

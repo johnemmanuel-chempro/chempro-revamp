@@ -1,0 +1,272 @@
+{{ header }}
+{% if gtm_view_item_list is defined and gtm_view_item_list %}
+<script>
+window.dataLayer = window.dataLayer || [];
+window.dataLayer.push({{ gtm_view_item_list|json_encode|raw }});
+</script>
+{% endif %}
+{% if banner_web or banner_mobile %}
+  <div class="page-banner" style="aspect-ratio: {{ banner_web_width|default(1920) }} / {{ banner_web_height|default(350) }};">
+    <picture class="d-flex justify-content-center">
+      <source media="(max-width: 575.98px)" srcset="{{ banner_mobile }}">
+      <img src="{{ banner_web }}" alt="{{ image_alt ? image_alt : heading_title }}" class="banner-fluid" width="{{ banner_web_width|default(1920) }}" height="{{ banner_web_height|default(350) }}"{% if banner_web %} fetchpriority="high"{% endif %}>
+    </picture>
+  </div>
+{% endif %}
+<div id="product-category" class="container">
+  <ul class="breadcrumb position-absolute top-0">
+    {% for breadcrumb in breadcrumbs %}
+      <li class="breadcrumb-item "><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+    {% endfor %}
+  </ul>
+  <div class="row pt-4">
+    <div id="content" class="col">
+      <h1>{{ heading_title }}</h1>
+      {% if is_compounding %}
+      <style>
+      body:has(.compounding-notice) {
+        background: #fff;
+      }
+      .compounding-notice {
+        border: 1px solid #005FAA;
+        border-radius: 14px;
+        background: #fbfbfb;
+        text-align: center;
+        color: #005FAA;
+        padding: 2.75rem 2rem;
+        margin: 1.25rem 0 0.5rem;
+      }
+      .compounding-notice p {
+        color: #005FAA;
+        font-size: calc(1em + 2px);
+        max-width: 860px;
+        margin: 0 auto 0.85rem;
+        line-height: 1.6;
+      }
+      .compounding-notice .compounding-notice-actions {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 0.75rem;
+        margin-top: 1.35rem;
+      }
+      .compounding-notice .btn-compounding-email,
+      .compounding-notice .btn-compounding-phone {
+        font-weight: 700;
+        letter-spacing: .4px;
+        text-transform: uppercase;
+        padding: .55rem 1.35rem;
+        border-radius: 4px;
+        min-width: 118px;
+      }
+      .compounding-notice .btn-compounding-email {
+        background: #F5E000;
+        border: 1px solid #F5E000;
+        color: #005FAA;
+      }
+      .compounding-notice .btn-compounding-email:hover {
+        background: #e6d200;
+        border-color: #e6d200;
+        color: #005FAA;
+      }
+      .compounding-notice .btn-compounding-phone {
+        background: #005FAA;
+        border: 1px solid #005FAA;
+        color: #fff;
+      }
+      .compounding-notice .btn-compounding-phone:hover {
+        background: #004e8c;
+        border-color: #004e8c;
+        color: #fff;
+      }
+      </style>
+      <div class="compounding-notice">
+        <p>We're making a few updates to this page to provide you with a better experience. Thank you for your patience.</p>
+        <p>In the meantime, please contact us directly via email at pharmacy@pharmacydirect.com.au to place an order for compounded medicines or enquire about our compounding products and services.</p>
+        <div class="compounding-notice-actions">
+          <a href="mailto:pharmacy@pharmacydirect.com.au" class="btn btn-compounding-email">Email us</a>
+          {% if compounding_telephone %}
+          <a href="tel:{{ compounding_telephone|replace({' ': ''}) }}" class="btn btn-compounding-phone">Call us</a>
+          {% endif %}
+        </div>
+      </div>
+      {% endif %}
+      {% if description and not is_compounding %}
+        <div class="row ">
+          {% if description %}
+            <div class="col-12">
+              {{ description }}
+            </div>
+          {% endif %}
+        </div>
+      {% endif %}
+
+      {% if how_to_order_content and not is_compounding %}
+        {{ how_to_order_content }}
+      {% endif %}
+
+      {% if not is_compounding %}
+      {{ content_top }}
+      {% endif %}
+      <!--{% if categories %}
+        <h3>{{ text_refine }}</h3>
+        {% if categories|length <= 5 %}
+          <div class="row">
+            <div class="col-sm-3">
+              <ul>
+                {% for category in categories %}
+                  <li><a href="{{ category.href }}">{{ category.name }}</a></li>
+                {% endfor %}
+              </ul>
+            </div>
+          </div>
+        {% else %}
+          <div class="row row-cols-sm-2 row-cols-lg-4">
+            {% set total = category.children|length %}
+            {% if total > 20 %}
+              {% set batch = (total / 4)|round(0, 'ceil') %}
+            {% else %}
+              {% set batch = 5 %}
+            {% endif %}
+            {% for category in categories|batch(batch) %}
+              <div class="col">
+                <ul>
+                  {% for child in category %}
+                    <li><a href="{{ child.href }}">{{ child.name }}</a></li>
+                  {% endfor %}
+                </ul>
+              </div>
+            {% endfor %}
+          </div>
+          <br/>
+        {% endif %}
+      {% endif %}-->
+      {% if not is_smoking_cessation_main %}
+      {% if products or search %}
+        <div class="row">
+          <!--<div class="col-lg-3">
+            <div class="mb-3">
+              <a href="{{ compare }}" id="compare-total" class="btn btn-primary d-block"><i class="fa-solid fa-arrow-right-arrow-left"></i> <span class="d-none d-xl-inline">{{ text_compare }}</span></a>
+            </div>
+          </div>
+          <div class="col-lg-1 d-none d-lg-block">
+            <div class="btn-group">
+              <button type="button" id="button-list" class="btn btn-light" data-bs-toggle="tooltip" title="{{ button_list }}"><i class="fa-solid fa-table-list"></i></button>
+              <button type="button" id="button-grid" class="btn btn-light" data-bs-toggle="tooltip" title="{{ button_grid }}"><i class="fa-solid fa-table-cells"></i></button>
+            </div>
+          </div>-->
+          <div class="col-lg-8 col-12">
+            <div class="input-group mb-3">
+              <input type="text" id="input-search" class="form-control" placeholder="Search products" value="{{ search }}">
+              <button class="btn btn-primary" type="button" id="button-search" aria-label="{{ button_search }}"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i></button>
+            </div>
+          </div>
+          {% if products %}
+          <div class="col-lg-2 col-6">
+            <div class="input-group mb-3">
+              <label for="input-sort" class="input-group-text">{{ text_sort }}</label>
+              <select id="input-sort" class="form-select" onchange="location = this.value;">
+                {% for sorts in sorts %}
+                  <option value="{{ sorts.href }}"{% if sorts.value == '%s-%s'|format(sort, order) %} selected{% endif %}>{{ sorts.text }}</option>
+                {% endfor %}
+              </select>
+            </div>
+          </div>
+          <div class="col-lg-2 col-6">
+            <div class="input-group mb-3">
+              <label for="input-limit" class="input-group-text">{{ text_limit }}</label>
+              <select id="input-limit" class="form-select" onchange="location = this.value;">
+                {% for limits in limits %}
+                  <option value="{{ limits.href }}"{% if limits.value == limit %} selected{% endif %}>{{ limits.text }}</option>
+                {% endfor %}
+              </select>
+            </div>
+          </div>
+          {% endif %}
+        </div>
+      {% endif %}
+
+      {% if products %}
+        <div id="product-list" class="row row-cols-2 row-cols-sm-2 row-cols-md-3 row-cols-lg-5 mt-2">
+          {% for product in products %}
+            <div class="col mb-3">{{ product }}</div>
+          {% endfor %}
+        </div>
+
+        <div class="row">
+          <div class="col text-center pt-4">{{ pagination }}</div>
+          <!--<div class="col-sm-6 text-end">{{ results }}</div>-->
+        </div>
+      {% endif %}
+
+      {% if not products and not is_compounding %}
+        {% if search %}
+          <p>No products found matching "{{ search }}". Try a different search term.</p>
+        {% else %}
+          <p>{{ text_no_results }}</p>
+        {% endif %}
+      {% endif %}
+
+      {% if not categories and not products and not is_compounding %}
+        <div class="text-end"><a href="{{ continue }}" class="btn btn-primary">{{ button_continue }}</a></div>
+      {% endif %}
+      {% endif %}
+      {% if not is_compounding %}
+      {{ content_bottom }}
+      {% endif %}
+    
+      {% if smoking_cessation_menu %}
+        <div class="  {{ is_smoking_cessation_main ? '' : 'pt-5' }}">
+          {{ smoking_cessation_menu }}
+        </div>
+      {% endif %}
+    
+    </div>
+    {{ column_right }}</div>
+</div>
+
+<!-- Warning Popups -->
+
+{% if adult_content_modal %}
+  {{ adult_content_modal }}
+{% endif %}
+
+
+{% if compounded_expiry_notice_modal %}
+  {{ compounded_expiry_notice_modal }}
+{% endif %}
+
+<!-- End Warning Popups -->
+
+{% if schema_breadcrumb %}
+  <script type="application/ld+json">
+  {{ schema_breadcrumb|raw }}
+  </script>
+{% endif %}
+
+{% if schema_category %}
+  <script type="application/ld+json">
+  {{ schema_category|raw }}
+  </script>
+{% endif %}
+
+<script type="text/javascript"><!--
+$('#button-search').on('click', function() {
+    var url = '{{ search_url|raw }}';
+    var search = $('#input-search').val().trim();
+
+    if (search) {
+        url += (url.indexOf('?') !== -1 ? '&' : '?') + 'category_product_search=' + encodeURIComponent(search);
+    }
+
+    location = url;
+});
+
+$('#input-search').on('keydown', function(e) {
+    if (e.keyCode == 13) {
+        $('#button-search').trigger('click');
+    }
+});
+//--></script>
+
+{{ footer }}

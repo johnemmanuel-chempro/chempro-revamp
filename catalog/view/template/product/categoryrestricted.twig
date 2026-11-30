@@ -1,0 +1,441 @@
+{{ header }}
+{% if banner_web or banner_mobile %}
+  <picture>
+  <source media="(max-width: 575.98px)" srcset="{{ banner_mobile }}">
+  <img src="{{ banner_web }}" alt="{{ heading_title }}" class="img-fluid">
+  </picture>
+{% endif %}
+
+<div class="container">
+    <ul class="breadcrumb position-absolute top-0">
+        {% for breadcrumb in breadcrumbs %}
+        <li class="breadcrumb-item "><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+        {% endfor %}
+    </ul>
+</div>
+
+<div class="container categoryrestricted">
+    <h1 class="text-primary fw-bold m-0 mt-5 mb-2">{{ heading_title }}</h1>
+    {% if smoking_cessation_menu %}
+        <div>
+          {{ description }}
+        </div>
+
+
+        <!-- alternative therapy content -->
+
+        <div class="mt-4 at-access-folder">
+          <!-- <h2 class="at-access-chooser-label fs-3 mb-2">Choose how to continue</h2> -->
+          <div class="at-access-tabs">
+            <div class="d-flex justify-content-between align-items-stretch smoking-cessation-alternative-therapy-item is-active" id="btn-upload-prescription" role="button" tabindex="0" data-target="form-container" aria-controls="form-container" aria-pressed="true">
+              <div class="at-access-copy">
+                <span class="at-access-kicker">Click here to</span>
+                <p class="fw-bold fs-4 at-access-title">Upload Your Prescription</p>
+              </div>
+              <img src="{{ AT_upload_prescription_icon }}" alt="" class="img-fluid">
+            </div>
+            <div class="d-flex justify-content-between align-items-stretch smoking-cessation-alternative-therapy-item" id="btn-start-journey" role="button" tabindex="0" data-target="journey-container" aria-controls="journey-container" aria-pressed="false">
+              <div class="at-access-copy">
+                <span class="at-access-kicker">Click here to</span>
+                  <p class="fw-bold fs-4 at-access-title">Book a $20 Consultation</p>
+                </div>
+                <img src="{{ AT_start_journey_icon }}" alt="" class="img-fluid">
+              </div>
+            </div>
+          <div class="at-access-panels">
+    {% endif %}
+
+    <div class="row g-0 auth-wrapper{% if not smoking_cessation_menu %} mt-4{% endif %}" id="form-container">
+        <!-- LEFT INFO PANEL -->
+        <div class="col-lg-7 info-panel">
+            <div class="d-flex align-items-start">
+                <div class="warning-icon me-4">⚠️</div>
+                <div>
+                <p>
+                    In order to purchase these products, you will need to register for an
+                    account (or login) and supply a copy of your prescription or TGA
+                    approval letter, receipt or treatment letter from affiliated clinic.
+                    Once your request for access has been approved, you will be notified
+                    by email and then be able to access and purchase these products online.
+                </p>
+                </div>
+             </div>
+                <p class="fw-bold mt-4">
+                    Please note:
+                    <span class="fw-normal">
+                    Hard copies of the prescription(s) will also need to be received by
+                    the pharmacy before the medication can be dispensed.
+                    </span>
+                </p>
+
+                <p class="fw-bold mt-4">
+                    Please do not hesitate to give us a call on
+                    <strong>1300 208 514</strong> and speak with one of our pharmacists for
+                    further information. Alternatively, more information is available
+                    <a href="{{ blog }}">here</a>.
+                </p>
+                </div>
+            
+       
+        <!-- RIGHT LOGIN PANEL -->
+        <div class="col-lg-5 right-panel">
+        {% if logged %}
+            {% if not category_pending_access %}
+                {% if is_smoking_cessation %}
+                    <h5 class="mb-4 text-light fw-bold">Start your journey with a prescription</h4>
+                    <h5 class="mb-4 text-light"> Already have a prescription? Upload it below to get started.</h5>
+                {% else %}
+                    <h5 class="mb-4 text-light"> Scan/Photo of Prescription, TGA approval, clinic receipt or treatment letter:</h5>
+                    <p class="mb-3 fw-bold text-light"> A hard copy of your prescription must be received by our pharmacy before your medication can be dispensed. If you need help with this process, please call 1300 208 514 to speak with a pharmacist.</p>
+                {% endif %}
+                <form id="access-request-form" action="{{ access_request_action }}" method="post">
+                    <input type="file" id="oc-upload-input" class="d-none">
+                    <input type="hidden" id="upload_code" name="upload_code" value="">
+                    <button id="button-upload" type="button" class="btn btn-primary w-100 border">CLICK TO UPLOAD FILE</button>
+                </form>
+
+                {% if is_smoking_cessation %}
+                    <h5 class="mb-4 text-light mt-5"> Don’t have one yet? We can help you get one.</h5>
+                    <button type="button" class="btn btn-primary w-100 border" id="btn-get-prescription">Get a prescription</button>
+                {% endif %}
+            {% else %}
+                <h5 class="mb-4 text-light"> Pending Review </h5>
+                <p class="mb-3 fw-bold text-light"> Your documentation has been received and is currently being reviewed by our pharmacy team. Approval usually takes 1–2 business days. You’ll receive an email as soon as your access is ready.</p>
+                <form id="access-request-form" action="{{ access_request_action }}" method="post">
+                    <input type="file" id="oc-upload-input" class="d-none">
+                    <input type="hidden" id="upload_code" name="upload_code" value="">
+                    <!--<button id="button-upload" type="button" class="btn btn-med-upload w-100">UPLOAD ANOTHER DOCUMENT</button>-->
+                </form>
+            {% endif %}
+
+           
+        {% else %}
+            <h5 class="mb-4 text-light fw-bold"> Please Sign In</h5>
+            <form id="form-login" action="{{ login }}" method="post" data-oc-toggle="ajax">
+                <div class="pb-3 pt-2">
+                    <!-- <label class="form-label text-white">
+                        Email <span class="text-danger">*</span>
+                    </label> -->
+                    <input type="email" name="email" class="form-control" placeholder="Enter Email address" required>
+                </div>
+                <div class="pb-3">
+                    <!-- <label class="form-label text-white"> Password <span class="text-danger">*</span> </label> -->
+                    <input type="password" name="password" class="form-control" placeholder="Enter Password" required>
+                    <input type="hidden" name="redirect" value="{{ redirect }}">
+                </div>
+                <div class="mt-4 p-0">
+                    <button type="submit" class="btn btn-outline-light btn-signin w-100 mb-2"> SIGN IN TO VIEW </button>
+                    <a href="{{ register }}" class="btn btn-view-cart btn-create w-100"> CREATE ACCOUNT </a>
+                    <p class="text-center mt-2">
+                        <a href="{{ forgotten }}" class="forgot-link text-light w-100"> Forgot password?</a>
+                    </p>
+                </div>
+            </form>
+            
+        {% endif %}
+        </div>
+    </div>
+
+    {% if smoking_cessation_menu %}
+        <div id="journey-container" class="d-none">
+          <iframe id="cliniko-23460639" data-src="https://dr-hermanus-bosman.au4.cliniko.com/bookings?embedded=true&appointment_type_id=1830817231907333915#service" src="about:blank" frameborder="0" scrolling="auto" width="100%" height="600" style="pointer-events: auto; min-height: 0;"></iframe>
+        </div>
+          </div>
+        </div>
+    {% endif %}
+
+    {% if how_to_order_smoking_cessation %}
+      <div class="mt-5">
+        {{ how_to_order_smoking_cessation }}
+      </div>
+    {% endif %}
+
+    {% if smoking_cessation_menu %}
+    <div class="categoryrestricted-smoking-cessation-info">
+      <div class="mt-5">
+          <h2 class="fw-bold fs-3">What is Alternative Therapy?</h2>
+          <p>Alternative therapy offers a personalised approach to supporting your health and wellbeing alongside conventional healthcare where appropriate. Depending on your individual needs, a healthcare professional will assess your circumstances and recommend suitable treatment options or lifestyle strategies. Whether you're looking for additional wellness support or assistance with quitting smoking, our team is here to help you make informed decisions about your care.​</p>
+      </div>
+      <div class="mt-5 at-program-steps">
+          <h2 class="fw-bold fs-3">How Our Alternative Therapy Program Works</h2>
+          <div class="at-program-steps-grid">
+            <div class="at-program-step-card">
+              <div class="at-program-step-num" aria-hidden="true">1</div>
+              <p class="at-program-step-title">Book Your Consultation</p>
+              <p class="at-program-step-text">Schedule your consultation with a healthcare professional at a time that suits you.</p>
+            </div>
+            <div class="at-program-step-card">
+              <div class="at-program-step-num" aria-hidden="true">2</div>
+              <p class="at-program-step-title">Attend Your Consultation and Receive Your Personalised Plan</p>
+              <p class="at-program-step-text">Discuss your quit smoking goals with a healthcare professional, who will provide guidance based on your individual circumstances.</p>
+            </div>
+            <div class="at-program-step-card">
+              <div class="at-program-step-num" aria-hidden="true">3</div>
+              <p class="at-program-step-title">Follow Your Personalised Plan</p>
+              <p class="at-program-step-text">Follow the approach recommended during your consultation.</p>
+            </div>
+          </div>
+      </div>
+      <div class="mt-5">
+        <h2 class="fw-bold fs-3">Frequently Asked Questions</h2>
+        <div id="faq-accordion" class="mt-3">
+          <div class="accordion" id="at-faq-questions">
+            <div class="accordion-item mb-1">
+              <h4 class="accordion-header" id="at-faq-q-1-heading">
+                <button class="accordion-button fw-bold fs-6 btn-primary text-light" type="button" data-bs-toggle="collapse" data-bs-target="#at-faq-q-1-collapse" aria-expanded="true" aria-controls="at-faq-q-1-collapse">
+                  <span class="text-capitalize p-2">Do I need a prescription for nicotine vaping?</span>
+                </button>
+              </h4>
+              <div id="at-faq-q-1-collapse" class="accordion-collapse collapse show" aria-labelledby="at-faq-q-1-heading" data-bs-parent="#at-faq-questions">
+                <div class="accordion-body">
+                  Yes. A valid prescription is required to access nicotine vaping products. If you don’t have one, you can book a consultation with a healthcare professional to discuss your options.
+                </div>
+              </div>
+            </div>
+            <div class="accordion-item mb-1">
+              <h4 class="accordion-header" id="at-faq-q-2-heading">
+                <button class="accordion-button collapsed fw-bold fs-6 btn-primary text-light" type="button" data-bs-toggle="collapse" data-bs-target="#at-faq-q-2-collapse" aria-expanded="false" aria-controls="at-faq-q-2-collapse">
+                  <span class="text-capitalize p-2">Can I use my existing nicotine vaping prescription?</span>
+                </button>
+              </h4>
+              <div id="at-faq-q-2-collapse" class="accordion-collapse collapse" aria-labelledby="at-faq-q-2-heading" data-bs-parent="#at-faq-questions">
+                <div class="accordion-body">
+                  Yes. If you already have a valid nicotine vaping prescription, you can upload it to access the available products
+                </div>
+              </div>
+            </div>
+            <div class="accordion-item mb-1">
+              <h4 class="accordion-header" id="at-faq-q-3-heading">
+                <button class="accordion-button collapsed fw-bold fs-6 btn-primary text-light" type="button" data-bs-toggle="collapse" data-bs-target="#at-faq-q-3-collapse" aria-expanded="false" aria-controls="at-faq-q-3-collapse">
+                  <span class="text-capitalize p-2">Do I need a prescription for NRT?</span>
+                </button>
+              </h4>
+              <div id="at-faq-q-3-collapse" class="accordion-collapse collapse" aria-labelledby="at-faq-q-3-heading" data-bs-parent="#at-faq-questions">
+                <div class="accordion-body">
+                  No. You do not need a prescription to access Nicotine Replacement Therapy (NRT) products.
+                </div>
+              </div>
+            </div>
+            <div class="accordion-item mb-1">
+              <h4 class="accordion-header" id="at-faq-q-4-heading">
+                <button class="accordion-button collapsed fw-bold fs-6 btn-primary text-light" type="button" data-bs-toggle="collapse" data-bs-target="#at-faq-q-4-collapse" aria-expanded="false" aria-controls="at-faq-q-4-collapse">
+                  <span class="text-capitalize p-2">Do I need an account to access the nicotine vaping products?</span>
+                </button>
+              </h4>
+              <div id="at-faq-q-4-collapse" class="accordion-collapse collapse" aria-labelledby="at-faq-q-4-heading" data-bs-parent="#at-faq-questions">
+                <div class="accordion-body">
+                  Yes. You’ll need to log in and create a patient profile before you can access nicotine vaping products.
+                </div>
+              </div>
+            </div>
+            <div class="accordion-item mb-1">
+              <h4 class="accordion-header" id="at-faq-q-5-heading">
+                <button class="accordion-button collapsed fw-bold fs-6 btn-primary text-light" type="button" data-bs-toggle="collapse" data-bs-target="#at-faq-q-5-collapse" aria-expanded="false" aria-controls="at-faq-q-5-collapse">
+                  <span class="text-capitalize p-2">Do I need to upload my prescription every time I order?</span>
+                </button>
+              </h4>
+              <div id="at-faq-q-5-collapse" class="accordion-collapse collapse" aria-labelledby="at-faq-q-5-heading" data-bs-parent="#at-faq-questions">
+                <div class="accordion-body">
+                  No. As long as you’re logged in and your prescription is still valid, you won’t need to upload it again each time you order.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-5 smoking-warning-inline">
+        <div class="d-flex align-items-center mb-3">
+          <img src="{{ smoking_warning_icon }}" alt="" class="img-fluid me-3" width="64" height="64">
+          <h2 class="fw-bold mb-0">Embrace a Smoke-Free Life</h2>
+        </div>
+        <p>
+          You are now entering our Smoking Cessation category. This section contains products designed to assist with nicotine replacement therapies (NRT), intended for therapeutic use as part of a structured quit-smoking program.
+        </p>
+        <p>
+          These include <span class="text-primary fw-bold">patches, gums, lozenges, and sprays,</span> which work by delivering controlled amounts of nicotine without the harmful chemicals found in cigarettes. You can be assured that these products comply with Australian regulatory standards and are commonly recommended as part of a structured quit-smoking plan.
+        </p>
+        <div class="smoking-warning-notice">
+          <p class="mb-0">
+            <span class="text-primary fw-bold">Important Regulatory Notice:</span>
+            While nicotine vapes may aid cessation, we recommend working toward eliminating all vaping use. Most nicotine vapes are unapproved by the TGA for safety, quality, or efficacy. For professional consultation, you can visit <strong><a href="https://quithub.com.au/" target="_blank" rel="noopener">quithub.com.au</a></strong> for a telehealth assessment.
+          </p>
+        </div>
+        <p class="mb-0 mt-3">
+          Pharmacy Direct is here to support you towards a smoke-free life. You can also contact other free services such as Quitline (13 78 48) or visit <strong><a target="_blank" rel="noopener" href="https://www.quit.org.au/">Quit.org.au</a></strong> for additional assistance.
+        </p>
+      </div>
+    </div>
+
+    <div class="mt-5">
+      {{ smoking_cessation_menu }}
+    </div>
+    {% endif %}
+
+    
+{% if how_to_order_content %}
+        {{ how_to_order_content }}
+      {% endif %}
+</div>
+
+<script>
+{% if smoking_cessation_menu %}
+(function () {
+  var clinikoLoaded = false;
+
+  window.addEventListener('message', function handleIFrameMessage(e) {
+    var clinikoBookings = document.getElementById('cliniko-23460639');
+    if (!clinikoBookings || typeof e.data !== 'string') return;
+    if (e.data.search('cliniko-bookings-resize') > -1) {
+      var height = Number(e.data.split(':')[1]);
+      if (!isNaN(height) && height > 0) {
+        clinikoBookings.style.minHeight = '0';
+        clinikoBookings.style.height = height + 'px';
+      }
+    }
+    if (e.data.search('cliniko-bookings-page') > -1) {
+      clinikoBookings.scrollIntoView();
+    }
+  });
+
+  function loadClinikoIframe() {
+    var iframe = document.getElementById('cliniko-23460639');
+    if (!iframe || clinikoLoaded) return;
+    var src = iframe.getAttribute('data-src');
+    if (src) {
+      iframe.setAttribute('src', src);
+      clinikoLoaded = true;
+    }
+  }
+
+  function showPanel(targetId, activeBtn) {
+    var formContainer = document.getElementById('form-container');
+    var journeyContainer = document.getElementById('journey-container');
+    var uploadBtn = document.getElementById('btn-upload-prescription');
+    var journeyBtn = document.getElementById('btn-start-journey');
+
+    if (formContainer) {
+      if (targetId === 'form-container') {
+        formContainer.classList.remove('d-none');
+      } else {
+        formContainer.classList.add('d-none');
+      }
+    }
+
+    if (journeyContainer) {
+      if (targetId === 'journey-container') {
+        journeyContainer.classList.remove('d-none');
+        loadClinikoIframe();
+      } else {
+        journeyContainer.classList.add('d-none');
+      }
+    }
+
+    if (uploadBtn) {
+      var uploadActive = activeBtn === uploadBtn;
+      uploadBtn.classList.toggle('is-active', uploadActive);
+      uploadBtn.setAttribute('aria-pressed', uploadActive ? 'true' : 'false');
+    }
+    if (journeyBtn) {
+      var journeyActive = activeBtn === journeyBtn;
+      journeyBtn.classList.toggle('is-active', journeyActive);
+      journeyBtn.setAttribute('aria-pressed', journeyActive ? 'true' : 'false');
+    }
+
+    var panel = document.getElementById(targetId);
+    if (panel) {
+      setTimeout(function () {
+        panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 50);
+    }
+  }
+
+  function bindToggle(btn) {
+    if (!btn) return;
+    btn.addEventListener('click', function () {
+      showPanel(btn.getAttribute('data-target'), btn);
+    });
+    btn.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        showPanel(btn.getAttribute('data-target'), btn);
+      }
+    });
+  }
+
+  bindToggle(document.getElementById('btn-upload-prescription'));
+  bindToggle(document.getElementById('btn-start-journey'));
+
+  var getPrescriptionBtn = document.getElementById('btn-get-prescription');
+  if (getPrescriptionBtn) {
+    getPrescriptionBtn.addEventListener('click', function () {
+      showPanel('journey-container', document.getElementById('btn-start-journey'));
+    });
+  }
+})();
+{% endif %}
+
+$(document).on('click', 'button[id^="button-upload"]', function () {
+    const button = this;
+    $('#oc-upload-input').trigger('click');
+    const upload_token = '{{ upload_token }}';
+    $('#oc-upload-input').off('change').on('change', function () {
+        if (!this.files.length) return;
+        const formData = new FormData();
+        formData.append('file', this.files[0]);
+        button.disabled = true;
+        button.innerHTML = '<span style="color:#fff; font-size:14px;" class="w-100"> <span class="spinner-border spinner-border-sm me-2"></span>Uploading </span>';
+        $.ajax({
+            url: 'index.php?route=tool/upload&upload_token=' + upload_token,
+            type: 'POST',
+            dataType: 'json',
+            data: formData,
+            processData: false,
+            contentType: false,
+            success: function (json) {
+                $('.text-danger').remove();
+
+                if (json.error) {
+                    Swal.fire({
+                        html: "<p>"+ json.error +" </p>",
+                        width: 400,
+                        confirmButtonColor: "#229ac8",
+                        scrollbarPadding: true,
+                        icon: "warning"
+                    });
+                }
+
+                if (json.success) {
+                    $('#upload_filename')
+                        .html('<i class="fa fa-check text-success me-1"></i>' + json.filename)
+                        .removeClass('d-none');
+                    $('#button-upload').addClass('d-none');
+                   $('#request-access-btn').prop('disabled', false);
+                    $('input[name="upload_code"]').val(json.code);
+
+                    $('#access-request-form').submit();
+
+                    Swal.fire({
+                        html: "<h3> Upload Received</h3> <p> Approval is required before you can purchase this item. </p>",
+                        width: 400,
+                        confirmButtonColor: "#229ac8",
+                        scrollbarPadding: true,
+                        icon: "warning"
+                    });
+                }
+            },
+            error: function (xhr) {
+                alert(xhr.responseText);
+            },
+            complete: function () {
+                button.disabled = false;
+                button.innerHTML = '<i class="fa fa-upload me-2"></i>Upload';
+                $('#oc-upload-input').val('');
+            }
+        });
+
+    });
+});
+</script>
+
+{{ footer }}

@@ -1,0 +1,178 @@
+
+
+
+{{ header }}
+
+<div class="container">
+  <ul class="breadcrumb position-absolute top-0"> 
+    {% for breadcrumb in breadcrumbs %} 
+      <li class="breadcrumb-item">
+        <a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a>
+      </li> 
+    {% endfor %} 
+  </ul>
+</div>
+
+{% if banner or mobile_banner %}
+  <div class="page-banner" style="aspect-ratio: {{ banner_width|default(1920) }} / {{ banner_height|default(350) }};">
+    <picture class="d-flex justify-content-center">
+      {% if mobile_banner %}
+      <source media="(max-width: 575.98px)" srcset="{{ mobile_banner }}">
+      {% endif %}
+      <img src="{{ banner|default(mobile_banner) }}" alt="{{ heading_title }}" class="banner-fluid" width="{{ banner_width|default(1920) }}" height="{{ banner_height|default(350) }}"{% if banner %} fetchpriority="high"{% endif %}>
+    </picture>
+  </div>
+{% endif %}
+
+<div class="blog-info-section {{ banner ? 'mt-1' : 'mt-4' }} pt-5">
+  <div class="container">
+    <h1 class="blog-info-title fw-bold mt-0">{{ heading_title }}</h1>
+    {% if show_author %}
+      {% if author_link %}
+      <a href="{{ author_link }}" class="blog-info-author mb-0"><span class="fw-bold">{{ author }}</span> <span class="text-muted"> on {{ date_added|default('') }}</span></a>
+      {% else %}
+      <span class="blog-info-author mb-0"><span class="fw-bold">{{ author }}</span> <span class="text-muted"> on {{ date_added|default('') }}</span></span>
+      {% endif %}
+    {% elseif date_added %}
+      <span class="blog-info-author mb-0 text-muted">{{ date_added }}</span>
+    {% endif %}
+    {% if reading_time %}
+      <span class="blog-info-read{% if show_author or date_added %} ms-3{% endif %}"><i class="fa-regular fa-clock" aria-hidden="true"></i> {{ reading_time }} Min Read</span>
+    {% endif %}
+    <hr>
+  </div>
+</div>
+
+<div id="cms-blog">
+  <div class="container">
+    {{ content_top }}
+    <div id="article-content">
+      <style>
+        .article-store-columns {
+          display: grid;
+          gap: 28px;
+        }
+
+        .article-store-columns.cols-1 {
+          grid-template-columns: minmax(0, 1fr);
+        }
+
+        .article-store-columns.cols-2 {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .article-store-columns.cols-3 {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+
+        .article-store-section + .article-store-section {
+          margin-top: 28px;
+        }
+
+        @media (max-width: 767.98px) {
+          .article-store-columns.cols-2,
+          .article-store-columns.cols-3 {
+            grid-template-columns: minmax(0, 1fr);
+          }
+        }
+      </style>
+      {% if article_css %}
+        <style>{{ article_css }}</style>
+      {% endif %}
+      {% if description %}
+        <div>{{ description }}</div>
+      {% endif %}
+      {% for section in sections|default([]) %}
+        <div class="article-store-section" id="article-section-{{ loop.index }}">
+          {% if section.css %}
+            <style>{{ section.css }}</style>
+          {% endif %}
+          {% if section.section_type == 'product' %}
+            {% if section.product_models %}
+              <div class="product-live-price my-4" data-product-model="{{ section.product_models|e('html_attr') }}"></div>
+            {% endif %}
+          {% else %}
+            <div class="article-store-columns cols-{{ section.column_count }}">
+              {% for column in section.columns %}
+                <div>{{ column.content }}</div>
+              {% endfor %}
+            </div>
+          {% endif %}
+        </div>
+      {% endfor %}
+    </div>
+    {% if show_author and cms_author_excerpt %}
+      <div class="blog-info-author-excerpt my-4">
+        <h2 class="text-primary">About the Author</h2>
+        <div class="my-3 d-flex border border-1 p-3 border-primary rounded-3">
+          <div class="me-3">
+            <img src="{{ author_image }}" alt="{{ author }}" class="" width="150" height="150">
+          </div>
+
+          <div>
+            <p class="mb-0 author fs-5"><strong>{{ author }}</strong></p>
+            <p class="mb-0 text-muted">{{ cms_author_excerpt }}</p>
+
+            <div class="mt-2">
+              <a href="{{ author_link }}" class="text-decoration-underline">View all post by <span class="fw-bold">{{ author }}</span></a>
+            </div>
+          </div>
+        </div>
+      </div>
+    {% endif %}
+    {% include 'catalog/view/template/cms/related_articles.twig' %}
+    {{ content_bottom }}
+  </div>
+</div>
+
+<script>
+  initProductsLivePrice();
+  function initProductsLivePrice() {
+    $('.product-live-price').each(function () {
+      let $productsContainer = $(this);
+      let productsModel = $productsContainer.attr('data-product-model') || '';
+      let productsArray = productsModel.split(',').map(function (s) { return s.trim(); }).filter(function (s) { return s.length > 0; });
+
+      if (productsArray.length > 0) {
+        $.ajax({
+          url: 'index.php?route=cms/blog.products',
+          type: 'post',
+          dataType: 'json',
+          data: {
+            'filter_product_models[]': productsArray,
+            start: 0,
+            limit: 20
+          },
+          success: function (response) {
+            if (response['success'] && response['html']) {
+              $productsContainer.html(response['html']);
+              var swiperEl = $productsContainer.find('.blog-product-swiper')[0];
+              if (swiperEl) {
+                pdLazySwiper(swiperEl, {
+                  slidesPerView: 1,
+                  spaceBetween: 15,
+                  loop: false,
+                  navigation: {
+                    nextEl: $productsContainer.find('.blog-product-swiper .swiper-button-next')[0],
+                    prevEl: $productsContainer.find('.blog-product-swiper .swiper-button-prev')[0],
+                  },
+                  breakpoints: {
+                    0: { slidesPerView: 2 },
+                    576: { slidesPerView: 2 },
+                    768: { slidesPerView: 3 },
+                    1200: { slidesPerView: 3 }
+                  }
+                });
+              }
+            }
+          },
+          error: function (xhr, ajaxOptions, thrownError) {
+            console.log(thrownError + "\r\n" + xhr.statusText + "\r\n" + xhr.responseText);
+          }
+        });
+      }
+    });
+  }
+  
+</script>
+{{ footer }}

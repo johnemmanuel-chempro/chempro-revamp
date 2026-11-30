@@ -1,0 +1,288 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="float-end">
+        <button type="button" data-bs-toggle="tooltip" title="{{ button_filter }}" onclick="$('#filter-product').toggleClass('d-none');" class="btn btn-light d-lg-none"><i class="fa-solid fa-filter"></i></button>
+        <button type="button" data-bs-toggle="tooltip" title="{{ text_delete }}" class="btn btn-danger" onclick="confirm('{{ text_confirm }}') ? $('#form-product').submit() : false;"><i class="fa-regular fa-trash-can"></i> {{ text_delete }}</button>
+        <button type="button" id="btn-import" data-loading-text = "{{ text_importing }}" class="btn btn-primary"><i class="fa fa-download"></i> {{ text_import }}</button>
+        <button type="button" id="btn-export" data-loading-text = "{{ text_exporting }}" class="btn btn-primary"><i class="fa fa-upload"></i> {{ text_export }}</button>
+      </div>
+      <h1>{{ heading_title }}</h1>
+      <ol class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+          <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+        {% endfor %}
+      </ol>
+    </div>
+  </div>
+  <div class="container-fluid div_export">{% if error_warning %}
+    <div class="alert alert-danger alert-dismissible"><i class="fa-solid fa-circle-exclamation"></i> {{ error_warning }}
+      <button type="button" class="btn-close" data-bs-dismiss="alert">&times;</button>
+    </div>
+    {% endif %}
+    {% if success %}
+    <div class="alert alert-success alert-dismissible"><i class="fa-solid fa-check-circle"></i> {{ success }}
+      <button type="button" class="btn-close" data-bs-dismiss="alert">&times;</button>
+    </div>
+    {% endif %}
+    <div class="row">
+      <div id="filter-product" class="col-lg-3 col-md-12 order-lg-last d-none d-lg-block mb-3">
+        <div class="card">
+          <div class="card-header"><i class="fa-solid fa-filter"></i> {{ text_filter }}</div>
+          <div class="card-body">
+            <div class="mb-3">
+              <label class="form-label" for="input-product_id">{{ entry_product_id }}</label>
+              <input type="text" name="filter_product_id" value="{{ filter_product_id }}" placeholder="{{ entry_product_id }}" id="input-product_id" class="form-control" />
+            </div>
+            <div class="mb-3">
+              <label class="form-label" for="input-salesforce_product_id">{{ entry_salesforce_product_id }}</label>
+              <input type="text" name="filter_salesforce_product_id" value="{{ filter_salesforce_product_id }}" placeholder="{{ entry_salesforce_product_id }}" id="input-salesforce_product_id" class="form-control" />
+            </div>
+            <div class="mb-3">
+              <label class="form-label" for="input-name">{{ entry_name }}</label>
+              <input type="text" name="filter_name" value="{{ filter_name }}" placeholder="{{ entry_name }}" id="input-name" class="form-control" list="list-name" />
+              <datalist id="list-name"></datalist>
+            </div>
+            <div class="mb-3">
+              <label class="form-label" for="input-model">{{ entry_model }}</label>
+              <input type="text" name="filter_model" value="{{ filter_model }}" placeholder="{{ entry_model }}" id="input-model" class="form-control" list="list-model" />
+              <datalist id="list-model"></datalist>
+            </div>
+            <div class="mb-3">
+              <label class="form-label" for="input-price">{{ entry_price }}</label>
+              <input type="text" name="filter_price" value="{{ filter_price }}" placeholder="{{ entry_price }}" id="input-price" class="form-control" />
+            </div>
+            <div class="mb-3">
+              <label class="form-label" for="input-quantity">{{ entry_quantity }}</label>
+              <input type="text" name="filter_quantity" value="{{ filter_quantity }}" placeholder="{{ entry_quantity }}" id="input-quantity" class="form-control" />
+            </div>
+            <div class="mb-3">
+              <label class="form-label" for="input-status">{{ entry_status }}</label>
+              <select name="filter_status" id="input-status" class="form-select">
+                <option value=""></option>
+                {% if filter_status == '1' %}
+                  <option value="1" selected="selected">{{ text_enabled }}</option>
+                {% else %}
+                  <option value="1">{{ text_enabled }}</option>
+                {% endif %}
+                {% if filter_status == '0' %}
+                  <option value="0" selected="selected">{{ text_disabled }}</option>
+                {% else %}
+                  <option value="0">{{ text_disabled }}</option>
+                {% endif %}
+              </select>
+            </div>
+            <div class="mb-3 text-end">
+              <button type="button" id="button-filter" class="btn btn-light"><i class="fa fa-filter"></i> {{ button_filter }}</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-9 col-md-pull-3 col-sm-12">
+        <div class="card">
+          <div class="card-header"><i class="fa-solid fa-list"></i> {{ text_list }}</div>
+          <div class="card-body">
+            <form action="{{ delete }}" method="post" enctype="multipart/form-data" id="form-product">
+              <div class="table-responsive">
+                <table class="table table-bordered table-hover">
+                  <thead>
+                    <tr>
+                      <td style="width: 1px;" class="text-center"><input type="checkbox" onclick="$('input[name*=\'selected\']').prop('checked', this.checked);" /></td>
+                      <td class="text-left">{{ column_product_id }}</td>
+                      <td class="text-left">{{ column_salesforce_product_id }}</td>
+                      <td class="text-center">{{ column_image }}</td>
+                      <td class="text-left">{% if sort == 'pd.name' %} <a href="{{ sort_name }}" class="{{ order }}">{{ column_name }}</a> {% else %} <a href="{{ sort_name }}">{{ column_name }}</a> {% endif %}</td>
+                      <td class="text-left">{% if sort == 'p.model' %} <a href="{{ sort_model }}" class="{{ order }}">{{ column_model }}</a> {% else %} <a href="{{ sort_model }}">{{ column_model }}</a> {% endif %}</td>
+                      <td class="text-end">{% if sort == 'p.price' %} <a href="{{ sort_price }}" class="{{ order }}">{{ column_price }}</a> {% else %} <a href="{{ sort_price }}">{{ column_price }}</a> {% endif %}</td>
+                      <td class="text-end">{% if sort == 'p.quantity' %} <a href="{{ sort_quantity }}" class="{{ order }}">{{ column_quantity }}</a> {% else %} <a href="{{ sort_quantity }}">{{ column_quantity }}</a> {% endif %}</td>
+                      <td class="text-left">{% if sort == 'p.status' %} <a href="{{ sort_status }}" class="{{ order }}">{{ column_status }}</a> {% else %} <a href="{{ sort_status }}">{{ column_status }}</a> {% endif %}</td>
+                    </tr>
+                  </thead>
+                  <tbody>
+
+                  {% if products %}
+                  {% for product in products %}
+                  <tr>
+                    <td class="text-center">{% if product['product_id'] in selected %}
+                      <input type="checkbox" name="selected[]" value="{{ product['product_id'] }}" checked="checked" />
+                      {% else %}
+                      <input type="checkbox" name="selected[]" value="{{ product['product_id'] }}" />
+                      {% endif %}</td>
+                    <td class="text-left">{{ product['product_id'] }}</td>
+                    <td class="text-left">{{ product['salesforce_product_id'] }}</td>
+                    <td class="text-center">{% if product['image'] %} <img src="{{ product['image'] }}" alt="{{ product['name'] }}" class="img-thumbnail" /> {% else %} <span class="img-thumbnail list"><i class="fa fa-camera fa-2x"></i></span> {% endif %}</td>
+                    <td class="text-left">{{ product['name'] }}</td>
+                    <td class="text-left">{{ product['model'] }}</td>
+                    <td class="text-end">{{ product['price'] }}</td>
+                    <td class="text-end">{% if product['quantity'] <= 0 %} <span class="label label-warning">{{ product['quantity'] }}</span> {% elseif product['quantity'] <= 5 %} <span class="label label-danger">{{ product['quantity'] }}</span> {% else %} <span class="label label-success">{{ product['quantity'] }}</span> {% endif %}</td>
+                    <td class="text-left">{{ product['status'] }}</td>
+                  </tr>
+                  {% endfor %}
+                  {% else %}
+                  <tr>
+                    <td class="text-center" colspan="9">{{ text_no_results }}</td>
+                  </tr>
+                  {% endif %}
+                    </tbody>
+
+                </table>
+              </div>
+            </form>
+            <div class="row">
+              <div class="col-sm-6 text-left">{{ pagination }}</div>
+              <div class="col-sm-6 text-end">{{ results }}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script type="text/javascript"><!--
+$('#button-filter').on('click', function() {
+  var url = '';
+
+  var filter_product_id = $('input[name=\'filter_product_id\']').val();
+
+  if (filter_product_id) {
+    url += '&filter_product_id=' + encodeURIComponent(filter_product_id);
+  }
+
+  var filter_salesforce_product_id = $('input[name=\'filter_salesforce_product_id\']').val();
+
+  if (filter_salesforce_product_id) {
+    url += '&filter_salesforce_product_id=' + encodeURIComponent(filter_salesforce_product_id);
+  }
+
+  var filter_name = $('input[name=\'filter_name\']').val();
+
+  if (filter_name) {
+    url += '&filter_name=' + encodeURIComponent(filter_name);
+  }
+
+  var filter_model = $('input[name=\'filter_model\']').val();
+
+  if (filter_model) {
+    url += '&filter_model=' + encodeURIComponent(filter_model);
+  }
+
+  var filter_price = $('input[name=\'filter_price\']').val();
+
+  if (filter_price) {
+    url += '&filter_price=' + encodeURIComponent(filter_price);
+  }
+
+  var filter_quantity = $('input[name=\'filter_quantity\']').val();
+
+  if (filter_quantity) {
+    url += '&filter_quantity=' + encodeURIComponent(filter_quantity);
+  }
+
+  var filter_status = $('select[name=\'filter_status\']').val();
+
+  if (filter_status !== '') {
+    url += '&filter_status=' + encodeURIComponent(filter_status);
+  }
+
+  location = 'index.php?route=extension/opencartcity_salesforce/salesforce/product&user_token={{ user_token }}' + url;
+});
+//--></script>
+  <script type="text/javascript"><!--
+// IE and Edge fix!
+$('button[form=\'form-product\']').on('click', function(e) {
+  $('#form-product').attr('action', $(this).attr('formaction'));
+});
+
+$('#input-name').autocomplete({
+  'source': function(request, response) {
+    $.ajax({
+      url: 'index.php?route=extension/opencartcity_salesforce/salesforce/product|autocomplete&user_token={{ user_token }}&filter_name=' +  encodeURIComponent(request),
+      dataType: 'json',
+      success: function(json) {
+        response($.map(json, function(item) {
+          return {
+            label: item['name'],
+            value: item['product_id']
+          }
+        }));
+      }
+    });
+  },
+  'select': function (item) {}
+});
+
+$('#input-model').autocomplete({
+  'source': function(request, response) {
+    $.ajax({
+      url: 'index.php?route=extension/opencartcity_salesforce/salesforce/product|autocomplete&user_token={{ user_token }}&filter_model=' +  encodeURIComponent(request),
+      dataType: 'json',
+      success: function(json) {
+        response($.map(json, function(item) {
+          return {
+            label: item['model'],
+            value: item['product_id']
+          }
+        }));
+      }
+    });
+  },
+  'select': function (item) {}
+});
+//--></script>
+<script type="text/javascript"><!--
+$('#btn-export').on('click', function() {
+  $.ajax({
+    url: 'index.php?route=extension/opencartcity_salesforce/salesforce/product|export&user_token={{ user_token }}',
+    type: 'post',
+    dataType: 'json',
+    beforeSend: function() {
+      $('#btn-export').button('loading');
+      $("button").attr("disabled", "disabled");
+    },
+    complete: function() {
+      $('#btn-export').button('reset');
+      $("button").attr("disabled", false);
+    },
+    success: function(json) {
+      $('.alert-dismissible').remove();
+
+      if (json['success']) {
+        $('.div_export').prepend('<div class="alert alert-success alert-dismissible"><i class="fa-solid fa-check-circle"></i> ' + json['success'] + ' <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>');
+      }
+
+      setTimeout(function(){
+         window.location.reload(1);
+      }, 2000);
+    }
+  });
+});
+
+$('#btn-import').on('click', function() {
+  $.ajax({
+    url: 'index.php?route=extension/opencartcity_salesforce/salesforce/product|import&user_token={{ user_token }}',
+    type: 'post',
+    dataType: 'json',
+    beforeSend: function() {
+      $('#btn-import').button('loading');
+      $("button").attr("disabled", "disabled");
+    },
+    complete: function() {
+      $('#btn-import').button('reset');
+      $("button").attr("disabled", false);
+    },
+    success: function(json) {
+      $('.alert-dismissible').remove();
+
+      if (json['success']) {
+        $('.div_export').prepend('<div class="alert alert-success alert-dismissible"><i class="fa-solid fa-check-circle"></i> ' + json['success'] + ' <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>');
+      }
+
+      setTimeout(function(){
+         window.location.reload(1);
+      }, 5000);
+    }
+  });
+});
+//--></script>
+</div>
+{{ footer }}

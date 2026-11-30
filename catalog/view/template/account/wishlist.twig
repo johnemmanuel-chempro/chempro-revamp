@@ -1,0 +1,61 @@
+{{ header }}
+<div id="account-wishlist" class="container">
+  <ul class="breadcrumb">
+    {% for breadcrumb in breadcrumbs %}
+      <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+    {% endfor %}
+  </ul>
+  <div class="row">{{ column_left }}
+    <div id="content" class="col">{{ content_top }}
+      <h1 class="account-title-blue">{{ heading_title }}</h1>
+      <div id="wishlist">{{ list }}</div>
+      <div class="text-end"><a href="{{ continue }}" class="btn btn-primary">{{ button_continue }}</a></div>
+      {{ content_bottom }}</div>
+    {{ column_right }}</div>
+</div>
+<script type="text/javascript"><!--
+$('#wishlist').on('click', '.btn-favourites-remove', function(e) {
+    e.preventDefault();
+
+    var btn = $(this);
+    var row = btn.closest('tr');
+
+    $.ajax({
+        url: btn.data('remove-url'),
+        type: 'get',
+        dataType: 'json',
+        beforeSend: function() {
+            btn.prop('disabled', true);
+        },
+        success: function(json) {
+            if (json['error']) {
+                Swal.fire({
+                    html: json['error'],
+                    confirmButtonColor: "#229ac8",
+                    icon: "warning"
+                });
+                btn.prop('disabled', false);
+            }
+
+            if (json['success']) {
+                Swal.fire({
+                    html: json['success'],
+                    confirmButtonColor: "#229ac8",
+                    icon: "success"
+                });
+                row.fadeOut(300, function() {
+                    $(this).remove();
+                    if ($('#wishlist .table tbody tr').length === 0) {
+                        $('#wishlist').html('<p>{{ text_no_results }}</p>');
+                    }
+                });
+            }
+        },
+        error: function(xhr, ajaxOptions, thrownError) {
+            console.log(thrownError + "\r\n" + xhr.statusText + "\r\n" + xhr.responseText);
+            btn.prop('disabled', false);
+        }
+    });
+});
+//--></script>
+{{ footer }}

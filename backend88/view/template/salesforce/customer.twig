@@ -1,0 +1,58 @@
+{{ header }}{{ column_left }}
+<div id="content">
+	<div class="page-header">
+		<div class="container-fluid">
+			<h1>{{ heading_synced_customers }}</h1>
+			<ol class="breadcrumb">
+				{% for breadcrumb in breadcrumbs %}
+					<li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+				{% endfor %}
+			</ol>
+		</div>
+	</div>
+	<div class="container-fluid">
+		<div class="card">
+			<div class="card-header"><i class="fa-solid fa-users"></i> {{ heading_synced_customers }}</div>
+			<div class="card-body">
+				<p class="text-muted">{{ text_synced_customers_help }}</p>
+				<div class="table-responsive">
+					<table class="table table-bordered table-hover">
+						<thead>
+							<tr>
+								<th>{{ column_map_id }}</th>
+								<th>{{ column_oc_customer_id }}</th>
+								<th>{{ column_customer_name }}</th>
+								<th>{{ column_email }}</th>
+								<th>{{ column_salesforce_id }}</th>
+								<th>{{ column_customer_status }}</th>
+							</tr>
+						</thead>
+						<tbody>
+							{% if customers %}
+								{% for customer in customers %}
+									<tr>
+										<td>{{ customer.id }}</td>
+										<td>{{ customer.oc_customer_id }}</td>
+										<td>{{ customer.name }}</td>
+										<td>{{ customer.email }}</td>
+										<td><code>{{ customer.salesforce_customer_id }}</code></td>
+										<td>{{ customer.status_text }}</td>
+									</tr>
+								{% endfor %}
+							{% else %}
+								<tr>
+									<td class="text-center" colspan="7">{{ text_no_results }}</td>
+								</tr>
+							{% endif %}
+						</tbody>
+					</table>
+				</div>
+				<div class="row">
+					<div class="col-sm-6 text-start">{{ pagination }}</div>
+					<div class="col-sm-6 text-end">{{ results }}</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+{{ footer }}
