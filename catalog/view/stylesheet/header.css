@@ -22,7 +22,7 @@
 }
 
 .header-bar {
-  background: linear-gradient(180deg, #00486f 0%, #006a9a 100%);
+  background: linear-gradient(180deg, #00486f 0%, #0184c1eb 100%);
 }
 
 .header-bar > .container {
@@ -145,7 +145,8 @@
 }
 
 #menu {
-  background: var(--secondary-color);
+  /* background: var(--secondary-color); */
+  background:#f7f7f7;
 }
 
 #menu ul {
@@ -169,7 +170,8 @@
   padding: 13px 8px;
   border: 0;
   background: transparent;
-  color: #fff;
+  /* color: #f7f7f7; */
+  color: var(--primary-color);
   font: inherit;
   font-size: 15px;
   font-weight: 500;

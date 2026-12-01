@@ -1,70 +1,136 @@
-<div class="pt-5 pb-5">
-<div class="container">
-  <h3 class="fw-bold mb-4">{{ module_title }}</h3>
-  <div class='div-brands'>
-    <div id="swiper-brand-{{ module }}" class="swiper">
-      <div class="swiper-wrapper">
+{% if module == 0 %}
+<link rel="stylesheet" href="catalog/view/stylesheet/brands.css">
+{% endif %}
 
-        {% for banner in banners %}
-          <div class="swiper-slide brand-item text-center">
+<section class="brands">
+  <div class="container">
+    <div class="brands-head">
+      <div>
+        <h2>{{ module_title }}</h2>
+        <p>Explore health, wellness and beauty brands for your everyday needs.</p>
+      </div>
+      <a class="button-primary-outline" href="{{ view_all }}">View all brands <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+    </div>
+
+    <div class="brands-slider" id="brands-{{ module }}" data-interval="{{ interval|default(5000) }}">
+      <button type="button" class="brands-nav brands-prev" aria-label="Previous brands"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button>
+      <div class="brands-view">
+        <div class="brands-track">
+          {% for banner in banners %}
             {% if banner.link %}
-              <a href="{{ banner.link }}">
-                <picture>
-                  <source media="(max-width: 575.98px)" srcset="{{ banner.image_mobile }}">
-                  <img class='brand-logo' src="{{ banner.image }}" alt="{{ banner.alt }}">
-                </picture>
+              <a class="brand-card" href="{{ banner.link }}">
+            {% else %}
+              <div class="brand-card">
+            {% endif %}
+              <img src="{{ banner.image }}" alt="{{ banner.alt }}" width="{{ width }}" height="{{ height }}" loading="lazy">
+            {% if banner.link %}
               </a>
             {% else %}
-              <picture>
-                <source media="(max-width: 575.98px)" srcset="{{ banner.image_mobile }}">
-                <img class='brand-logo' src="{{ banner.image }}" alt="{{ banner.alt }}">
-              </picture>
+              </div>
             {% endif %}
-          </div>
-        {% endfor %}
-
+          {% endfor %}
+        </div>
       </div>
-
-      <div class="swiper-button-next"></div>
-      <div class="swiper-button-prev"></div>
+      <button type="button" class="brands-nav brands-next" aria-label="Next brands"><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
     </div>
+    <div class="brands-dots"></div>
   </div>
-  
-</div>
-</div>
+</section>
 
 <script>
-$(document).ready(function () {
-  pdLazySwiper('#swiper-brand-{{ module }}', {
-    loop: true,
-    slidesPerView: 6,      // SHOW 6 ICONS
-    slidesPerGroup: 1,     // MOVE 1 ICON PER CLICK
-    spaceBetween: 5,
+(function () {
+  var root = document.getElementById('brands-{{ module }}');
+  var view = root.querySelector('.brands-view');
+  var track = root.querySelector('.brands-track');
+  var cards = track.children;
+  var count = cards.length;
+  var dotsWrap = root.parentElement.querySelector('.brands-dots');
+  var index = 0;
+  var timer = 0;
+  var interval = parseInt(root.getAttribute('data-interval'), 10) || 5000;
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    navigation: {
-      nextEl: '#swiper-brand-{{ module }} .swiper-button-next',
-      prevEl: '#swiper-brand-{{ module }} .swiper-button-prev',
-    },
+  function perView() {
+    var width = view.clientWidth;
+    if (width < 576) return 1;
+    if (width < 992) return 3;
+    return 5;
+  }
 
-    autoplay: {
-      delay: {{ interval|escape('js') }},
-      disableOnInteraction: false,
-    },
+  function pages() {
+    return Math.max(1, count - perView() + 1);
+  }
 
-    breakpoints: {
-      0: {
-        slidesPerView: 1,
-      },
-      576: {
-        slidesPerView: 2,
-      },
-      768: {
-        slidesPerView: 4,
-      },
-      992: {
-        slidesPerView: 6,
-      },
-    },
+  function size() {
+    var shown = perView();
+    var card = (view.clientWidth - 16 * (shown - 1)) / shown;
+    track.style.setProperty('--card', card + 'px');
+    return card + 16;
+  }
+
+  function go(next) {
+    var total = pages();
+    index = ((next % total) + total) % total;
+    track.style.transform = 'translateX(' + (-index * size()) + 'px)';
+    var dots = dotsWrap.querySelectorAll('.brands-dot');
+    for (var i = 0; i < dots.length; i++) {
+      dots[i].classList.toggle('is-active', i === index);
+    }
+  }
+
+  function build() {
+    var total = pages();
+    dotsWrap.innerHTML = '';
+    root.classList.toggle('is-still', total < 2);
+    for (var i = 0; i < total; i++) {
+      var button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'brands-dot';
+      button.setAttribute('aria-label', 'Show brands ' + (i + 1));
+      (function (dotIndex) {
+        button.addEventListener('click', function () {
+          go(dotIndex);
+          start();
+        });
+      })(i);
+      dotsWrap.appendChild(button);
+    }
+    if (index > total - 1) index = 0;
+    go(index);
+  }
+
+  function start() {
+    clearInterval(timer);
+    if (!reduce && interval > 0 && pages() > 1) {
+      timer = setInterval(function () { go(index + 1); }, interval);
+    }
+  }
+
+  root.querySelector('.brands-prev').addEventListener('click', function () {
+    go(index - 1);
+    start();
   });
-});
+  root.querySelector('.brands-next').addEventListener('click', function () {
+    go(index + 1);
+    start();
+  });
+
+  root.addEventListener('mouseenter', function () { clearInterval(timer); });
+  root.addEventListener('mouseleave', start);
+
+  var startX = 0;
+  view.addEventListener('touchstart', function (e) {
+    startX = e.changedTouches[0].clientX;
+    clearInterval(timer);
+  }, { passive: true });
+  view.addEventListener('touchend', function (e) {
+    var diff = e.changedTouches[0].clientX - startX;
+    if (Math.abs(diff) > 40) go(index + (diff < 0 ? 1 : -1));
+    start();
+  }, { passive: true });
+
+  window.addEventListener('resize', build);
+  build();
+  start();
+})();
 </script>

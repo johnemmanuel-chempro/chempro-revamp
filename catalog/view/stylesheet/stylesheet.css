@@ -57,3 +57,29 @@ html {
 .secondary-background {
   background: var(--secondary-color);
 }
+
+.button-primary-outline {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+  padding: 8px 16px;
+  border: 1.5px solid var(--primary-color);
+  /* border-radius: 999px; */
+  border-radius: 4px;
+  background: #fff;
+  color: var(--primary-color);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: all 0.2s ease;
+}
+
+.button-primary-outline:hover {
+  background: var(--primary-color);
+  color: #fff;
+  transition: all 0.2s ease;
+}
