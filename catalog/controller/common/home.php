@@ -103,6 +103,50 @@ class Home extends \Opencart\System\Engine\Controller {
     $data['content_top'] = $this->load->controller('common/content_top');
 
 
+    $data['services'] = [
+      [
+        'image' => 'image/catalog/home/services_resources/price_match.png',
+        'title' => 'Price Match Guarantee',
+        'description' => 'Found a lower price? Check our price match policy and how to request a match.',
+        'link' => [
+          'text' => 'Explore price match',
+          'href' => $this->url->link('information/price_match', 'language=' . $this->config->get('config_language')),
+        ]
+      ],
+
+      [
+        'image' => 'image/catalog/home/services_resources/rewards.png',
+        'title' => 'Chempro Rewards',
+        'description' => 'Discover the Chempro Rewards program and find out how to join.',
+        'link' => [
+          'text' => 'Explore Rewards',
+          'href' => $this->url->link('information/price_match', 'language=' . $this->config->get('config_language')),
+        ]
+      ],
+
+      [
+        'image' => 'image/catalog/home/services_resources/exclusive_price.png',
+        'title' => 'Exclusive Online Price',
+        'description' => 'Please note: Chempro Online prices may differ from Chempro Chemists store prices. Prices may vary from store to store.',
+        'link' => [
+          'text' => 'View Offers',
+          'href' => $this->url->link('information/price_match', 'language=' . $this->config->get('config_language')),
+        ]
+      ],
+
+      [
+        'image' => 'image/catalog/home/services_resources/find_store.png',
+        'title' => 'Find your nearest Chempro',
+        'description' => 'Opening hours, directions and services.',
+        'link' => [
+          'text' => 'Find a store',
+          'href' => $this->url->link('information/price_match', 'language=' . $this->config->get('config_language')),
+        ]
+      ],
+
+
+    ];
+
     //bootstrap css
 		$this->response->setOutput($this->load->view('common/home', $data));
 	}

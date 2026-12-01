@@ -1,2 +1,21 @@
 {{ header }}
 {{ content_top }}
+
+<link rel="stylesheet" href="catalog/view/stylesheet/services.css">
+
+<section class="services py-5">
+  <div class="container">
+    <div class="services-row">
+      {% for service in services %}
+        <article class="service">
+          <img src="{{ service.image }}" alt="" width="92" height="118">
+          <div>
+            <h3>{{ service.title }}</h3>
+            <p>{{ service.description }}</p>
+            <a href="{{ service.link.href }}">{{ service.link.text }} <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>

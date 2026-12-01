@@ -1,10 +1,11 @@
 .brands {
   padding: 48px 0 36px;
   background:
-    radial-gradient(circle at 18% 72%, #0097d813, transparent 26%),
-    radial-gradient(circle at 52% 84%, #0097d813, transparent 24%),
-    radial-gradient(circle at 84% 64%, #0099D813, transparent 22%),
+    radial-gradient(circle at 18% 72%, #0097d809, transparent 26%),
+    radial-gradient(circle at 52% 84%, #0097d809, transparent 24%),
+    radial-gradient(circle at 84% 64%, #0099D809, transparent 22%),
     #f6fbfb;
+  /* background: #f7f7f7; */
 }
 
 .brands-head {
