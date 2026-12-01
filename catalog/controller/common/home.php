@@ -92,6 +92,8 @@ class Home extends \Opencart\System\Engine\Controller {
 		$data['restricted_link'] = $this->url->link('product/category', 'language=' . $this->config->get('config_language').'&path=549');
 		$data['huge_discount_link'] = $this->url->link('information/huge_discount', 'language=' . $this->config->get('config_language'));
 		$data['prescription_link'] = $this->url->link('information/prescription', 'language=' . $this->config->get('config_language'));
+    $data['catalogue_image'] = 'image/catalog/home/catalogue_book.png';
+		$data['catalogue'] = $this->url->link('information/catalogue', 'language=' . $this->config->get('config_language'));
 		$data['huge_discount_link'] = $this->url->link('product/special', 'language=' . $this->config->get('config_language'));
 
 		// $data['footer'] = $this->load->controller('common/footer');
@@ -101,6 +103,7 @@ class Home extends \Opencart\System\Engine\Controller {
 
     //content top
     $data['content_top'] = $this->load->controller('common/content_top');
+    $data['content_bottom'] = $this->load->controller('common/content_bottom');
 
 
     $data['services'] = [
