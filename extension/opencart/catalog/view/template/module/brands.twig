@@ -1,3 +1,7 @@
+{% if slider_assets %}
+<link rel="stylesheet" href="catalog/view/stylesheet/slider.css">
+<script src="catalog/view/javascript/slider.js"></script>
+{% endif %}
 {% if module == 0 %}
 <link rel="stylesheet" href="catalog/view/stylesheet/brands.css">
 {% endif %}
@@ -12,10 +16,10 @@
       <!-- <a class="button-primary-outline" href="{{ view_all }}">View all brands <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a> -->
     </div>
 
-    <div class="brands-slider" id="brands-{{ module }}" data-interval="{{ interval|default(5000) }}">
-      <button type="button" class="brands-nav brands-prev" aria-label="Previous brands"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button>
-      <div class="brands-view">
-        <div class="brands-track">
+    <div class="step-slider" id="brands-{{ module }}" data-interval="{{ interval|default(5000) }}" data-label="brands">
+      <button type="button" class="step-prev" aria-label="Previous brands"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button>
+      <div class="step-view">
+        <div class="step-track">
           {% for banner in banners %}
             {% if banner.link %}
               <a class="brand-card" href="{{ banner.link }}">
@@ -31,106 +35,10 @@
           {% endfor %}
         </div>
       </div>
-      <button type="button" class="brands-nav brands-next" aria-label="Next brands"><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
+      <button type="button" class="step-next" aria-label="Next brands"><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
     </div>
-    <div class="brands-dots"></div>
+    <div class="step-dots"></div>
   </div>
 </section>
 
-<script>
-(function () {
-  var root = document.getElementById('brands-{{ module }}');
-  var view = root.querySelector('.brands-view');
-  var track = root.querySelector('.brands-track');
-  var cards = track.children;
-  var count = cards.length;
-  var dotsWrap = root.parentElement.querySelector('.brands-dots');
-  var index = 0;
-  var timer = 0;
-  var interval = parseInt(root.getAttribute('data-interval'), 10) || 5000;
-  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  function perView() {
-    var width = view.clientWidth;
-    if (width < 576) return 1;
-    if (width < 992) return 3;
-    return 5;
-  }
-
-  function pages() {
-    return Math.max(1, count - perView() + 1);
-  }
-
-  function size() {
-    var shown = perView();
-    var card = (view.clientWidth - 16 * (shown - 1)) / shown;
-    track.style.setProperty('--card', card + 'px');
-    return card + 16;
-  }
-
-  function go(next) {
-    var total = pages();
-    index = ((next % total) + total) % total;
-    track.style.transform = 'translateX(' + (-index * size()) + 'px)';
-    var dots = dotsWrap.querySelectorAll('.brands-dot');
-    for (var i = 0; i < dots.length; i++) {
-      dots[i].classList.toggle('is-active', i === index);
-    }
-  }
-
-  function build() {
-    var total = pages();
-    dotsWrap.innerHTML = '';
-    root.classList.toggle('is-still', total < 2);
-    for (var i = 0; i < total; i++) {
-      var button = document.createElement('button');
-      button.type = 'button';
-      button.className = 'brands-dot';
-      button.setAttribute('aria-label', 'Show brands ' + (i + 1));
-      (function (dotIndex) {
-        button.addEventListener('click', function () {
-          go(dotIndex);
-          start();
-        });
-      })(i);
-      dotsWrap.appendChild(button);
-    }
-    if (index > total - 1) index = 0;
-    go(index);
-  }
-
-  function start() {
-    clearInterval(timer);
-    if (!reduce && interval > 0 && pages() > 1) {
-      timer = setInterval(function () { go(index + 1); }, interval);
-    }
-  }
-
-  root.querySelector('.brands-prev').addEventListener('click', function () {
-    go(index - 1);
-    start();
-  });
-  root.querySelector('.brands-next').addEventListener('click', function () {
-    go(index + 1);
-    start();
-  });
-
-  root.addEventListener('mouseenter', function () { clearInterval(timer); });
-  root.addEventListener('mouseleave', start);
-
-  var startX = 0;
-  view.addEventListener('touchstart', function (e) {
-    startX = e.changedTouches[0].clientX;
-    clearInterval(timer);
-  }, { passive: true });
-  view.addEventListener('touchend', function (e) {
-    var diff = e.changedTouches[0].clientX - startX;
-    if (Math.abs(diff) > 40) go(index + (diff < 0 ? 1 : -1));
-    start();
-  }, { passive: true });
-
-  window.addEventListener('resize', build);
-  build();
-  start();
-})();
-</script>
+<script>stepSlider(document.getElementById('brands-{{ module }}'));</script>

@@ -1,0 +1,169 @@
+.product-thumb {
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  height: 100%;
+  background: #fff;
+  border: 0;
+  border-radius: 16px;
+  box-shadow: 0 1px 4px rgba(0, 30, 55, 0.08);
+  overflow: hidden;
+}
+
+.product-thumb .image {
+  position: relative;
+  aspect-ratio: 1;
+  padding: 28px 16px 8px;
+  text-align: center;
+  overflow: hidden;
+}
+
+.product-thumb .image a {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: #f4f6f8;
+}
+
+.product-thumb .image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.product-thumb .image img[src=""] {
+  visibility: hidden;
+}
+
+.product-thumb .image .image_thumb_swap {
+  position: absolute;
+  inset: 28px 16px 8px;
+  width: auto;
+  height: auto;
+  opacity: 0;
+}
+
+.product-thumb:hover .image .image_thumb_swap[src] {
+  opacity: 1;
+}
+
+.product-thumb .product-label-outer {
+  top: 12px;
+  left: 12px;
+  right: auto;
+}
+
+.product-thumb .product-label-middle {
+  align-items: flex-start;
+}
+
+.product-thumb .product-label,
+.product-thumb .product-label2 {
+  border-radius: 4px;
+}
+
+.product-thumb .content {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  padding: 8px 12px 12px;
+}
+
+.thumb-offer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-height: 22px;
+}
+
+.thumb-off,
+.thumb-save {
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.thumb-off {
+  background: #e10600;
+  color: #fff;
+}
+
+.thumb-save {
+  background: #f0d060;
+  color: #1a1a1a;
+}
+
+.product-thumb .price {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.product-thumb .price-new {
+  color: var(--secondary-color);
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.thumb-was {
+  color: #8b939c;
+  font-size: 13px;
+  text-decoration: line-through;
+}
+
+.product-thumb h4 {
+  margin: 6px 0 0;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+.product-thumb h4 a {
+  display: -webkit-box;
+  min-height: 2.7em;
+  overflow: hidden;
+  color: #243140;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  text-decoration: none;
+}
+
+.product-thumb .rating {
+  margin-top: 4px;
+}
+
+.product-thumb .button {
+  position: static;
+  width: auto;
+  margin-top: auto;
+  padding-top: 12px;
+}
+
+.product-thumb .button button,
+.product-thumb .button a {
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 10px 8px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--secondary-color);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+
+.product-thumb .button button:hover,
+.product-thumb .button a:hover {
+  background: var(--primary-color);
+  color: #fff;
+}

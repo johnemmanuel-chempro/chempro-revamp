@@ -1,87 +1,80 @@
 {% set product_labels_top = product_labels_det|default([])|filter(product_label => product_label.position|default('top_right') != 'bottom') %}
+{% if thumb_css %}
+<link rel="stylesheet" href="catalog/view/stylesheet/product-thumb.css">
+{% endif %}
 <div class="product-thumb gtm-product-thumb" data-gtm-select-item='{{ gtm_select_item|json_encode|e("html_attr") }}'>
-{% if product_labels_top %}
-			{# PRODUCT LABEL #}
-			<div class="product-label-outer">
-				<div class="product-label-middle">
-					{% for product_label in product_labels_top %}
-						<div class="{% if loop.index > 1 %}product-label2{% else %}product-label{% endif %}" style="background: {{ product_label.color_hex|e('html_attr') }} !important; color: {{ product_label.text_color|default('#ffffff')|e('html_attr') }} !important;">
-							{{product_label.label_name}}
-						</div>
-					{% endfor %}
-				</div>
-			</div>
-			{# END OF PRODUCT LABEL #}
-		{% endif %}
+  {% if product_labels_top %}
+    <div class="product-label-outer">
+      <div class="product-label-middle">
+        {% for product_label in product_labels_top %}
+          <div class="{% if loop.index > 1 %}product-label2{% else %}product-label{% endif %}" style="background: {{ product_label.color_hex|e('html_attr') }} !important; color: {{ product_label.text_color|default('#ffffff')|e('html_attr') }} !important;">{{ product_label.label_name }}</div>
+        {% endfor %}
+      </div>
+    </div>
+  {% endif %}
   <div class="image">
     <a href="{{ href }}" class="gtm-product-link">
-        {% if thumb_swap %}
-          <img src="{{ thumb }}" alt="{{ name }}" title="{{ name }}" height="200" width="200" class="image_thumb_swap"/>
-        <img src="{{ thumb_swap }}" alt="{{ name }}" title="{{ name }}" height="200" width="200" class="image_thumb"/>
-        {% else %}
-          <img src="{{ thumb }}" alt="{{ name }}" title="{{ name }}" height="200" width="200" />
-        {% endif %}
-       </a>
+      <img src="{{ thumb }}" alt="{{ name }}" width="200" height="200" loading="lazy" decoding="async">
+      {% if thumb_swap %}
+        <img data-src="{{ thumb_swap }}" alt="" class="image_thumb_swap" width="200" height="200">
+      {% endif %}
+    </a>
   </div>
-  
-  
   <div class="content">
-    <div class="description">
-      <h4><a href="{{ href }}" class="gtm-product-link">{{ name|length > 55 ? name|slice(0, 55) ~ '...' : name }}</a></h4>
-      {% if price %}
-        <div class="price-flex">
-        <div class="price">
-          {% if price %}
-            {% if not special %}
-              <span class="price-new">{{ price }}</span>
-                {% if retail_price %}
-                  <span class="rrp-price">RRP <span class="text-decoration-line-through">{{ retail_price }}</span>
-                {% endif %}
-              </span>
-            {% else %}
-              <span class="price-new">{{ special }}</span>
-                {% if retail_price %}
-                  <span class="rrp-price">RRP <span class="text-decoration-line-through">{{ retail_price }}</span>
-                {% endif %}
-              </span>
-            {% endif %}
-          {% endif %}
-        </div>
-        <div class="badged">
-        {% if saved_price %}  
-        <div class="save-badge-thumb">
-            <span class="save-label-thumb">SAVE</span>
-            <span class="save-amount-thumb">{{ saved_price }}</span>
-        </div>
+    <div class="thumb-offer">
+      {% if discount_percent %}
+        <span class="thumb-off">-{{ discount_percent }}%</span>
+      {% endif %}
+      {% if saved_price %}
+        <span class="thumb-save">Save {{ saved_price }}</span>
+      {% endif %}
+    </div>
+    {% if price %}
+      <div class="price">
+        <span class="price-new">{{ special ?: price }}</span>
+        {% if retail_price %}
+          <span class="thumb-was">Was {{ retail_price }}</span>
         {% endif %}
       </div>
-      </div>
-      {% endif %}
-      {% if review_status %}
-        <div class="rating">
-          {% for i in 1..5 %}
-            {% if rating < i %}
-              <span class="fa-stack"><i class="fa-regular fa-star fa-stack-1x"></i></span>
-            {% else %}
-              <span class="fa-stack"><i class="fa-solid fa-star fa-stack-1x"></i><i class="fa-regular fa-star fa-stack-1x"></i></span>
-            {% endif %}
-          {% endfor %}
-        </div>
-      {% endif %}
-    </div>
-    {% if not freebie|default(0) %}
-    {% if notify_enable %}
-    <div class="button">
-      <a href="#" class="psa-notify-link" data-psa-notify="{{ product_id }}" title="{{ button_cart }}"><i class="fa fa-bell"></i> {{ button_cart }}</a>
-    </div>
-    {% else %}
-    <form method="post" data-oc-toggle="ajax" data-oc-load="{{ cart }}" data-oc-target="#cart" data-gtm-add-to-cart="{{ gtm_add_to_cart|json_encode|e('html_attr') }}">
-      <div class="button">
-        <button type="submit" formaction="{{ cart_add }}" title="{{ button_cart }}">{{ button_cart }}</button>
-      </div>
-      <input type="hidden" name="product_id" value="{{ product_id }}"/> <input type="hidden" name="quantity" value="{{ minimum }}"/>
-    </form>
     {% endif %}
+    <h4><a href="{{ href }}" class="gtm-product-link" title="{{ name }}">{{ name }}</a></h4>
+    {% if review_status %}
+      <div class="rating">
+        {% for i in 1..5 %}
+          {% if rating < i %}
+            <span class="fa-stack"><i class="fa-regular fa-star fa-stack-1x"></i></span>
+          {% else %}
+            <span class="fa-stack"><i class="fa-solid fa-star fa-stack-1x"></i><i class="fa-regular fa-star fa-stack-1x"></i></span>
+          {% endif %}
+        {% endfor %}
+      </div>
+    {% endif %}
+    {% if not freebie|default(0) %}
+      {% if notify_enable %}
+        <div class="button">
+          <a href="#" class="psa-notify-link" data-psa-notify="{{ product_id }}" title="{{ button_cart }}"><i class="fa fa-bell"></i> {{ button_cart }}</a>
+        </div>
+      {% else %}
+        <form method="post" data-oc-toggle="ajax" data-oc-load="{{ cart }}" data-oc-target="#cart" data-gtm-add-to-cart="{{ gtm_add_to_cart|json_encode|e('html_attr') }}">
+          <div class="button">
+            <button type="submit" formaction="{{ cart_add }}" title="{{ button_cart }}">{{ button_cart }}</button>
+          </div>
+          <input type="hidden" name="product_id" value="{{ product_id }}"/>
+          <input type="hidden" name="quantity" value="{{ minimum }}"/>
+        </form>
+      {% endif %}
     {% endif %}
   </div>
 </div>
+{% if thumb_css %}
+<script>
+document.addEventListener('mouseover', function (event) {
+  var card = event.target.closest('.product-thumb');
+  if (!card || card.dataset.swap) return;
+  var img = card.querySelector('.image_thumb_swap');
+  if (!img) return;
+  img.src = img.getAttribute('data-src');
+  card.dataset.swap = '1';
+});
+</script>
+{% endif %}

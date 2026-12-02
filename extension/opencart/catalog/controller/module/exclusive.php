@@ -14,6 +14,8 @@ class exclusive extends \Opencart\System\Engine\Controller {
 	 * @return string
 	 */
 	public function index(array $setting): string {
+		static $module = 0;
+
 		$this->load->language('extension/opencart/module/exclusive');
 
 		$data['axis'] = $setting['axis'];
@@ -133,6 +135,13 @@ class exclusive extends \Opencart\System\Engine\Controller {
 		}
 
 		if ($data['products']) {
+			$data['module'] = $module++;
+
+			if (!$this->config->get('step_slider')) {
+				$data['slider_assets'] = true;
+				$this->config->set('step_slider', true);
+			}
+
 			return $this->load->view('extension/opencart/module/exclusive', $data);
 		} else {
 			return '';

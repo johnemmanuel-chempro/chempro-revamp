@@ -1,0 +1,76 @@
+.step-slider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.step-prev,
+.step-next {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+  color: #6b7785;
+  box-shadow: 0 2px 10px rgba(0, 30, 55, 0.12);
+  cursor: pointer;
+}
+
+.step-prev:hover,
+.step-next:hover {
+  color: var(--primary-color);
+}
+
+.step-slider.is-still .step-prev,
+.step-slider.is-still .step-next,
+.step-slider.is-still + .step-dots {
+  display: none;
+}
+
+.step-view {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.step-track {
+  display: flex;
+  gap: 16px;
+  width: 100%;
+  transition: transform 0.45s ease;
+}
+
+.step-track > * {
+  flex: 0 0 var(--card, 200px);
+  width: var(--card, 200px);
+}
+
+.step-dots {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+.step-dot {
+  width: 8px;
+  height: 8px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #d5dbe1;
+  cursor: pointer;
+}
+
+.step-dot.is-active {
+  background: var(--primary-color);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .step-track {
+    transition: none;
+  }
+}

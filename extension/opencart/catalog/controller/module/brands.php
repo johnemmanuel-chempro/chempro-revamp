@@ -67,6 +67,11 @@ class Brands extends \Opencart\System\Engine\Controller {
 		if ($data['banners']) {
 			$data['module'] = $module++;
 
+			if (!$this->config->get('step_slider')) {
+				$data['slider_assets'] = true;
+				$this->config->set('step_slider', true);
+			}
+
 			$data['effect'] = $setting['effect'];
 			$data['controls'] = $setting['controls'];
 			$data['indicators'] = $setting['indicators'];

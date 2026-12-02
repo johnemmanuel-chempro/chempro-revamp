@@ -1,46 +1,30 @@
-<div class="bg-white pt-5 pb-5">
-<div class="container">
-<h3 class="fw-bold mb-3">{{ module_title }}</h3>
-<div class="swiper exclusive-product-swiper">
-  <div class="swiper-wrapper">
-    {% for product in products %}
-      <div class="swiper-slide">
-        <div class="pp-2">
-          {{ product }}
+{% if slider_assets %}
+<link rel="stylesheet" href="catalog/view/stylesheet/slider.css">
+<script src="catalog/view/javascript/slider.js"></script>
+{% endif %}
+{% if module == 0 %}
+<link rel="stylesheet" href="catalog/view/stylesheet/exclusive.css">
+{% endif %}
+
+<section class="exclusive">
+  <div class="container">
+    <div class="exclusive-head">
+      <h2>{{ module_title }}</h2>
+    </div>
+
+    <div class="step-slider" id="exclusive-{{ module }}" data-interval="{{ interval|default(5000) }}" data-label="products">
+      <button type="button" class="step-prev" aria-label="Previous products"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button>
+      <div class="step-view">
+        <div class="step-track">
+          {% for product in products %}
+            <div class="exclusive-card">{{ product }}</div>
+          {% endfor %}
         </div>
       </div>
-    {% endfor %}
+      <button type="button" class="step-next" aria-label="Next products"><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
+    </div>
+    <div class="step-dots"></div>
   </div>
+</section>
 
-  <!-- Optional controls -->
-  <div class="swiper-button-next"></div>
-  <div class="swiper-button-prev"></div>
-  <div class="swiper-pagination"></div>
-</div>
-</div>
-</div>
-<script>
-document.addEventListener('DOMContentLoaded', function () {
-  pdLazySwiper('.exclusive-product-swiper', {
-    slidesPerView: 1,
-    spaceBetween: 15,
-    loop: false,
-    autoHeight: false,
-
-
-    navigation: {
-      nextEl: '.swiper-button-next',
-      prevEl: '.swiper-button-prev',
-    },
-
-    breakpoints: {
-      0: { slidesPerView: 2 },
-      576: { slidesPerView: 2 },
-      768: { slidesPerView: 3 },
-      1200: { slidesPerView: 5 }
-    },
-    preventClicks: false,
-    preventClicksPropagation: false,
-  });
-});
-</script>
+<script>stepSlider(document.getElementById('exclusive-{{ module }}'));</script>

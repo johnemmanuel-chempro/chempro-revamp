@@ -42,6 +42,24 @@ class Thumb extends \Opencart\System\Engine\Controller {
 
 		$data['review_status'] = (int)$this->config->get('config_review_status');
 
+		static $assets = false;
+
+		$data['thumb_css'] = false;
+
+		if (!$assets) {
+			$data['thumb_css'] = true;
+			$assets = true;
+		}
+
+		$current = (float)($data['gtm_price_numeric'] ?? 0);
+
+		if ($current <= 0) {
+			$current = (float)preg_replace('/[^0-9.]/', '', (string)($data['special'] ?: ($data['price'] ?? '')));
+		}
+
+		$retail = (float)preg_replace('/[^0-9.]/', '', (string)($data['retail_price'] ?? ''));
+		$data['discount_percent'] = ($current > 0 && $retail > $current) ? (int)round((($retail - $current) / $retail) * 100) : 0;
+
 		// GTM select_item - GA4 ecommerce event when user clicks product
 		$price_numeric = isset($data['gtm_price_numeric']) ? (float)$data['gtm_price_numeric'] : 0;
 		$item_list = $data['gtm_item_list_name'] ?? 'Product List';

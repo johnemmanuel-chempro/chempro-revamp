@@ -83,3 +83,17 @@ html {
   color: #fff;
   transition: all 0.1s ease;
 }
+
+.home-bg {
+  background:
+    radial-gradient(circle at 18% 72%, #0097d809, transparent 26%),
+    radial-gradient(circle at 52% 84%, #0097d809, transparent 24%),
+    radial-gradient(circle at 84% 64%, #0099D809, transparent 22%),
+    #f6fbfb;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+}
