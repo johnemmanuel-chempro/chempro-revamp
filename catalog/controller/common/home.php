@@ -96,7 +96,7 @@ class Home extends \Opencart\System\Engine\Controller {
 		$data['catalogue'] = $this->url->link('information/catalogue', 'language=' . $this->config->get('config_language'));
 		$data['huge_discount_link'] = $this->url->link('product/special', 'language=' . $this->config->get('config_language'));
 
-		// $data['footer'] = $this->load->controller('common/footer');
+		$data['footer'] = $this->load->controller('common/footer');
 		$data['header'] = $this->load->controller('common/header');
 		// $data['homepage_popup'] = $this->load->controller('common/homepage_popup');
 
