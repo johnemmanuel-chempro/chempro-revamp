@@ -50,3 +50,29 @@
     <div class="elfsight-app-ab0a2367-1fe3-4937-8f39-f1a106a20ba9" data-elfsight-app-lazy="">&nbsp;</div>
   </div>
 </div>
+<script>
+(function () {
+  var section = document.getElementById('pd-google-reviews');
+  if (!section) return;
+
+  function load() {
+    if (document.querySelector('script[src*="elfsight.com/platform"]')) return;
+    var script = document.createElement('script');
+    script.src = 'https://static.elfsight.com/platform/platform.js';
+    script.async = true;
+    document.body.appendChild(script);
+  }
+
+  if (!('IntersectionObserver' in window)) {
+    load();
+    return;
+  }
+
+  var observer = new IntersectionObserver(function (entries) {
+    if (!entries[0].isIntersecting) return;
+    observer.disconnect();
+    load();
+  }, { rootMargin: '200px' });
+  observer.observe(section);
+})();
+</script>

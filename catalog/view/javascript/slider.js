@@ -79,18 +79,56 @@
     prev.addEventListener('click', function () { go(index - 1); start(); });
     next.addEventListener('click', function () { go(index + 1); start(); });
     root.addEventListener('mouseenter', function () { clearInterval(timer); });
-    root.addEventListener('mouseleave', start);
+    root.addEventListener('mouseleave', function () { if (!drag) start(); });
 
-    var startX = 0;
-    view.addEventListener('touchstart', function (e) {
-      startX = e.changedTouches[0].clientX;
+    var drag = null;
+
+    view.addEventListener('dragstart', function (e) { e.preventDefault(); });
+    view.addEventListener('pointerdown', function (e) {
+      if (drag || e.button !== 0 || pages() < 2) return;
+      if (e.target.closest('button, input, textarea, select')) return;
+      drag = { id: e.pointerId, x: e.clientX, base: -index * size(), moved: false };
       clearInterval(timer);
-    }, { passive: true });
-    view.addEventListener('touchend', function (e) {
-      var diff = e.changedTouches[0].clientX - startX;
-      if (Math.abs(diff) > 40) go(index + (diff < 0 ? 1 : -1));
+      document.addEventListener('pointermove', onDrag);
+      document.addEventListener('pointerup', endDrag);
+      document.addEventListener('pointercancel', endDrag);
+    });
+    view.addEventListener('click', function (e) {
+      if (!view.dataset.dragged) return;
+      e.preventDefault();
+      e.stopPropagation();
+      delete view.dataset.dragged;
+    }, true);
+
+    function onDrag(e) {
+      if (!drag || e.pointerId !== drag.id) return;
+      var dx = e.clientX - drag.x;
+      if (!drag.moved) {
+        if (Math.abs(dx) < 8) return;
+        drag.moved = true;
+        track.classList.add('is-dragging');
+      }
+      track.style.transform = 'translateX(' + (drag.base + dx) + 'px)';
+    }
+
+    function endDrag(e) {
+      if (!drag || e.pointerId !== drag.id) return;
+      var dx = e.clientX - drag.x;
+      var moved = drag.moved;
+      drag = null;
+      document.removeEventListener('pointermove', onDrag);
+      document.removeEventListener('pointerup', endDrag);
+      document.removeEventListener('pointercancel', endDrag);
+      track.classList.remove('is-dragging');
+      if (!moved) {
+        start();
+        return;
+      }
+      view.dataset.dragged = '1';
+      var total = pages();
+      go(Math.max(0, Math.min(total - 1, index + Math.round(-dx / size()))));
       start();
-    }, { passive: true });
+    }
 
     window.addEventListener('resize', build);
     build();

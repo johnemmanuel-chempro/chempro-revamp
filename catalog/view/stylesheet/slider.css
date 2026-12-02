@@ -34,6 +34,13 @@
   flex: 1;
   min-width: 0;
   overflow: hidden;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+}
+
+.step-view img {
+  -webkit-user-drag: none;
 }
 
 .step-track {
@@ -41,6 +48,10 @@
   gap: 16px;
   width: 100%;
   transition: transform 0.45s ease;
+}
+
+.step-track.is-dragging {
+  transition: none;
 }
 
 .step-track > * {
