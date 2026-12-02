@@ -36,11 +36,20 @@
   color: #1c2833;
   font-weight: 600;
   text-decoration: none;
+  transition: 0.2s;
 }
 
 .popular-categories-row a:hover {
   background: #d7ebf8;
   color: #1c2833;
+}
+
+.popular-categories-row a i {
+  transition: 0.2s;
+}
+
+.popular-categories-row a:hover i {
+  transform: translateX(3px);
 }
 
 .popular-categories-row img {

@@ -33,7 +33,21 @@
   padding: 14px 14px 12px;
   background: #f7f8fa;
   border-radius: 18px;
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.16);
+  box-shadow: 0 5px 24px rgba(0, 0, 0, 0.16);
+  transition: 0.2s;
+}
+
+.service:hover {
+  box-shadow: 0 10px 35px rgba(0, 0, 0, 0.16);
+}
+
+.service .fa-arrow-right {
+  transition: 0.2s ease-in-out;
+}
+
+.service:hover .fa-arrow-right {
+  transform: translateX(3px);
+  
 }
 
 .service img {
@@ -54,7 +68,7 @@
 
 .service h3 {
   margin: 0 0 6px;
-  color: var(--secondary-color);
+  color: var(--primary-color);
   font-size: 16px;
   font-weight: 700;
   line-height: 1.25;

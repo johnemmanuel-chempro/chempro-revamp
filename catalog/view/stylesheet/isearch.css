@@ -105,6 +105,11 @@
   overflow: visible;
 }
 
+#header .isearch-product:hover{
+  background: #f9fafb;
+  transition: 0.2s ease-in-out;
+}
+
 .search-thumb {
   width: 56px;
   height: 56px;

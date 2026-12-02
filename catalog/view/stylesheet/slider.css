@@ -37,6 +37,7 @@
   cursor: grab;
   touch-action: pan-y;
   user-select: none;
+  padding: 10px 0;
 }
 
 .step-view img {
