@@ -77,8 +77,6 @@ class Brands extends \Opencart\System\Engine\Controller {
 			$data['indicators'] = $setting['indicators'];
 			$data['items'] = $setting['items'];
 			$data['interval'] = $setting['interval'];
-			$data['width'] = $setting['width'];
-			$data['height'] = $setting['height'];
 			$data['view_all'] = $this->url->link('product/manufacturer', 'language=' . $this->config->get('config_language'));
 
 			return $this->load->view('extension/opencart/module/brands', $data);
