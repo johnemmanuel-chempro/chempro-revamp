@@ -1,276 +1,287 @@
-<div id="cart" class="relative slide-out-cart" > <!-- add/remove class slide-out-cart for normal opencart cart dropdown-->
-    <a href="{{ cart }}" data-toggle="dropdown" id="btn-cart" aria-label="{{ text_shopping_cart }}" onclick="var $c=$('#cart'); $c.toggleClass('open-custom'); var open=$c.hasClass('open-custom'); $('body').css('overflow', open ? 'hidden' : '').toggleClass('cart-open', open); return false;">
-      <i class="fa-solid fa-cart-shopping" aria-hidden="true"></i>
-      <span id="cart-items" class="visually-hidden">{{ text_items }}</span>
-      <span id="cart-total" class="visually-hidden">{{ text_total_items }}</span>
-    </a>
+<link rel="stylesheet" href="catalog/view/stylesheet/cart.css?v=2">
+<div id="cart" class="slide-out-cart">
+  <a href="{{ cart }}" id="btn-cart" aria-label="{{ text_shopping_cart }}" onclick="var $c=$('#cart'); $c.toggleClass('open-custom'); var open=$c.hasClass('open-custom'); $('body').css('overflow', open ? 'hidden' : '').toggleClass('cart-open', open); return false;">
+    <i class="fa-solid fa-cart-shopping" aria-hidden="true"></i>
+    {% if products %}<span id="cart-items">{{ text_items }}</span>{% endif %}
+  </a>
 
-    <ul class="dropdown-menu pull-right"  >
-      
-      <li class="cart-header">
-        <button name="button_close" aria-label="Close cart" type="button" class="pointer cart_close" onclick="$('#btn-cart').click(); return false;" ><i class="fa-solid fa-arrow-left"></i></button>
-        <div class="cart-header-text"><span class="cart-h-text">Shopping Cart</span> {% if weight %} ({{ weight }}){% endif %}</div> 
-      </li>
+  <button type="button" class="cart-backdrop" aria-label="Close cart" onclick="$('#btn-cart').click();"></button>
 
-     {% if products %}
-      {% if free_shipping_indicator %}
-      <li class="cart-dorpdown-indicator" >
-        {{ free_shipping_indicator }}
-      </li>
-      {% endif %}
-
-      <li class="cart-dorpdown-items">
-        <table class="table table-striped mb-2">
-          {% for product in products %}
-            <tr>
-              <td class="text-center w-25">{% if product.thumb %}<a href="{{ product.href }}"><img src="{{ product.thumb }}" alt="{{ product.name }}" title="{{ product.name }}" class="img-thumbnail"/></a>{% endif %}</td>
-             {% if not product.is_freebie %}
-             <td><a class="name" href="{{ product.href }}">{{ product.name }}</a>
-             {% else %}
-             <td style='line-height: 2;'>{{ product.name }}
-              {% endif %}
-                {% if check_route == "checkout/checkout" or product.is_freebie %} <br/> <span class='cdarkgray'>Qty: {{ product.quantity }}</span> {% endif %}
-               {% if product.dangerous_good > 0 %}<br/> <span class="text-danger fw-bold"> Dangerous goods </span> {% endif %}
-                <!-- display if the option is Flavour, Strength -->
-               {% for option in product.option %}
-                 {% if option.name in ['Flavour', 'Strength'] %}
-                   <br/><small class="cdarkgray">{{ option.name }}: {{ option.value }}</small>
-                 {% endif %}
-               {% endfor %}
-                {% if check_route != "checkout/checkout" and not product.is_freebie %}
-             
-                <div class="text-center flex input-group qty-group">
-                <form action="{{ decrement_quantity }}" method="post" data-oc-toggle="ajax" data-oc-load="{{ list }}" data-oc-target="#cart">
-                  <input type="hidden" name="key_product_id" value="{{ product.product_id }}">
-                  <input type="hidden" name="key" value="{{ product.cart_id }}">
-                  <button type="submit" data-bs-toggle="tooltip" title="Minus Quantity" class="btn btn-decrement"><i class="fa-solid fa-minus"></i></button>
-                </form>
-        
-                <form action="{{ increment_quantity }}" method="post" data-oc-toggle="ajax" data-oc-load="{{ list }}" data-oc-target="#cart">
-                  <input type="hidden" name="key" value="{{ product.cart_id }}">
-                  <input type="hidden" name="key_product_id" value="{{ product.product_id }}">
-                  <input type="text" name="quantity" value="{{ product.quantity }}" size="4" class="{% if product.minimum %} is-invalid{% endif %} qty text-center" aria-label="Quantity" onchange="document.getElementById('submit-btn-{{ product.product_id }}').click();"  />
-                  <button style="display: none;" type="submit" id="submit-btn-{{ product.product_id }}" data-bs-toggle="tooltip" title="Add Quantity" class="btn-increment"><i class="fa-solid fa-plus"></i></button>
-                </form>
-        
-                <form action="{{ increment_quantity }}" method="post" data-oc-toggle="ajax" data-oc-load="{{ list }}" data-oc-target="#cart">
-                  <input type="hidden" name="key" value="{{ product.cart_id }}">
-                  <input type="hidden" name="key_product_id" value="{{ product.product_id }}">
-                  <button type="submit" data-bs-toggle="tooltip" title="Add Quantity" class="btn btn-increment"><i class="fa-solid fa-plus"></i></button>
-                </form> 
-         
-              </div> 
-              {% endif %}    
-              </td>
-
-              <td class="text-end"><span class="cdarkblue">{{ product.total }}</span><br/><span class="cdarkgray text-decoration-line-through">{% if product.retail_price_int > 0 %} {{ product.retail_price }} {% endif %}</span></td>
-              
-              {% if check_route != "checkout/checkout" %}
-              <td class="text-end">
-              {% if not product.is_freebie %}
-                <form action="{{ remove }}" method="post" data-oc-toggle="ajax" data-oc-load="{{ list }}" data-oc-target="#cart"{% if product.gtm_remove_from_cart %} data-gtm-remove-from-cart="{{ product.gtm_remove_from_cart|json_encode|e('html_attr') }}"{% endif %}>
-                  <input type="hidden" name="key" value="{{ product.cart_id }}">
-                  <button type="submit" data-bs-toggle="tooltip" title="{{ button_remove }}" class="btn-remove"><i class="sprite sprite-remove"></i></button>
-                </form>
-                {% endif %}
-              </td>
-              {% endif %}
-            </tr>
-          {% endfor %}
-        </table>
-      </li>
-      
-      <li class="cart-dropdown-order-totals" >
-     
-          <table class="table table-borderless">
-           {% if check_route != "checkout/checkout" %}
-           {% if hide_coupon == false %}
-            <tr>
-            
-            {% if coupon_offers %}
-            <div class="pd-coupon-offers">
-              {% for offer in coupon_offers %}
-              <div class="pd-offer{% if offer.applied %} is-applied{% endif %}{% if not offer.can_apply and not offer.login %} is-locked{% endif %}">
-                <div class="pd-offer__copy">
-                  <div class="pd-offer__line">
-                    <span class="pd-offer__amount">{{ offer.amount }}</span>
-                    {% if offer.code %}<span class="pd-offer__code">{{ offer.code }}</span>{% endif %}
-                  </div>
-                  {% if offer.detail %}<div class="pd-offer__detail">{{ offer.detail }}</div>{% endif %}
+  <div class="cart-shell">
+    {% if suggestions %}
+      <aside class="cart-suggest" aria-label="You'll love this too">
+        <div class="cart-suggest__head">
+          <h2>You'll love this too</h2>
+        </div>
+        <div class="cart-suggest__list">
+          {% for suggestion in suggestions %}
+            <div class="cart-suggest__item">
+              <a href="{{ suggestion.href }}"><img src="{{ suggestion.thumb }}" alt="{{ suggestion.name }}"></a>
+              <div class="cart-suggest__meta">
+                <div class="cart-suggest__badges">
+                  {% if suggestion.discount_percent %}<span class="cart-item__off">{{ suggestion.discount_percent }}% OFF</span>{% endif %}
+                  {% if suggestion.label %}<span class="cart-suggest__label">{{ suggestion.label }}</span>{% endif %}
                 </div>
-                <div class="pd-offer__actions">
-                  <button type="button" class="pd-offer__use" data-code="{{ offer.code|e('html_attr') }}" data-login="{{ offer.login|e('html_attr') }}" data-apply="{{ offer.can_apply ? '1' : '0' }}">{% if offer.applied %}<i class="fa-solid fa-check" aria-hidden="true"></i>{% endif %}{{ offer.button }}</button>
-                  {% if offer.applied %}
-                  <button type="button" class="btn-remove pd-offer__remove" data-bs-toggle="tooltip" title="{{ button_remove }}" data-remove="{{ coupon_remove|e('html_attr') }}" aria-label="{{ button_remove }}"><i class="sprite sprite-remove"></i></button>
+                {% if suggestion.price %}
+                  <div class="cart-item__price">
+                    <b>{{ suggestion.price }}</b>
+                    {% if suggestion.discount_percent %}<s>Was {{ suggestion.retail_price }}</s>{% endif %}
+                  </div>
+                {% endif %}
+                <a class="cart-item__name" href="{{ suggestion.href }}" title="{{ suggestion.name }}">{{ suggestion.name }}</a>
+              </div>
+              <form method="post" action="{{ cart_add }}" data-oc-toggle="ajax" data-oc-load="{{ list }}" data-oc-target="#cart">
+                <input type="hidden" name="product_id" value="{{ suggestion.product_id }}">
+                <input type="hidden" name="quantity" value="{{ suggestion.minimum }}">
+                <button type="submit" class="cart-suggest__add" aria-label="Add {{ suggestion.name }}"><i class="fa-solid fa-plus"></i></button>
+              </form>
+            </div>
+          {% endfor %}
+        </div>
+      </aside>
+    {% endif %}
+
+  <aside class="cart-drawer" aria-label="{{ text_shopping_cart }}">
+    <div class="cart-drawer__head">
+      <h2>Shopping Cart</h2>
+      <button type="button" class="cart-close" aria-label="Close cart" onclick="$('#btn-cart').click();"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+
+    {% if products %}
+      <div class="cart-drawer__items">
+        {% for product in products %}
+          <article class="cart-item">
+            <div class="cart-item__main">
+              <a class="cart-item__image" href="{{ product.href }}">{% if product.thumb %}<img src="{{ product.thumb }}" alt="{{ product.name }}">{% endif %}</a>
+              <div class="cart-item__info">
+                <div class="cart-item__price">
+                  {% if product.is_freebie %}
+                    <b>Free</b>
+                  {% else %}
+                    {% if product.discount_percent %}<span class="cart-item__off">{{ product.discount_percent }}% OFF</span>{% endif %}
+                    <b>{{ product.price }}</b>
+                    {% if product.discount_percent %}<s>Was {{ product.retail_price }}</s>{% endif %}
                   {% endif %}
                 </div>
+                {% if product.is_freebie %}
+                  <p class="cart-item__name p-0 m-0">{{ product.name }}</p>
+                {% else %}
+                  <a class="cart-item__name p-0 m-0" href="{{ product.href }}" title="{{ product.name }}">{{ product.name }}</a>
+                {% endif %}
+                {% if product.dangerous_good > 0 %}<p class="cart-item__note cart-item__note--danger">Dangerous goods</p>{% endif %}
+                {% for option in product.option %}
+                  {% if option.name in ['Flavour', 'Strength'] %}
+                    <p class="cart-item__note">{{ option.name }}: {{ option.value }}</p>
+                  {% endif %}
+                {% endfor %}
+
+                {% if check_route == 'checkout/checkout' or product.is_freebie %}
+                  <p class="cart-item__note">Qty: {{ product.quantity }}</p>
+                {% else %}
+                  <div class="cart-qty">
+                    {% if product.quantity > 1 %}
+                      <form action="{{ decrement_quantity }}" method="post" data-oc-toggle="ajax" data-oc-load="{{ list }}" data-oc-target="#cart">
+                        <input type="hidden" name="key" value="{{ product.cart_id }}">
+                        <input type="hidden" name="key_product_id" value="{{ product.product_id }}">
+                        <button type="submit" aria-label="Decrease quantity"><i class="fa-solid fa-minus"></i></button>
+                      </form>
+                    {% else %}
+                      <form action="{{ remove }}" method="post" data-oc-toggle="ajax" data-oc-load="{{ list }}" data-oc-target="#cart"{% if product.gtm_remove_from_cart %} data-gtm-remove-from-cart="{{ product.gtm_remove_from_cart|json_encode|e('html_attr') }}"{% endif %}>
+                        <input type="hidden" name="key" value="{{ product.cart_id }}">
+                        <button type="submit" aria-label="{{ button_remove|default('Remove') }}"><i class="fa-solid fa-minus"></i></button>
+                      </form>
+                    {% endif %}
+                    <form action="{{ increment_quantity }}" method="post" data-oc-toggle="ajax" data-oc-load="{{ list }}" data-oc-target="#cart">
+                      <input type="hidden" name="key" value="{{ product.cart_id }}">
+                      <input type="hidden" name="key_product_id" value="{{ product.product_id }}">
+                      <input type="text" name="quantity" value="{{ product.quantity }}" class="cart-qty__input" inputmode="numeric" aria-label="Quantity" onchange="this.form.querySelector('.cart-qty__go').click();">
+                      <button type="submit" class="cart-qty__go" aria-label="Update quantity"></button>
+                    </form>
+                    <form action="{{ increment_quantity }}" method="post" data-oc-toggle="ajax" data-oc-load="{{ list }}" data-oc-target="#cart">
+                      <input type="hidden" name="key" value="{{ product.cart_id }}">
+                      <input type="hidden" name="key_product_id" value="{{ product.product_id }}">
+                      <button type="submit" aria-label="Increase quantity"><i class="fa-solid fa-plus"></i></button>
+                    </form>
+                  </div>
+                {% endif %}
               </div>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+
+      <div class="cart-drawer__foot">
+        {% if shipping %}
+          <div class="cart-ship">
+            <div class="cart-ship__top">
+              <span><i class="fa-solid fa-truck"></i> Free shipping</span>
+              {% if shipping.unlocked %}
+                <b>Unlocked</b>
+              {% elseif shipping.blocked %}
+                <b>Over 5 kg</b>
+              {% else %}
+                <b>{{ shipping.remaining }} to go</b>
+              {% endif %}
+            </div>
+            {% if shipping.blocked %}
+              <p>Free standard delivery applies up to 5 kg. Weight-based fees will apply.</p>
+            {% else %}
+              <div class="cart-ship__track"><span style="width: {{ shipping.percentage }}%"><i></i></span></div>
+              <div class="cart-ship__scale">
+                <span>{{ shipping.zero }}</span>
+                <span>{{ shipping.unlocked ? 'Free shipping' : 'Almost there' }}</span>
+                <span>Free shipping</span>
+              </div>
+            {% endif %}
+          </div>
+        {% endif %}
+
+        {% if check_route != 'checkout/checkout' and not hide_coupon and save %}
+          {% if coupon_offers %}
+            <div class="cart-offers">
+              {% for offer in coupon_offers %}
+                <div class="pd-offer{% if offer.applied %} is-applied{% endif %}">
+                  <div>
+                    <strong>{{ offer.amount }}</strong>
+                    {% if offer.code %}<span>{{ offer.code }}</span>{% endif %}
+                    {% if offer.detail %}<small>{{ offer.detail }}</small>{% endif %}
+                  </div>
+                  <div>
+                    <button type="button" class="pd-offer__use" data-code="{{ offer.code|e('html_attr') }}" data-login="{{ offer.login|e('html_attr') }}" data-apply="{{ offer.can_apply ? '1' : '0' }}">{{ offer.button }}</button>
+                    {% if offer.applied %}
+                      <button type="button" class="pd-offer__remove" data-remove="{{ coupon_remove|e('html_attr') }}" aria-label="Remove coupon"><i class="fa-solid fa-xmark"></i></button>
+                    {% endif %}
+                  </div>
+                </div>
               {% endfor %}
             </div>
-            {% endif %}
-            <div class="input-group cart-coupon">
-            
-            <form action="{{ save }}" method="POST" data-oc-load="{{ list }}" data-oc-target="#cart" id="form-coupon-cart">
-              <input type="text" name="coupon2" value="{{ coupon }}" placeholder="{{ entry_coupon }}" id="input-coupon-cart" class="form-control"/>
-            </form>
-            
-            <button type="submit" form="form-coupon-cart" class="btn btn-primary no-border-radius">{{ button_coupon }}</button>
-            </div>
-           
-            </tr>
-             {% endif %}
-                  {% endif %}
-            {% for total in totals %}
-              <tr>
-                <td class="text-end"><strong>{{ total.title }}</strong></td>
-                <td class="text-end">{{ total.text }}</td>
-              </tr>
-            {% endfor %}
-            {% if total_saved_price_int > 0 %}
-                <tr>
-                  <td class="text-end"><strong>Your Direct Savings</strong></td>
-                  <td class="text-end">{{ total_saved_price }}</td>
-                </tr>
-            {% endif %}
-          </table>
-      </li>
-      
-      <li class='cart-dropdown-discount-totals' >
-            <!-- Info text -->
-            <div class="save-message">
-              Your reward and delivery and service fees will be shown in the next step before you complete your order.
-            </div>
-      </li>
+          {% endif %}
+          <form class="cart-coupon" action="{{ save }}" method="post" data-oc-load="{{ list }}" data-oc-target="#cart" id="form-coupon-cart">
+            <input type="text" name="coupon2" value="{{ coupon }}" placeholder="{{ entry_coupon }}" id="input-coupon-cart">
+            <button type="submit">{{ button_coupon ?: 'Apply' }}</button>
+          </form>
+        {% endif %}
 
-      <li class="cart-dorpdown-footer flex" >
-         <a class="btn btn-view-cart" href="{{ cart }}"><strong>{{ text_cart }}</strong></a><a class="btn btn-checkout" href="{{ checkout }}"><strong>{{ text_checkout }}</strong></a>
-      </li>
-      <li class="secured-chekout">
-      <div class="footer-pg">
-            <img class="payment-img" alt="" src="./catalog/view/image/icon_Mas.png">
-            <img class="payment-img" alt="" src="./catalog/view/image/icon_Amex.png">
-            <img class="payment-img" alt="" src="./catalog/view/image/icon_DD.png">
-            <img class="payment-img" alt="" src="./catalog/view/image/icon_Zip.png">
-            <img class="payment-img" alt="" src="./catalog/view/image/icon_Cpay.png">
-            <img class="payment-img" alt="" src="./catalog/view/image/icon_pp.png">
-            <img class="payment-img" alt="Apple Pay" src="./catalog/view/image/icon_ApplePay.png">
-            <img class="payment-img" alt="Google Pay" src="./catalog/view/image/icon_GPay.png">
+        <div class="cart-totals">
+          {% for total in totals %}
+            <div class="cart-totals__row{% if loop.last %} is-grand{% endif %}">
+              <span>{{ total.title }}</span>
+              <span>{{ total.text }}</span>
+            </div>
+          {% endfor %}
+          {% if total_saved_price_int > 0 %}
+            <div class="cart-totals__saved">
+              <span>You will save</span>
+              <b>{{ total_saved_price }} Saved!</b>
+            </div>
+          {% endif %}
+        </div>
+
+        {% if check_route != 'checkout/checkout' %}
+          <a class="cart-checkout" href="{{ checkout }}">{{ text_checkout }}</a>
+        {% endif %}
+
+        <div class="cart-pay">
+          <img alt="Mastercard" src="catalog/view/image/icon_Mas.png">
+          <img alt="American Express" src="catalog/view/image/icon_Amex.png">
+          <img alt="Direct Deposit" src="catalog/view/image/icon_DD.png">
+          <img alt="Zip" src="catalog/view/image/icon_Zip.png">
+          <img alt="" src="catalog/view/image/icon_Cpay.png">
+          <img alt="PayPal" src="catalog/view/image/icon_pp.png">
+          <img alt="Apple Pay" src="catalog/view/image/icon_ApplePay.png">
+          <img alt="Google Pay" src="catalog/view/image/icon_GPay.png">
+        </div>
       </div>
-      </li>
-      {% else %}
-      <li class="cart-dropdown-empty text-center" >
-        <i class="fa fa-meh-o" aria-hidden="true"></i>
+    {% else %}
+      <div class="cart-empty">
         <p>{{ text_no_results }}</p>
-      </li>
-      {% endif %}
-    </ul>
+      </div>
+    {% endif %}
+  </aside>
+  </div>
 </div>
-
 <script>
-$('#cart').off('click.pdOfferRemove').on('click.pdOfferRemove', '.pd-offer__remove', function () {
+function pdBindCart() {
+  if (!window.jQuery) {
+    return;
+  }
+
+  $('#cart').off('click.pdOfferRemove').on('click.pdOfferRemove', '.pd-offer__remove', function () {
     var url = $(this).data('remove');
 
     if (!url) {
-        return;
+      return;
     }
 
     $.ajax({
-        url: url,
-        type: 'POST',
-        dataType: 'json',
-        success: function (response) {
-            if (response.success) {
-                Swal.fire({
-                    html: response['success'],
-                    confirmButtonColor: "#229ac8",
-                    scrollbarPadding: true,
-                    icon: "success"
-                });
-
-                var list = $('#form-coupon-cart').data('oc-load');
-
-                if (list) {
-                    $('#cart').load(list);
-                }
-            } else if (response.error) {
-                Swal.fire({
-                    html: response['error'],
-                    confirmButtonColor: "#229ac8",
-                    scrollbarPadding: true,
-                    icon: "error"
-                });
-            }
+      url: url,
+      type: 'POST',
+      dataType: 'json',
+      success: function (response) {
+        if (response.success) {
+          Swal.fire({ html: response.success, confirmButtonColor: '#229ac8', icon: 'success' });
+          var list = $('#form-coupon-cart').data('oc-load');
+          if (list) {
+            $('#cart').load(list);
+          }
+        } else if (response.error) {
+          Swal.fire({ html: response.error, confirmButtonColor: '#229ac8', icon: 'error' });
         }
+      }
     });
-});
+  });
 
-$('#cart').off('click.pdOfferUse').on('click.pdOfferUse', '.pd-offer__use', function () {
+  $('#cart').off('click.pdOfferUse').on('click.pdOfferUse', '.pd-offer__use', function () {
     var login = $(this).data('login');
 
     if (login) {
-        window.location = login;
-        return;
+      window.location = login;
+      return;
     }
 
     if ($(this).attr('data-apply') !== '1') {
-        return;
+      return;
     }
 
     var code = $(this).data('code');
 
     if (!code) {
-        return;
+      return;
     }
 
     $('#input-coupon-cart').val(code);
     $('#form-coupon-cart').trigger('submit');
-});
+  });
 
-$('#form-coupon-cart').on('submit', function (e) {
+  $('#form-coupon-cart').off('submit.cartCoupon').on('submit.cartCoupon', function (e) {
     e.preventDefault();
 
     var $form = $(this);
-    var couponCode = $('#input-coupon-cart').val();
 
     $.ajax({
-        url: $form.attr('action'),
-        type: 'POST',
-        data: { coupon: couponCode },
-        dataType: 'json',
-        success: function (response) {  
-            if (response.success) { 
-                // Show SweetAlert success message
-                Swal.fire({
-                        html: response['success'],
-                        confirmButtonColor: "#229ac8",
-                        scrollbarPadding: true,
-                        icon: "success"
-                });
-                
-                // Refresh cart (using data attributes)
-                var url = $form.data('oc-load');
-                var target = $form.data('oc-target');
-
-                if (url && target) {
-                    $(target).load(url);
-                }
-            } else if (response.error) { console.log(response.error);
-                // Show SweetAlert error message
-                 Swal.fire({
-                        html: response['error'],
-                        confirmButtonColor: "#229ac8",
-                        scrollbarPadding: true,
-                        icon: "error"
-                });
-            }
-        },
-        error: function () {
-            Swal.fire({
-                html: 'Something went wrong.',
-                width: 400,
-                type: "warning"
-            });
+      url: $form.attr('action'),
+      type: 'POST',
+      data: { coupon: $('#input-coupon-cart').val() },
+      dataType: 'json',
+      success: function (response) {
+        if (response.success) {
+          Swal.fire({ html: response.success, confirmButtonColor: '#229ac8', icon: 'success' });
+          var url = $form.data('oc-load');
+          var target = $form.data('oc-target');
+          if (url && target) {
+            $(target).load(url);
+          }
+        } else if (response.error) {
+          Swal.fire({ html: response.error, confirmButtonColor: '#229ac8', icon: 'error' });
         }
+      }
     });
-});
+  });
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', pdBindCart);
+} else {
+  pdBindCart();
+}
 </script>

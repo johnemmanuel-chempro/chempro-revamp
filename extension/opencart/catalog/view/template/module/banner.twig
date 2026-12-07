@@ -4,7 +4,7 @@
 
 <div class="banner-band" id="banner-{{ module }}"{% if banners|length > 1 %} data-interval="{{ interval|default(5000) }}"{% endif %}>
   <div class="w-100">
-  <div class="banner">
+  <div class="banner m-3 mb-0 rounded-5 overflow-hidden">
     <div class="banner-view" style="aspect-ratio: {{ width|default(1920) }} / {{ height|default(350) }};">
       <div class="banner-track">
         {% for banner in banners %}

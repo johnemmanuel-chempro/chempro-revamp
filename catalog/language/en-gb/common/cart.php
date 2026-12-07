@@ -15,7 +15,7 @@ $_['text_no_results']            = 'Your shopping cart is empty!';
 $_['text_model']                 = 'Model';
 $_['text_cart']                  = 'View Cart';
 $_['text_shopping_cart']         = 'Shopping cart';
-$_['text_checkout']              = 'Proceed Checkout';
+$_['text_checkout']              = 'Proceed to Checkout';
 
 // Error
 $_['error_product']              = 'Warning: Product could not be found!';

@@ -128,6 +128,7 @@ class Cart extends \Opencart\System\Engine\Controller {
 				'price'        => $price_status ? $product['price_text'] : '',
 				'retail_price' => $this->currency->format($retail_with_tax, $this->session->data['currency']),
 				'retail_price_int' => (int)$retail_with_tax,
+				'discount_percent' => (empty($product['is_freebie']) && $retail_with_tax > $price_with_tax && $retail_with_tax > 0) ? (int)round((($retail_with_tax - $price_with_tax) / $retail_with_tax) * 100) : 0,
 				'total'        => $price_status ? $product['total_text'] : '',
 				'dangerous_good' => $product['dangerous_good'],
 				'href'         => $this->url->link('product/product', 'language=' . $this->config->get('config_language') . '&product_id=' . $product['product_id']),
@@ -197,10 +198,10 @@ class Cart extends \Opencart\System\Engine\Controller {
 		$data['checkout'] = $this->url->link('checkout/checkout', 'language=' . $this->config->get('config_language'));
 
 		if($num_medcan_products > 0 && $num_non_medcan_products == 0){
-			$data['free_shipping_indicator'] = "";
+			$data['shipping'] = [];
 			$data['hide_coupon'] = true;
 		} else {
-			$data['free_shipping_indicator'] = $this->freeShippingIndicator();
+			$data['shipping'] = $this->freeShippingIndicator();
 			$data['hide_coupon'] = false;
 		}
 
@@ -227,11 +228,83 @@ class Cart extends \Opencart\System\Engine\Controller {
 
 		if($num_animal_prescription_products > 0){
 			if($this->cart->getWeight() > 5){
-				$data['free_shipping_indicator'] = "";
+				$data['shipping'] = [];
 			}
 		}
-		
+
+		$cart_ids = [];
+
+		foreach ($data['products'] as $product) {
+			$cart_ids[] = (int)$product['product_id'];
+		}
+
+		$data['suggestions'] = $this->getSuggestions($cart_ids, $price_status);
+		$data['cart_add'] = $this->url->link('checkout/cart.add', 'language=' . $this->config->get('config_language'));
+
 		return $this->load->view('common/cart', $data);
+	}
+
+	/**
+	 * Products from the Featured module named "You'll love this too".
+	 *
+	 * @param array<int, int> $cart_ids
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function getSuggestions(array $cart_ids, bool $price_status): array {
+		$query = $this->db->query("SELECT `setting` FROM `" . DB_PREFIX . "module` WHERE `code` = 'opencart.featured' AND `module_id` = '" . $this->db->escape(31) . "' LIMIT 1");
+
+		if (!$query->num_rows) {
+			return [];
+		}
+
+		$setting = json_decode($query->row['setting'], true);
+
+		if (empty($setting['status']) || empty($setting['product']) || !is_array($setting['product'])) {
+			return [];
+		}
+
+		$this->load->model('extension/module/product_label');
+
+		$suggestions = [];
+
+		foreach ($setting['product'] as $product_id) {
+			if (count($suggestions) >= 12) {
+				break;
+			}
+
+			$product_id = (int)$product_id;
+
+			if (!$product_id || in_array($product_id, $cart_ids, true)) {
+				continue;
+			}
+
+			$product = $this->model_catalog_product->getProduct($product_id);
+
+			if (!$product) {
+				continue;
+			}
+
+			$current = !empty($product['special']) ? (float)$product['special'] : (float)$product['price'];
+			$current_tax = $this->tax->calculate($current, $product['tax_class_id'], $this->config->get('config_tax'));
+			$retail_tax = $this->tax->calculate((float)$product['retail_price'], $product['tax_class_id'], $this->config->get('config_tax'));
+			$discount_percent = ($price_status && $retail_tax > $current_tax && $retail_tax > 0) ? (int)round((($retail_tax - $current_tax) / $retail_tax) * 100) : 0;
+			$labels = $this->model_extension_module_product_label->getProductLabelsForDisplay($product_id, $product);
+
+			$suggestions[] = [
+				'product_id'       => $product_id,
+				'name'             => $product['name'],
+				'thumb'            => $this->model_tool_image->resize($product['image'] ?: 'placeholder.png', 120, 120),
+				'price'            => $price_status ? $this->currency->format($current_tax, $this->session->data['currency']) : '',
+				'retail_price'     => $price_status ? $this->currency->format($retail_tax, $this->session->data['currency']) : '',
+				'discount_percent' => $discount_percent,
+				'label'            => $labels[0]['label_name'] ?? '',
+				'minimum'          => $product['minimum'] > 0 ? $product['minimum'] : 1,
+				'href'             => $this->url->link('product/product', 'language=' . $this->config->get('config_language') . '&product_id=' . $product_id)
+			];
+		}
+
+		return $suggestions;
 	}
 
 	/**
@@ -284,12 +357,9 @@ class Cart extends \Opencart\System\Engine\Controller {
 	/**
 	 * Free Shipping Indicator
 	 *
-	 * @return void
+	 * @return array<string, mixed>
 	 */
-	public function freeShippingIndicator() {
-	    
-		$free_shipping_indicator = '';
-
+	public function freeShippingIndicator(): array {
 		if($this->config->get('shipping_custom_status')) { 
 			$this->load->language('checkout/cart');
 			// Must match extension/opencart/catalog/model/shipping/custom.php (free std when weight <= 5).
@@ -340,41 +410,37 @@ class Cart extends \Opencart\System\Engine\Controller {
 				$min = (float)$this->config->get('shipping_custom_freeamt');
 			}
 
-			$data_cart = array();
-
 			$cart_item_total = bcdiv($cart_item_total, '1', 2);
-            
-            $balance = $min - $cart_item_total;	
-			
-			//$balance = ;
-			
-			$data_cart['percentage'] = 0;
+			$balance = $min - $cart_item_total;
+			$percentage = 0;
 
-			if($cart_item_total){
-				$data_cart['percentage'] = ($cart_item_total / $min) * 100;
-				$data_cart['percentage'] = $data_cart['percentage']>100?100:$data_cart['percentage'];
+			if ($min > 0 && $cart_item_total > 0) {
+				$percentage = min(100, ($cart_item_total / $min) * 100);
 			}
-			
-			$data_cart['freed'] = '';
+
+			$remaining = '';
+			$unlocked = false;
+			$blocked = false;
+
 			if ($balance > 0) {
-				$data_cart['text'] = sprintf($this->currency->format($balance, $this->session->data['currency']));
-				$data_cart['text'] = sprintf($this->language->get('text_before_free_shipping'), $data_cart['text'], '');
+				$remaining = $this->currency->format($balance, $this->session->data['currency']);
 			} elseif ($cart_weight <= $free_shipping_max_weight) {
-				$data_cart['text'] = $this->language->get('text_free_shipping');
-				$data_cart['freed'] = 'freed';
+				$unlocked = true;
+				$percentage = 100;
 			} else {
-				$data_cart['text'] = $this->language->get('text_free_shipping_blocked_weight');
-				$data_cart['freed'] = 'freed';
+				$blocked = true;
 			}
 
-			$data_cart['text_free_label'] = $this->language->get('text_free_label');
-			
-			$free_shipping_indicator = $this->load->view('common/cart_free_shipping', $data_cart); 
-			
-			
+			return [
+				'percentage' => (int)round($percentage),
+				'remaining'  => $remaining,
+				'unlocked'   => $unlocked,
+				'blocked'    => $blocked,
+				'zero'       => $this->currency->format(0, $this->session->data['currency'])
+			];
 		}
-		
-		return $free_shipping_indicator; 
+
+		return [];
 	}	
 	
 	/**
