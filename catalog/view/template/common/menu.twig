@@ -96,4 +96,64 @@
     }
   });
 })();
+
+(function () {
+  var header = document.getElementById('header');
+  var menu = document.getElementById('menu');
+  var notice = header && header.querySelector('.notice');
+  if (!header || !menu) return;
+
+  var lastY = window.scrollY;
+  var navH = 0;
+  var noticeH = 0;
+  var baseH = 0;
+
+  function applyOffset() {
+    var hidden = header.classList.contains('nav-hidden') ? navH + noticeH : 0;
+    document.documentElement.style.setProperty('--header-offset', Math.max(0, baseH - hidden) + 'px');
+  }
+
+  function measure() {
+    var hidden = header.classList.contains('nav-hidden');
+    header.classList.remove('nav-hidden');
+    navH = window.innerWidth >= 992 ? menu.offsetHeight : 0;
+    noticeH = notice ? notice.offsetHeight : 0;
+    baseH = header.offsetHeight;
+    document.documentElement.style.setProperty('--nav-height', navH + 'px');
+    document.documentElement.style.setProperty('--notice-height', noticeH + 'px');
+    if (hidden) header.classList.add('nav-hidden');
+    applyOffset();
+  }
+
+  function onScroll() {
+    var y = window.scrollY;
+    var delta = y - lastY;
+    var hidden = header.classList.contains('nav-hidden');
+
+    if (y < noticeH + navH || delta < -6) {
+      if (hidden) {
+        header.classList.remove('nav-hidden');
+        menu.removeAttribute('aria-hidden');
+        if (notice) notice.removeAttribute('aria-hidden');
+        applyOffset();
+      }
+    } else if (delta > 6 && !hidden) {
+      header.classList.add('nav-hidden');
+      if (window.innerWidth >= 992) menu.setAttribute('aria-hidden', 'true');
+      if (notice) notice.setAttribute('aria-hidden', 'true');
+      applyOffset();
+    }
+
+    lastY = y;
+  }
+
+  measure();
+  document.body.classList.add('nav-ready');
+  window.addEventListener('resize', measure);
+  window.addEventListener('load', measure);
+  window.addEventListener('scroll', onScroll, { passive: true });
+
+  var logo = header.querySelector('.logo img');
+  if (logo && !logo.complete) logo.addEventListener('load', measure);
+})();
 </script>

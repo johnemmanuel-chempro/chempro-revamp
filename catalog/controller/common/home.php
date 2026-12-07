@@ -150,6 +150,8 @@ class Home extends \Opencart\System\Engine\Controller {
 
     ];
 
+    $data['home_background'] = 'image/catalog/home/home_background.png';
+
     //bootstrap css
 		$this->response->setOutput($this->load->view('common/home', $data));
 	}

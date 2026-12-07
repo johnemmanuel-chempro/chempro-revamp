@@ -1,6 +1,8 @@
-/* stepSlider(root)
+/* stepSlider(root, options)
    root.step-slider[data-interval][data-label]
-   .step-prev, .step-view > .step-track, .step-next, then .step-dots */
+   .step-prev, .step-view > .step-track, .step-next, then .step-dots
+   options.breakpoints is { minWidth: count }. Missing widths stay 1 / 3 / 5.
+   options.dots defaults to true. Pass false to hide the dots. */
 (function () {
   if (window.stepSlider) return;
 
@@ -11,10 +13,13 @@
     var track = root.querySelector('.step-track');
     var prev = root.querySelector('.step-prev');
     var next = root.querySelector('.step-next');
-    var dotsWrap = root.nextElementSibling;
-    if (!view || !track || !prev || !next || !dotsWrap) return;
-
     options = options || {};
+    var showDots = options.dots !== false;
+    var dotsWrap = root.nextElementSibling;
+    if (!view || !track || !prev || !next || (showDots && !dotsWrap)) return;
+    if (!showDots && dotsWrap && dotsWrap.classList.contains('step-dots')) {
+      dotsWrap.classList.add('is-off');
+    }
     var count = track.children.length;
     var index = 0;
     var timer = 0;
@@ -22,12 +27,27 @@
     var label = root.getAttribute('data-label') || 'items';
     var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+    var breakpoints = { 0: 1, 576: 3, 992: 5 };
+    if (options.breakpoints) {
+      Object.keys(options.breakpoints).forEach(function (key) {
+        var value = parseInt(options.breakpoints[key], 10);
+        if (value > 0) breakpoints[key] = value;
+      });
+    }
+
     function perView() {
       var width = view.clientWidth;
-      if (options.perView) return options.perView(width);
-      if (width < 576) return 1;
-      if (width < 992) return 3;
-      return 5;
+      if (typeof options.perView === 'function') return options.perView(width);
+      var shown = 1;
+      var best = -1;
+      Object.keys(breakpoints).forEach(function (key) {
+        var min = parseInt(key, 10);
+        if (width >= min && min >= best) {
+          best = min;
+          shown = breakpoints[key];
+        }
+      });
+      return shown;
     }
 
     function pages() {
@@ -46,14 +66,20 @@
       var total = pages();
       index = ((nextIndex % total) + total) % total;
       track.style.transform = 'translateX(' + (-index * size()) + 'px)';
+      if (!showDots || !dotsWrap) return;
       var dots = dotsWrap.children;
       for (var i = 0; i < dots.length; i++) dots[i].classList.toggle('is-active', i === index);
     }
 
     function build() {
       var total = pages();
-      dotsWrap.textContent = '';
       root.classList.toggle('is-still', total < 2);
+      if (!showDots || !dotsWrap) {
+        if (index > total - 1) index = 0;
+        go(index);
+        return;
+      }
+      dotsWrap.textContent = '';
       for (var i = 0; i < total; i++) {
         var button = document.createElement('button');
         button.type = 'button';

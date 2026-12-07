@@ -67,6 +67,10 @@
   margin-top: 18px;
 }
 
+.step-dots.is-off {
+  display: none;
+}
+
 .step-dot {
   width: 8px;
   height: 8px;

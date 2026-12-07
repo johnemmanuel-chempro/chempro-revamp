@@ -1,9 +1,9 @@
 <link rel="stylesheet" href="catalog/view/stylesheet/featured.css">
-<section class="featured-products bg-white">
+<section class="featured-products bg-white py-5">
   <div class="container">
-    <h2>{{ heading_title }}</h2>
-    <p>Enjoy everyday savings across products, prescriptions, and pharmacy services.</p>
-    <div class="featured-grid">
+    <h2 class="p-0 m-0">{{ heading_title }}</h2>
+    <p class="mt-3">Enjoy everyday savings across products, prescriptions, and pharmacy services.</p>
+    <div class="featured-grid mt-4">
       {% for product in products %}
         {{ product }}
       {% endfor %}

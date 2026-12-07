@@ -79,21 +79,43 @@ html {
 }
 
 .button-primary-outline:hover {
-  background: var(--primary-color);
+  background: var(--secondary-color);
   color: #fff;
   transition: all 0.1s ease;
 }
 
 .home-bg {
-  background:
+  /* background:
     radial-gradient(circle at 18% 72%, #0097d809, transparent 50%),
     radial-gradient(circle at 52% 84%, #0097d809, transparent 24%),
     radial-gradient(circle at 84% 64%, #0099D809, transparent 22%),
-    #f6fbfb;
+    #f6fbfb; */
+  /* background: linear-gradient(to right, #fff 50%, #0099D8 100%) ; */
+  background: radial-gradient(circle at top left, #fff, #0097d8 70%);
+
   position: fixed;
   top: 0;
   left: 0;
   width: 100%;
   height: 100%;
   z-index: -1;
+}
+
+.home-bg img {
+  width: 100%;
+  height: 50%;
+  position:absolute;
+  bottom: 0;
+}
+
+.catalogue {
+  background:
+    radial-gradient(circle at 18% 72%, #0097d809, transparent 26%),
+    radial-gradient(circle at 52% 84%, #0097d809, transparent 24%),
+    radial-gradient(circle at 84% 64%, #0099D809, transparent 22%),
+    #f6fbfb;
+}
+
+#pd-google-reviews {
+  background: #f6fbfb;
 }

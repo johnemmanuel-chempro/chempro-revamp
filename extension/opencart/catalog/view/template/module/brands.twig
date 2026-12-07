@@ -1,44 +1,61 @@
 {% if slider_assets %}
-<link rel="stylesheet" href="catalog/view/stylesheet/slider.css">
-<script src="catalog/view/javascript/slider.js"></script>
+<link rel="stylesheet" href="catalog/view/stylesheet/slider.css?v=3">
+<script src="catalog/view/javascript/slider.js?v=3"></script>
 {% endif %}
 {% if module == 0 %}
-<link rel="stylesheet" href="catalog/view/stylesheet/brands.css">
+<link rel="stylesheet" href="catalog/view/stylesheet/brands.css?v=4">
 {% endif %}
 
-<section class="brands py-5 ">
-  <div class="container">
-    <div class="brands-head">
-      <div>
-        <h2>{{ module_title }}</h2>
-        <p>Explore health, wellness and beauty brands for your everyday needs.</p>
-      </div>
-      <!-- <a class="button-primary-outline" href="{{ view_all }}">View all brands <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a> -->
-    </div>
-
-    <div class="step-slider" id="brands-{{ module }}" data-interval="{{ interval|default(5000) }}" data-label="brands">
-      <button type="button" class="step-prev" aria-label="Previous brands"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button>
-      <div class="step-view">
-        <div class="step-track">
-          {% for banner in banners %}
-            {% if banner.link %}
-              <a class="brand-card" href="{{ banner.link }}">
-            {% else %}
-              <div class="brand-card">
-            {% endif %}
-              <img src="{{ banner.image }}" alt="{{ banner.alt }}" width="150" height="100" loading="lazy">
-            {% if banner.link %}
-              </a>
-            {% else %}
-              </div>
-            {% endif %}
-          {% endfor %}
+<section class="brands py-5">
+  <div class="brands-panel container p-4">
+    <svg class="brands-art" viewBox="0 0 1440 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <path fill="#8fd4f5" opacity=".7" d="M0 0h250c-60 28-30 72 28 104 42 24-8 58-78 68C90 184 0 158 0 158V0z"/>
+      <path fill="#d7f1fb" d="M0 18c86-24 108 22 58 52C18 98 0 68 0 68V18z"/>
+      <path fill="#e4232b" d="M0 112c52-26 86 6 124 0 32-6 22 32-24 46-34 10-66 6-100 4v18H0v-68z"/>
+      <path fill="#7ec8f0" opacity=".45" d="M980 0c90 36 70 86 168 74 78-10 130 22 196 6 36-8 70 8 96 2V0H980z"/>
+      <path fill="#1496d4" opacity=".5" d="M1020 180c80-78 180-28 280-84 62-34 100-16 140-6v90H1020z"/>
+      <path fill="#4eb4e6" opacity=".4" d="M1160 180c48-56 130-22 196-58 28-16 56-6 84 6v52h-280z"/>
+      <path fill="#e4232b" d="M1336 180c32-40 70-18 104-38v38h-104z"/>
+    </svg>
+    <div class="container">
+      <div class="brands-head mb-2">
+        <div>
+          <h2>{{ module_title }}</h2>
+          <p class="pb-0">Explore health, wellness and beauty brands for your everyday needs.</p>
         </div>
+        <!-- <a class="button-primary-outline" href="{{ view_all }}">View all brands <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a> -->
       </div>
-      <button type="button" class="step-next" aria-label="Next brands"><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
+
+      <div class="step-slider" id="brands-{{ module }}" data-interval="{{ interval|default(5000) }}" data-label="brands">
+        <button type="button" class="step-prev" aria-label="Previous brands"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button>
+        <div class="step-view">
+          <div class="step-track">
+            {% for banner in banners %}
+              {% if banner.link %}
+                <a class="brand-card" href="{{ banner.link }}">
+              {% else %}
+                <div class="brand-card">
+              {% endif %}
+                <img src="{{ banner.image }}" alt="{{ banner.alt }}" width="150" height="100" loading="lazy">
+              {% if banner.link %}
+                </a>
+              {% else %}
+                </div>
+              {% endif %}
+            {% endfor %}
+          </div>
+        </div>
+        <button type="button" class="step-next" aria-label="Next brands"><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <div class="step-dots"></div>
     </div>
-    <div class="step-dots"></div>
   </div>
+  
 </section>
 
-<script>stepSlider(document.getElementById('brands-{{ module }}'));</script>
+<script>
+stepSlider(document.getElementById('brands-{{ module }}'), {
+  breakpoints: { 0: 2, 576: 3, 992: 5 },
+  dots: false
+});
+</script>
