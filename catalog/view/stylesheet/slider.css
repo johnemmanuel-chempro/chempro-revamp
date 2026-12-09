@@ -2,6 +2,7 @@
   display: flex;
   align-items: center;
   gap: 12px;
+  position: relative;
 }
 
 .step-prev,
@@ -17,6 +18,21 @@
   color: #6b7785;
   box-shadow: 0 2px 10px rgba(0, 30, 55, 0.12);
   cursor: pointer;
+
+}
+
+@media screen and (max-width: 768px) {
+  .step-prev, .step-next{
+    position:absolute !important;
+    z-index: 10 !important;
+    box-shadow: 0 2px 10px rgba(0, 30, 55, 0.12) !important;
+  }
+  .step-prev{
+    left: -20px !important;
+  }
+  .step-next{
+    right: -20px !important;
+  }
 }
 
 .step-prev:hover,
