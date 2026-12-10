@@ -1,19 +1,38 @@
 .catalogue {
   padding: 12px 0 48px;
+  margin-bottom: -20px;
 }
 
 .catalogue-panel {
   display: flex;
   align-items: center;
   gap: 28px;
+  margin-top:-70px;
 }
 
 .catalogue-copy {
+  position: relative;
+  overflow: hidden;
   flex: 1;
   min-width: 0;
   padding: 28px 32px;
   background: #fff;
+  /* background: linear-gradient(90deg, #e7f6fd 0%, #8ed4f6 52%, #0097d8 100%); */
   border-radius: 22px;
+  box-shadow: 0 0 10px 0 rgba(0, 0, 0, 0.1);
+}
+
+.catalogue-copy .catalogue-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.catalogue-copy > :not(.catalogue-art) {
+  position: relative;
+  z-index: 1;
 }
 
 .catalogue-copy span {

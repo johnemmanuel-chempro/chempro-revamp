@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="catalog/view/stylesheet/exclusive.css">
 {% endif %}
 
-<section class="exclusive">
+<section class="exclusive bg-white">
   <div class="container">
     <div class="exclusive-head">
       <h2>{{ module_title }}</h2>
@@ -29,6 +29,7 @@
 
 <script>
 stepSlider(document.getElementById('exclusive-{{ module }}'), {
-  breakpoints: { 0: 2, 576: 3, 992: 5 }
+  breakpoints: { 0: 2, 576: 3, 992: 5 },
+  dots: false
 });
 </script>

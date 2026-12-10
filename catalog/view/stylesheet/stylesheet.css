@@ -116,14 +116,6 @@ html {
   background: linear-gradient(to bottom, #00375C09, #00375C00);
 }
 
-.catalogue {
-  background:
-    radial-gradient(circle at 18% 72%, #0097d809, transparent 26%),
-    radial-gradient(circle at 52% 84%, #0097d809, transparent 24%),
-    radial-gradient(circle at 84% 64%, #0099D809, transparent 22%),
-    #f6fbfb;
-}
-
 #pd-google-reviews {
   background: #f6fbfb;
 }
