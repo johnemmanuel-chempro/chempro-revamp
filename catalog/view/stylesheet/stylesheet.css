@@ -108,6 +108,14 @@ html {
   bottom: 0;
 }
 
+.home-bg:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(to bottom, #00375C09, #00375C00);
+}
+
 .catalogue {
   background:
     radial-gradient(circle at 18% 72%, #0097d809, transparent 26%),
@@ -118,4 +126,53 @@ html {
 
 #pd-google-reviews {
   background: #f6fbfb;
+}
+
+@keyframes pd-cart-added {
+  from { background-position: 0% 50%; }
+  to { background-position: 100% 50%; }
+}
+
+@keyframes pd-cart-added-out {
+  from { background-position: 100% 50%; opacity: 1; }
+  to { background-position: 0% 50%; opacity: 0; }
+}
+
+button.is-added,
+button.is-added:hover,
+button.is-added:focus,
+button.is-added-out,
+button.is-added-out:hover,
+button.is-added-out:focus {
+  position: relative;
+  color: #fff !important;
+  border-color: transparent !important;
+  background-color: var(--cart-bg, #0099D8) !important;
+  background-image: none !important;
+}
+
+button.is-added > span,
+button.is-added-out > span {
+  position: relative;
+  z-index: 1;
+}
+
+button.is-added::before,
+button.is-added-out::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background-image: linear-gradient(100deg, var(--cart-bg, #0099D8) 0%, #7ad4f5 28%, #0d75a7 62%, var(--cart-bg, #0099D8) 100%);
+  background-size: 240% 100%;
+}
+
+button.is-added::before {
+  animation: pd-cart-added .5s ease forwards;
+}
+
+button.is-added-out::before {
+  animation: pd-cart-added-out 0.3s ease forwards;
 }

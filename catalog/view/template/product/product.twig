@@ -1043,16 +1043,9 @@ $('#button-favourites').on('click', function() {
     var $productForm = $('#form-product');
     var $cartButton = $('#button-cart');
 
-    if ($productForm.data('cart-submitting')) {
-        return false;
-    }
-
     if ($cartButton.prop('disabled')) {
         return false;
     }
-
-    $productForm.data('cart-submitting', true);
-    $cartButton.button('loading');
 
     $.ajax({
         url: 'index.php?route=checkout/cart.add&language={{ language }}',
@@ -1062,10 +1055,6 @@ $('#button-favourites').on('click', function() {
         contentType: 'application/x-www-form-urlencoded',
         cache: false,
         processData: false,
-        complete: function() {
-            $('#form-product').data('cart-submitting', false);
-            $('#button-cart').button('reset');
-        },
         success: function(json) {
             $productForm.find('.is-invalid').removeClass('is-invalid');
             $productForm.find('.invalid-feedback').removeClass('d-block');
@@ -1182,14 +1171,9 @@ $('#button-favourites').on('click', function() {
                   });
                 }
 
-                pdEnsureSwal(function () {
-                    Swal.fire({
-                        html: json['success'],
-                        confirmButtonColor: "#229ac8",
-                        scrollbarPadding: true,
-                        icon: "success"
-                    });
-                });
+                if (window.pdCartAdded) {
+                    window.pdCartAdded($cartButton);
+                }
                 $('#cart').load('index.php?route=common/cart.info&language={{ language }}');
             }
         },

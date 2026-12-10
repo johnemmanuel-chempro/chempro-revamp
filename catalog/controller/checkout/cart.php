@@ -270,6 +270,7 @@ class Cart extends \Opencart\System\Engine\Controller {
 		$data['increment_quantity'] = $this->url->link('checkout/cart.increment_quantity', 'language=' . $this->config->get('config_language'));
 		$data['decrement_quantity'] = $this->url->link('checkout/cart.decrement_quantity', 'language=' . $this->config->get('config_language'));
 		$data['remove_cart'] = $this->url->link('checkout/cart.remove_cart', 'language=' . $this->config->get('config_language'));
+		$data['clear'] = $this->url->link('common/cart.clear', 'language=' . $this->config->get('config_language'));
 		// Display prices
 		if ($this->customer->isLogged() || !$this->config->get('config_customer_price')) {
 			($this->model_checkout_cart->getTotals)($totals, $taxes, $total);

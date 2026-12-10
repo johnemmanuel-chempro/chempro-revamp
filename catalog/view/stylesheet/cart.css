@@ -178,6 +178,25 @@ body.cart-open #chat-widget-container {
   font-weight: 600;
 }
 
+.cart-drawer__tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cart-clear {
+  margin: 0;
+}
+
+.cart-clear button {
+  border: 0;
+  background: transparent;
+  color: #c62828;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
 .cart-drawer__head small {
   font-size: 13px;
   font-weight: 500;
@@ -253,6 +272,20 @@ body.cart-open #chat-widget-container {
 .cart-item__price s {
   color: #8b939c;
   font-size: 13px;
+}
+
+.cart-remove {
+  margin: 0 0 0 auto;
+}
+
+.cart-remove button {
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 8px;
+  background: #f2f4f6;
+  color: #c62828;
+  cursor: pointer;
 }
 
 .cart-item__name {

@@ -1,4 +1,4 @@
-<link rel="stylesheet" href="catalog/view/stylesheet/cart.css?v=2">
+<link rel="stylesheet" href="catalog/view/stylesheet/cart.css?v=3">
 <div id="cart" class="slide-out-cart">
   <a href="{{ cart }}" id="btn-cart" aria-label="{{ text_shopping_cart }}" onclick="var $c=$('#cart'); $c.toggleClass('open-custom'); var open=$c.hasClass('open-custom'); $('body').css('overflow', open ? 'hidden' : '').toggleClass('cart-open', open); return false;">
     <i class="fa-solid fa-cart-shopping" aria-hidden="true"></i>
@@ -44,7 +44,14 @@
   <aside class="cart-drawer" aria-label="{{ text_shopping_cart }}">
     <div class="cart-drawer__head">
       <h2>Shopping Cart</h2>
-      <button type="button" class="cart-close" aria-label="Close cart" onclick="$('#btn-cart').click();"><i class="fa-solid fa-xmark"></i></button>
+      <div class="cart-drawer__tools">
+        {% if products and check_route != 'checkout/checkout' %}
+          <form class="cart-clear" action="{{ clear }}" method="post" data-oc-load="{{ list }}" data-oc-target="#cart">
+            <button type="submit">Clear all</button>
+          </form>
+        {% endif %}
+        <button type="button" class="cart-close" aria-label="Close cart" onclick="$('#btn-cart').click();"><i class="fa-solid fa-xmark"></i></button>
+      </div>
     </div>
 
     {% if products %}
@@ -61,6 +68,12 @@
                     {% if product.discount_percent %}<span class="cart-item__off">{{ product.discount_percent }}% OFF</span>{% endif %}
                     <b>{{ product.price }}</b>
                     {% if product.discount_percent %}<s>Was {{ product.retail_price }}</s>{% endif %}
+                  {% endif %}
+                  {% if check_route != 'checkout/checkout' %}
+                    <form class="cart-remove" action="{{ remove }}" method="post" data-oc-load="{{ list }}" data-oc-target="#cart"{% if product.gtm_remove_from_cart %} data-gtm-remove-from-cart="{{ product.gtm_remove_from_cart|json_encode|e('html_attr') }}"{% endif %}>
+                      <input type="hidden" name="key" value="{{ product.cart_id }}">
+                      <button type="submit" aria-label="{{ button_remove|default('Remove') }}"><i class="fa-solid fa-trash-can"></i></button>
+                    </form>
                   {% endif %}
                 </div>
                 {% if product.is_freebie %}
@@ -251,6 +264,39 @@ function pdBindCart() {
 
     $('#input-coupon-cart').val(code);
     $('#form-coupon-cart').trigger('submit');
+  });
+
+  $('#cart').off('submit.pdCartRemove').on('submit.pdCartRemove', '.cart-remove, .cart-clear', function (e) {
+    e.preventDefault();
+    e.stopPropagation();
+
+    var $form = $(this);
+
+    $.ajax({
+      url: $form.attr('action'),
+      type: 'POST',
+      data: $form.serialize(),
+      dataType: 'json',
+      success: function (response) {
+        if (!response || response.error) {
+          return;
+        }
+
+        var gtmPayload = $form.attr('data-gtm-remove-from-cart');
+        if (gtmPayload) {
+          try {
+            window.dataLayer = window.dataLayer || [];
+            window.dataLayer.push(JSON.parse(gtmPayload.replace(/&quot;/g, '"')));
+          } catch (err) {}
+        }
+
+        var url = $form.data('oc-load');
+        var target = $form.data('oc-target');
+        if (url && target) {
+          $(target).load(url);
+        }
+      }
+    });
   });
 
   $('#form-coupon-cart').off('submit.cartCoupon').on('submit.cartCoupon', function (e) {

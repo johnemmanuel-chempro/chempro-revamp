@@ -508,6 +508,45 @@ $(document).ready(function() {
     }(jQuery);
 });
 
+window.pdCartAdded = function (button) {
+    var $btn = $(button);
+
+    if (!$btn.length) {
+        return;
+    }
+
+    if ($btn.data('cartLabel') == null) {
+        $btn.data('cartLabel', $btn.html());
+        $btn[0].style.setProperty('--cart-bg', $btn.css('background-color'));
+    }
+
+    clearTimeout($btn.data('cartTimer'));
+    clearTimeout($btn.data('cartOut'));
+    $btn.removeClass('is-added is-added-out');
+    $btn[0].offsetWidth;
+    $btn.addClass('is-added').html('<span><i class="fa-solid fa-check"></i> Added</span>');
+    $btn.data('cartTimer', setTimeout(function () {
+        $btn.html('<span>' + $btn.data('cartLabel') + '</span>').removeClass('is-added');
+        $btn[0].offsetWidth;
+        $btn.addClass('is-added-out');
+        $btn.data('cartOut', setTimeout(function () {
+            $btn.removeClass('is-added-out').html($btn.data('cartLabel'));
+        }, 800));
+    }, 1000));
+};
+
+window.pdCartRedirecting = function (button) {
+    var $btn = $(button);
+
+    if (!$btn.length) {
+        return;
+    }
+
+    clearTimeout($btn.data('cartTimer'));
+    clearTimeout($btn.data('cartOut'));
+    $btn.removeClass('is-added is-added-out').html('<span><i class="fa-solid fa-circle-notch fa-spin"></i> Redirecting...</span>');
+};
+
 // Forms
 $(document).on('submit', 'form', function (e) {
     var element = this;
@@ -520,6 +559,7 @@ $(document).on('submit', 'form', function (e) {
         var action = $(button).attr('formaction') || $(form).attr('action');
         var method = $(button).attr('formmethod') || $(form).attr('method') || 'post';
         var enctype = $(button).attr('formenctype') || $(form).attr('enctype') || 'application/x-www-form-urlencoded';
+        var isAddToCart = (action || '').indexOf('checkout/cart.add') !== -1;
 
         console.log(e);
         console.log(element);
@@ -543,10 +583,14 @@ $(document).on('submit', 'form', function (e) {
             dataType: 'json',
             contentType: enctype,
             beforeSend: function () {
-                $(button).button('loading');
+                if (!isAddToCart) {
+                    $(button).button('loading');
+                }
             },
             complete: function () {
-                $(button).button('reset');
+                if (!isAddToCart) {
+                    $(button).button('reset');
+                }
             },
             success: function (json, textStatus) {
                 console.log(json);
@@ -557,6 +601,14 @@ $(document).on('submit', 'form', function (e) {
                 $(element).find('.invalid-feedback').removeClass('d-block');
 
                 if (json['redirect']) {
+                    if (isAddToCart && button) {
+                        window.pdCartRedirecting(button);
+                        setTimeout(function () {
+                            location = json['redirect'];
+                        }, 400);
+                        return;
+                    }
+
                     location = json['redirect'];
                 }
 
@@ -609,13 +661,17 @@ $(document).on('submit', 'form', function (e) {
                             window.dataLayer.push(payload);
                         } catch (e) {}
                     }
-                    pdEnsureSwal(function () {
-                        Swal.fire({
-                            html: json['success'],
-                            confirmButtonColor: "#229ac8",
-                            icon: "success",
+                    if (isAddToCart) {
+                        window.pdCartAdded(button);
+                    } else {
+                        pdEnsureSwal(function () {
+                            Swal.fire({
+                                html: json['success'],
+                                confirmButtonColor: "#229ac8",
+                                icon: "success",
+                            });
                         });
-                    });
+                    }
                     // Refresh
                     var url = $(form).attr('data-oc-load');
                     var target = $(form).attr('data-oc-target');

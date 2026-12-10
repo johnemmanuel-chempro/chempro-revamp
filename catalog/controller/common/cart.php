@@ -193,6 +193,7 @@ class Cart extends \Opencart\System\Engine\Controller {
 
 		$data['list'] = $this->url->link('common/cart.info', 'language=' . $this->config->get('config_language'));
 		$data['remove'] = $this->url->link('common/cart.remove', 'language=' . $this->config->get('config_language'));
+		$data['clear'] = $this->url->link('common/cart.clear', 'language=' . $this->config->get('config_language'));
 
 		$data['cart'] = $this->url->link('checkout/cart', 'language=' . $this->config->get('config_language'));
 		$data['checkout'] = $this->url->link('checkout/checkout', 'language=' . $this->config->get('config_language'));
@@ -354,6 +355,32 @@ class Cart extends \Opencart\System\Engine\Controller {
 		$this->response->addHeader('Content-Type: application/json');
 		$this->response->setOutput(json_encode($json));
 	}
+
+	/**
+	 * Clear Cart
+	 *
+	 * @return void
+	 */
+	public function clear(): void {
+		$this->load->language('checkout/cart');
+
+		$json = [];
+
+		$this->cart->clear();
+
+		unset($this->session->data['shipping_method']);
+		unset($this->session->data['shipping_methods']);
+		unset($this->session->data['payment_method']);
+		unset($this->session->data['payment_methods']);
+		unset($this->session->data['reward']);
+		unset($this->session->data['coupon']);
+
+		$json['success'] = $this->language->get('text_remove');
+
+		$this->response->addHeader('Content-Type: application/json');
+		$this->response->setOutput(json_encode($json));
+	}
+
 	/**
 	 * Free Shipping Indicator
 	 *
