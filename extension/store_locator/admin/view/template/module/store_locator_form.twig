@@ -1,0 +1,177 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="float-end">
+        <button type="submit" form="form-store" data-bs-toggle="tooltip" title="{{ button_save }}" class="btn btn-primary"><i class="fa-solid fa-save"></i></button>
+        <a href="{{ back }}" data-bs-toggle="tooltip" title="{{ button_back }}" class="btn btn-light"><i class="fa-solid fa-reply"></i></a>
+      </div>
+      <h1>{{ text_form }}</h1>
+      <ol class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+          <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+        {% endfor %}
+      </ol>
+    </div>
+  </div>
+  <div class="container-fluid">
+    <div class="card">
+      <div class="card-header"><i class="fa-solid fa-pencil"></i> {{ text_form }}</div>
+      <div class="card-body">
+        <form id="form-store" action="{{ save }}" method="post" data-oc-toggle="ajax">
+          <input type="hidden" name="store_location_id" value="{{ store_location_id }}"/>
+          <div class="row mb-3">
+            <label for="input-name" class="col-sm-2 col-form-label">{{ entry_name }}</label>
+            <div class="col-sm-10">
+              <input type="text" name="name" value="{{ name }}" id="input-name" class="form-control" maxlength="255" required/>
+              <div id="error-name" class="invalid-feedback"></div>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <label for="input-address" class="col-sm-2 col-form-label">{{ entry_address }}</label>
+            <div class="col-sm-10">
+              <input type="text" name="address" value="{{ address }}" id="input-address" class="form-control" maxlength="512" required/>
+              <div class="form-text">{{ help_address }}</div>
+              <div id="error-address" class="invalid-feedback"></div>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <label for="input-suburb" class="col-sm-2 col-form-label">{{ entry_suburb }}</label>
+            <div class="col-sm-10">
+              <div class="row g-2">
+                <div class="col-md-5">
+                  <input type="text" name="suburb" value="{{ suburb }}" id="input-suburb" class="form-control" placeholder="{{ entry_suburb }}"/>
+                </div>
+                <div class="col-md-3">
+                  <select name="state" id="input-state" class="form-select">
+                    <option value="">{{ entry_state }}</option>
+                    {% for item in states %}
+                      <option value="{{ item }}"{% if item == state %} selected{% endif %}>{{ item }}</option>
+                    {% endfor %}
+                  </select>
+                </div>
+                <div class="col-md-4">
+                  <input type="text" name="postcode" value="{{ postcode }}" id="input-postcode" class="form-control" placeholder="{{ entry_postcode }}" maxlength="8"/>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <label for="input-phone" class="col-sm-2 col-form-label">{{ entry_phone }}</label>
+            <div class="col-sm-10">
+              <input type="text" name="phone" value="{{ phone }}" id="input-phone" class="form-control" maxlength="32"/>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <label for="input-hours" class="col-sm-2 col-form-label">{{ entry_hours }}</label>
+            <div class="col-sm-10">
+              <textarea name="hours" id="input-hours" rows="4" class="form-control" placeholder="Mon–Fri 8:30am – 6:00pm&#10;Sat 9:00am – 1:00pm&#10;Sun Closed">{{ hours }}</textarea>
+              <div class="form-text">{{ help_hours }}</div>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <label class="col-sm-2 col-form-label">{{ entry_services }}</label>
+            <div class="col-sm-10">
+              <div class="row">
+                {% for service in service_options %}
+                  <div class="col-md-4">
+                    <div class="form-check">
+                      <input type="checkbox" name="services[]" value="{{ service.id }}" id="service-{{ service.id }}" class="form-check-input"{% if service.checked %} checked{% endif %}/>
+                      <label class="form-check-label" for="service-{{ service.id }}">{{ service.name }}</label>
+                    </div>
+                  </div>
+                {% else %}
+                  <div class="col-12 text-muted">{{ help_services }}</div>
+                {% endfor %}
+              </div>
+              <div class="form-text">{{ help_services }}</div>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <label class="col-sm-2 col-form-label">{{ entry_latitude }}</label>
+            <div class="col-sm-10">
+              <div class="row g-2">
+                <div class="col-md-4">
+                  <input type="text" name="latitude" value="{{ latitude }}" id="input-latitude" class="form-control" placeholder="{{ entry_latitude }}" inputmode="decimal"/>
+                </div>
+                <div class="col-md-4">
+                  <input type="text" name="longitude" value="{{ longitude }}" id="input-longitude" class="form-control" placeholder="{{ entry_longitude }}" inputmode="decimal"/>
+                </div>
+                <div class="col-md-4">
+                  <button type="button" id="button-locate" class="btn btn-light">{{ button_locate }}</button>
+                </div>
+              </div>
+              <div id="error-latitude" class="invalid-feedback"></div>
+              <a id="link-map" href="#" target="_blank" rel="noopener" hidden>{{ button_map }}</a>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <label for="input-sort" class="col-sm-2 col-form-label">{{ entry_sort_order }}</label>
+            <div class="col-sm-10">
+              <input type="number" name="sort_order" value="{{ sort_order }}" id="input-sort" class="form-control" style="max-width: 120px;"/>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <label for="input-store-status" class="col-sm-2 col-form-label">{{ entry_status }}</label>
+            <div class="col-sm-10">
+              <div class="form-check form-switch form-switch-lg">
+                <input type="hidden" name="status" value="0"/>
+                <input type="checkbox" name="status" value="1" id="input-store-status" class="form-check-input"{% if status %} checked{% endif %}/>
+              </div>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+(function () {
+  var locate = '{{ locate|raw }}';
+
+  function mapLink() {
+    var lat = document.getElementById('input-latitude').value.trim();
+    var lng = document.getElementById('input-longitude').value.trim();
+    var link = document.getElementById('link-map');
+    if (lat && lng) {
+      link.href = 'https://www.google.com/maps?q=' + encodeURIComponent(lat + ',' + lng);
+      link.hidden = false;
+    } else {
+      link.hidden = true;
+    }
+  }
+
+  document.getElementById('input-latitude').addEventListener('input', mapLink);
+  document.getElementById('input-longitude').addEventListener('input', mapLink);
+  mapLink();
+
+  document.getElementById('button-locate').addEventListener('click', function () {
+    var address = document.getElementById('input-address').value.trim();
+    var error = document.getElementById('error-latitude');
+    error.textContent = '';
+    error.classList.remove('d-block');
+    fetch(locate + '&address=' + encodeURIComponent(address), { credentials: 'same-origin' })
+      .then(function (response) { return response.json(); })
+      .then(function (json) {
+        if (!json.lat) {
+          error.textContent = json.error || 'No match';
+          error.classList.add('d-block');
+          return;
+        }
+        document.getElementById('input-latitude').value = json.lat;
+        document.getElementById('input-longitude').value = json.lng;
+        if (!document.getElementById('input-suburb').value && json.suburb) {
+          document.getElementById('input-suburb').value = json.suburb;
+        }
+        if (!document.getElementById('input-state').value && json.state) {
+          document.getElementById('input-state').value = json.state;
+        }
+        if (!document.getElementById('input-postcode').value && json.postcode) {
+          document.getElementById('input-postcode').value = json.postcode;
+        }
+        mapLink();
+      });
+  });
+})();
+</script>
+{{ footer }}

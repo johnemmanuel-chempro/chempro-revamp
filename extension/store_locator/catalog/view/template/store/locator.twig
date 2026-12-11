@@ -1,0 +1,55 @@
+{{ header }}
+<div class="sl-crumb">
+  {{ content_top }}
+  <div class="banner-breadcrumb">
+    <div class="container">
+      <ul class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+          <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+</div>
+<div id="store-locator" class="sl-stage">
+  <div class="sl-map-wrap">
+    <div id="sl-map" role="region" aria-label="{{ text_map }}"></div>
+  </div>
+  <aside class="sl-panel" aria-label="{{ heading_title }}">
+    <div id="sl-intro">
+      <h1>{{ text_find }}</h1>
+      <p>{{ text_find_help }}</p>
+    </div>
+    <form id="sl-search" class="sl-search" role="search">
+      <label class="visually-hidden" for="sl-query">{{ text_placeholder }}</label>
+      <input id="sl-query" type="search" placeholder="{{ text_placeholder }}" autocomplete="off" enterkeyhint="search">
+      <button type="submit" id="sl-submit" aria-label="{{ text_search }}">
+        <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-3.5-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+      <button type="button" id="sl-filters-toggle" aria-expanded="false" aria-controls="sl-filters">
+        <span class="sl-filters-show">{{ text_filters }}</span>
+        <span class="sl-filters-hide">{{ text_hide_filters }}</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </form>
+    <div id="sl-chips" class="sl-active-filters" data-remove="{{ text_remove_filter }}"></div>
+    <p id="sl-status" class="sl-status" role="status" aria-live="polite"></p>
+    <div id="sl-list" class="sl-list" role="list" aria-label="{{ text_results }}"></div>
+  </aside>
+  <aside id="sl-filters" class="sl-filter-panel" hidden>
+    <h2>{{ text_select_service }}</h2>
+    {% for service in filter_services %}
+      <label>
+        <input type="checkbox" value="{{ service.id }}">
+        <span>{{ service.name }}</span>
+      </label>
+    {% endfor %}
+  </aside>
+  <div class="sl-basemap" role="group" aria-label="{{ text_map }}">
+    <button type="button" class="is-active" data-layer="map">{{ text_map_layer }}</button>
+    <button type="button" data-layer="satellite">{{ text_satellite }}</button>
+  </div>
+</div>
+<script type="application/json" id="store-locator-data">{{ locator_json|raw }}</script>
+<script type="application/ld+json">{{ json_ld|raw }}</script>
+{{ footer }}

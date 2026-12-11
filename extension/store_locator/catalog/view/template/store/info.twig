@@ -1,0 +1,66 @@
+{{ header }}
+<div class="position-relative">
+  {{ content_top }}
+  <div class="banner-breadcrumb">
+    <div class="container">
+      <ul class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+          <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+</div>
+<div id="store-info" class="container sl-page">
+  <div class="row">{{ column_left }}
+    <div id="content" class="col">
+      <a class="sl-back" href="{{ back }}">{{ text_back }}</a>
+      <div class="sl-detail">
+        <div class="sl-detail-main">
+          <div class="sl-detail-head">
+            <span class="sl-mark" aria-hidden="true">C</span>
+            <div>
+              <h1 class="sl-title">{{ heading_title }}</h1>
+              <p class="sl-detail-address">{{ address }}</p>
+              {% if place %}
+                <p class="sl-detail-place">{{ place }}</p>
+              {% endif %}
+              <div class="sl-detail-actions">
+                {% if call %}
+                  <a href="{{ call }}">{{ text_call }}</a>
+                {% endif %}
+                <a href="{{ directions }}" target="_blank" rel="noopener">{{ text_directions }}</a>
+              </div>
+            </div>
+          </div>
+          {% if hours %}
+            <section class="sl-detail-block">
+              <h2>{{ text_hours }}</h2>
+              <ul>
+                {% for line in hours %}
+                  <li>{{ line }}</li>
+                {% endfor %}
+              </ul>
+            </section>
+          {% endif %}
+          {% if services %}
+            <section class="sl-detail-block">
+              <h2>{{ text_services }}</h2>
+              <div class="sl-chips">
+                {% for service in services %}
+                  <span class="sl-chip">{{ service }}</span>
+                {% endfor %}
+              </div>
+            </section>
+          {% endif %}
+        </div>
+        {% if has_map %}
+          <div id="sl-detail-map" class="sl-detail-map" data-lat="{{ lat }}" data-lng="{{ lng }}" role="region" aria-label="{{ heading_title }}"></div>
+        {% endif %}
+      </div>
+      {{ content_bottom }}
+    </div>
+    {{ column_right }}
+  </div>
+</div>
+{{ footer }}
