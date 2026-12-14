@@ -10,6 +10,8 @@ class Locator {
 			PRIMARY KEY (`store_service_id`)
 		) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
 
+		self::ensureBookColumn($db);
+
 		$count = $db->query("SELECT COUNT(*) AS `total` FROM `" . DB_PREFIX . "store_service`");
 
 		if ((int)$count->row['total'] > 0) {
@@ -75,8 +77,45 @@ class Locator {
 		return true;
 	}
 
+	public static function ensureBookColumn(object $db): void {
+		$column = $db->query("SHOW COLUMNS FROM `" . DB_PREFIX . "store_service` LIKE 'book'");
+
+		if (!$column->num_rows) {
+			$db->query("ALTER TABLE `" . DB_PREFIX . "store_service` ADD `book` tinyint(1) NOT NULL DEFAULT 0 AFTER `sort_order`");
+		}
+	}
+
+	public static function ensureImageColumn(object $db): void {
+		$table = $db->query("SELECT TABLE_NAME FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = '" . DB_PREFIX . "store_location'");
+
+		if (!$table->num_rows) {
+			return;
+		}
+
+		$column = $db->query("SHOW COLUMNS FROM `" . DB_PREFIX . "store_location` LIKE 'image'");
+
+		if (!$column->num_rows) {
+			$db->query("ALTER TABLE `" . DB_PREFIX . "store_location` ADD `image` varchar(255) NOT NULL DEFAULT '' AFTER `name`");
+		}
+	}
+
+	public static function ensureBookingsColumn(object $db): void {
+		$table = $db->query("SELECT TABLE_NAME FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = '" . DB_PREFIX . "store_location'");
+
+		if (!$table->num_rows) {
+			return;
+		}
+
+		$column = $db->query("SHOW COLUMNS FROM `" . DB_PREFIX . "store_location` LIKE 'bookings'");
+
+		if (!$column->num_rows) {
+			$db->query("ALTER TABLE `" . DB_PREFIX . "store_location` ADD `bookings` text NOT NULL AFTER `services`");
+		}
+	}
+
 	public static function services(object $db): array {
 		self::ensureServices($db);
+		self::ensureBookColumn($db);
 		$query = $db->query("SELECT * FROM `" . DB_PREFIX . "store_service` ORDER BY `sort_order` ASC, `name` ASC");
 		$rows = [];
 
@@ -84,6 +123,7 @@ class Locator {
 			$rows[] = [
 				'id' => (int)$row['store_service_id'],
 				'name' => $row['name'],
+				'book' => !empty($row['book']),
 				'sort_order' => (int)$row['sort_order']
 			];
 		}

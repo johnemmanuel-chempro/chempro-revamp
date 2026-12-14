@@ -28,6 +28,20 @@
             </div>
           </div>
           <div class="row mb-3">
+            <label class="col-sm-2 col-form-label">{{ entry_image }}</label>
+            <div class="col-sm-10">
+              <div class="border rounded d-block" style="max-width: 300px;">
+                <img src="{{ thumb }}" alt="" title="" id="thumb-image" data-oc-placeholder="{{ placeholder }}" class="img-fluid"/>
+                <input type="hidden" name="image" value="{{ image }}" id="input-image"/>
+                <div class="d-grid">
+                  <button type="button" data-oc-toggle="image" data-oc-target="#input-image" data-oc-thumb="#thumb-image" class="btn btn-primary rounded-0"><i class="fa-solid fa-pencil"></i> {{ button_edit }}</button>
+                  <button type="button" data-oc-toggle="clear" data-oc-target="#input-image" data-oc-thumb="#thumb-image" class="btn btn-warning rounded-0"><i class="fa-regular fa-trash-can"></i> {{ button_clear }}</button>
+                </div>
+              </div>
+              <div class="form-text">{{ help_image }}</div>
+            </div>
+          </div>
+          <div class="row mb-3">
             <label for="input-address" class="col-sm-2 col-form-label">{{ entry_address }}</label>
             <div class="col-sm-10">
               <input type="text" name="address" value="{{ address }}" id="input-address" class="form-control" maxlength="512" required/>
@@ -85,6 +99,81 @@
                 {% endfor %}
               </div>
               <div class="form-text">{{ help_services }}</div>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <label class="col-sm-2 col-form-label">{{ entry_booking }}</label>
+            <div class="col-sm-10">
+              <div id="booking-rows">
+                {% for booking in bookings %}
+                  <div class="row g-2 align-items-start mb-3 booking-row">
+                    <div class="col-md-3">
+                      <div class="border rounded">
+                        <img src="{{ booking.thumb }}" alt="" id="booking-thumb-{{ loop.index0 }}" data-oc-placeholder="{{ placeholder }}" class="img-fluid"/>
+                        <input type="hidden" name="booking[{{ loop.index0 }}][image]" value="{{ booking.image|e('html_attr') }}" id="booking-image-{{ loop.index0 }}"/>
+                        <div class="d-grid">
+                          <button type="button" data-oc-toggle="image" data-oc-target="#booking-image-{{ loop.index0 }}" data-oc-thumb="#booking-thumb-{{ loop.index0 }}" class="btn btn-primary rounded-0"><i class="fa-solid fa-pencil"></i> {{ button_edit }}</button>
+                          <button type="button" data-oc-toggle="clear" data-oc-target="#booking-image-{{ loop.index0 }}" data-oc-thumb="#booking-thumb-{{ loop.index0 }}" class="btn btn-warning rounded-0"><i class="fa-regular fa-trash-can"></i> {{ button_clear }}</button>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="col-md-2">
+                      <input type="text" name="booking[{{ loop.index0 }}][name]" value="{{ booking.name|e('html_attr') }}" class="form-control" maxlength="128" placeholder="{{ entry_service }}"/>
+                    </div>
+                    <div class="col-md-3">
+                      <input type="text" name="booking[{{ loop.index0 }}][url]" value="{{ booking.url|e('html_attr') }}" class="form-control" maxlength="512" placeholder="https://"/>
+                    </div>
+                    <div class="col-md-1">
+                      <input type="number" name="booking[{{ loop.index0 }}][sort_order]" value="{{ booking.sort_order }}" class="form-control" aria-label="{{ entry_sort_order }}"/>
+                    </div>
+                    <div class="col-md-2">
+                      <input type="hidden" name="booking[{{ loop.index0 }}][status]" value="0"/>
+                      <div class="form-check mb-0">
+                        <input type="checkbox" name="booking[{{ loop.index0 }}][status]" value="1" id="booking-status-{{ loop.index0 }}" class="form-check-input"{% if booking.status %} checked{% endif %}/>
+                        <label class="form-check-label" for="booking-status-{{ loop.index0 }}">{{ entry_status }}</label>
+                      </div>
+                    </div>
+                    <div class="col-md-1 text-end">
+                      <button type="button" class="btn btn-light booking-remove" aria-label="{{ button_remove }}"><i class="fa-solid fa-minus"></i></button>
+                    </div>
+                  </div>
+                {% endfor %}
+              </div>
+              <button type="button" id="booking-add" class="btn btn-light btn-sm">{{ button_booking_add }}</button>
+              <div class="form-text">{{ help_booking }}</div>
+              <template id="booking-template">
+                <div class="row g-2 align-items-start mb-3 booking-row">
+                  <div class="col-md-3">
+                    <div class="border rounded">
+                      <img src="{{ placeholder }}" alt="" id="booking-thumb-__INDEX__" data-oc-placeholder="{{ placeholder }}" class="img-fluid"/>
+                      <input type="hidden" name="booking[__INDEX__][image]" value="" id="booking-image-__INDEX__"/>
+                      <div class="d-grid">
+                        <button type="button" data-oc-toggle="image" data-oc-target="#booking-image-__INDEX__" data-oc-thumb="#booking-thumb-__INDEX__" class="btn btn-primary rounded-0"><i class="fa-solid fa-pencil"></i> {{ button_edit }}</button>
+                        <button type="button" data-oc-toggle="clear" data-oc-target="#booking-image-__INDEX__" data-oc-thumb="#booking-thumb-__INDEX__" class="btn btn-warning rounded-0"><i class="fa-regular fa-trash-can"></i> {{ button_clear }}</button>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="col-md-2">
+                    <input type="text" name="booking[__INDEX__][name]" value="" class="form-control" maxlength="128" placeholder="{{ entry_service }}"/>
+                  </div>
+                  <div class="col-md-3">
+                    <input type="text" name="booking[__INDEX__][url]" value="" class="form-control" maxlength="512" placeholder="https://"/>
+                  </div>
+                  <div class="col-md-1">
+                    <input type="number" name="booking[__INDEX__][sort_order]" value="0" class="form-control" aria-label="{{ entry_sort_order }}"/>
+                  </div>
+                  <div class="col-md-2">
+                    <input type="hidden" name="booking[__INDEX__][status]" value="0"/>
+                    <div class="form-check mb-0">
+                      <input type="checkbox" name="booking[__INDEX__][status]" value="1" id="booking-status-__INDEX__" class="form-check-input" checked/>
+                      <label class="form-check-label" for="booking-status-__INDEX__">{{ entry_status }}</label>
+                    </div>
+                  </div>
+                  <div class="col-md-1 text-end">
+                    <button type="button" class="btn btn-light booking-remove" aria-label="{{ button_remove }}"><i class="fa-solid fa-minus"></i></button>
+                  </div>
+                </div>
+              </template>
             </div>
           </div>
           <div class="row mb-3">
@@ -171,6 +260,23 @@
         }
         mapLink();
       });
+  });
+
+  var bookingRows = document.getElementById('booking-rows');
+  var bookingNext = bookingRows.querySelectorAll('.booking-row').length;
+
+  document.getElementById('booking-add').addEventListener('click', function () {
+    var html = document.getElementById('booking-template').innerHTML.replaceAll('__INDEX__', String(bookingNext));
+    bookingNext += 1;
+    bookingRows.insertAdjacentHTML('beforeend', html);
+  });
+
+  bookingRows.addEventListener('click', function (event) {
+    var button = event.target.closest('.booking-remove');
+
+    if (button) {
+      button.closest('.booking-row').remove();
+    }
   });
 })();
 </script>

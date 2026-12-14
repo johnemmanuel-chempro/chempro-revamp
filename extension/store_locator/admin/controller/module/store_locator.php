@@ -75,6 +75,43 @@ class StoreLocator extends \Opencart\System\Engine\Controller {
 				'checked' => in_array($service['id'], $selected_services, true)
 			];
 		}
+
+		$data['image'] = (string)($store['image'] ?? '');
+		$this->load->model('tool/image');
+		$thumb_width = (int)$this->config->get('config_image_default_width') ?: 300;
+		$thumb_height = (int)$this->config->get('config_image_default_height') ?: 200;
+		$placeholder_file = is_file(DIR_IMAGE . 'no_image.png') ? 'no_image.png' : '';
+		$data['placeholder'] = $placeholder_file !== '' ? $this->model_tool_image->resize($placeholder_file, $thumb_width, $thumb_height) : '';
+
+		if ($data['placeholder'] === '') {
+			$data['placeholder'] = 'data:image/svg+xml,' . rawurlencode('<svg xmlns="http://www.w3.org/2000/svg" width="300" height="180"><rect width="100%" height="100%" fill="#e7eef3"/></svg>');
+		}
+
+		$data['bookings'] = [];
+		$stored_bookings = json_decode((string)($store['bookings'] ?? ''), true);
+
+		foreach (is_array($stored_bookings) ? $stored_bookings : [] as $booking) {
+			if (!is_array($booking)) {
+				continue;
+			}
+
+			$booking_image = (string)($booking['image'] ?? '');
+			$data['bookings'][] = [
+				'name' => (string)($booking['name'] ?? ''),
+				'url' => (string)($booking['url'] ?? ''),
+				'image' => $booking_image,
+				'thumb' => ($booking_image !== '' && is_file(DIR_IMAGE . $booking_image)) ? $this->model_tool_image->resize($booking_image, $thumb_width, $thumb_height) : $data['placeholder'],
+				'status' => !isset($booking['status']) || !empty($booking['status']),
+				'sort_order' => (int)($booking['sort_order'] ?? 0)
+			];
+		}
+		$image_file = html_entity_decode($data['image'], ENT_QUOTES, 'UTF-8');
+
+		if ($image_file !== '' && is_file(DIR_IMAGE . $image_file)) {
+			$data['thumb'] = $this->model_tool_image->resize($image_file, $thumb_width, $thumb_height);
+		} else {
+			$data['thumb'] = $data['placeholder'];
+		}
 		$data['latitude'] = $store['latitude'] ?? '';
 		$data['longitude'] = $store['longitude'] ?? '';
 		$data['sort_order'] = $store['sort_order'] ?? 0;
@@ -120,6 +157,16 @@ class StoreLocator extends \Opencart\System\Engine\Controller {
 			}
 		}
 
+		$bookings = null;
+
+		if (!$json) {
+			$bookings = $this->bookingJson($post['booking'] ?? []);
+
+			if ($bookings === null) {
+				$json['error']['warning'] = $this->language->get('error_booking');
+			}
+		}
+
 		if (!$json) {
 			$state = strtoupper(trim((string)($post['state'] ?? '')));
 			$allowed = ['QLD', 'NSW', 'VIC', 'SA', 'WA', 'TAS', 'NT', 'ACT', ''];
@@ -134,9 +181,11 @@ class StoreLocator extends \Opencart\System\Engine\Controller {
 				'suburb' => trim((string)($post['suburb'] ?? '')) ?: $place['suburb'],
 				'state' => $state ?: $place['state'],
 				'postcode' => trim((string)($post['postcode'] ?? '')) ?: $place['postcode'],
+				'image' => $this->cleanImage((string)($post['image'] ?? '')),
 				'phone' => trim((string)($post['phone'] ?? '')),
 				'hours' => trim((string)($post['hours'] ?? '')),
 				'services' => json_encode($this->selectedServices($post['services'] ?? [])),
+				'bookings' => $bookings,
 				'latitude' => $coords['lat'],
 				'longitude' => $coords['lng'],
 				'status' => !empty($post['status']) ? 1 : 0,
@@ -352,6 +401,60 @@ class StoreLocator extends \Opencart\System\Engine\Controller {
 		);
 
 		return $this->load->view('extension/store_locator/module/store_locator_list', $data);
+	}
+
+	private function cleanImage(string $image): string {
+		$image = str_replace('\\', '/', html_entity_decode($image, ENT_QUOTES, 'UTF-8'));
+		$image = ltrim($image, '/');
+
+		if ($image === '' || str_contains($image, '..') || !preg_match('/\.(jpe?g|png|gif|webp)$/i', $image)) {
+			return '';
+		}
+
+		return is_file(DIR_IMAGE . $image) ? $image : '';
+	}
+
+	private function bookingJson(mixed $posted): ?string {
+		if (!is_array($posted)) {
+			return '[]';
+		}
+
+		$rows = [];
+
+		foreach ($posted as $row) {
+			if (!is_array($row)) {
+				continue;
+			}
+
+			$name = trim(html_entity_decode((string)($row['name'] ?? ''), ENT_QUOTES, 'UTF-8'));
+			$url = trim(html_entity_decode((string)($row['url'] ?? ''), ENT_QUOTES, 'UTF-8'));
+
+			if ($name === '' && $url === '') {
+				continue;
+			}
+
+			if ($url !== '' && !preg_match('#^https?://#i', $url)) {
+				$url = 'https://' . ltrim($url, '/');
+			}
+
+			if ($name === '' || oc_strlen($name) > 128 || !preg_match('#^https?://\S+$#i', $url) || oc_strlen($url) > 512) {
+				return null;
+			}
+
+			$rows[] = [
+				'image' => $this->cleanImage((string)($row['image'] ?? '')),
+				'name' => $name,
+				'url' => $url,
+				'status' => empty($row['status']) ? 0 : 1,
+				'sort_order' => (int)($row['sort_order'] ?? 0)
+			];
+		}
+
+		usort($rows, function (array $a, array $b): int {
+			return $a['sort_order'] <=> $b['sort_order'];
+		});
+
+		return json_encode(array_values($rows), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
 	}
 
 	private function breadcrumbs(string $current = ''): array {

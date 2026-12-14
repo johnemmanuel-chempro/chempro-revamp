@@ -14,9 +14,9 @@ class Locator extends \Opencart\System\Engine\Controller {
 		$this->document->setDescription($this->language->get('meta_description'));
 
 		$this->document->addStyle('https://unpkg.com/leaflet@1.9.4/dist/leaflet.css');
-		$this->document->addStyle('extension/store_locator/catalog/view/stylesheet/store_locator.css?v=9');
+		$this->document->addStyle('extension/store_locator/catalog/view/stylesheet/store_locator.css?v=18');
 		$this->document->addScript('https://unpkg.com/leaflet@1.9.4/dist/leaflet.js', 'footer');
-		$this->document->addScript('extension/store_locator/catalog/view/javascript/store_locator.js?v=7', 'footer');
+		$this->document->addScript('extension/store_locator/catalog/view/javascript/store_locator.js?v=11', 'footer');
 
 		$data['breadcrumbs'] = [];
 		$data['breadcrumbs'][] = [
@@ -136,10 +136,8 @@ class Locator extends \Opencart\System\Engine\Controller {
 
 		$this->document->setTitle($store['name']);
 		$this->document->setDescription($store['name'] . ', ' . $store['address']);
-		$this->document->addStyle('https://unpkg.com/leaflet@1.9.4/dist/leaflet.css');
-		$this->document->addStyle('extension/store_locator/catalog/view/stylesheet/store_locator.css?v=9');
-		$this->document->addScript('https://unpkg.com/leaflet@1.9.4/dist/leaflet.js', 'footer');
-		$this->document->addScript('extension/store_locator/catalog/view/javascript/store_info.js?v=1', 'footer');
+		$this->document->addStyle('extension/store_locator/catalog/view/stylesheet/store_locator.css?v=14');
+		$this->document->addScript('extension/store_locator/catalog/view/javascript/store_info.js?v=2', 'footer');
 
 		$data['breadcrumbs'] = [
 			[
@@ -160,32 +158,91 @@ class Locator extends \Opencart\System\Engine\Controller {
 		$services = [];
 
 		foreach ($store['services'] as $id) {
-			if (!empty($labels[(string)$id])) {
-				$services[] = $labels[(string)$id];
+			if (empty($labels[(string)$id])) {
+				continue;
 			}
+
+			$name = $labels[(string)$id];
+			$services[] = [
+				'name' => $name,
+				'icon' => $this->serviceIcon($name)
+			];
 		}
 
 		$hours = array_values(array_filter(array_map('trim', preg_split('/\r\n|\r|\n/', (string)$store['hours']) ?: [])));
 		$phone = preg_replace('/[^\d+]/', '', (string)$store['phone']) ?? '';
+		$open_week = $hours && !preg_grep('/closed/i', $hours);
+
+		if (preg_match('/^(.*?)\s*(chempro\b.*)$/i', $store['name'], $title) && trim($title[1]) !== '') {
+			$data['title_lead'] = trim($title[1]);
+			$data['title_rest'] = trim($title[2]);
+		} else {
+			$parts = preg_split('/\s+/', trim($store['name']), 2) ?: [];
+			$data['title_lead'] = $parts[0] ?? $store['name'];
+			$data['title_rest'] = $parts[1] ?? '';
+		}
 
 		$data['heading_title'] = $store['name'];
-		$data['back'] = $back;
-		$data['text_back'] = $this->language->get('text_back');
-		$data['text_hours'] = $this->language->get('text_hours');
-		$data['text_services'] = $this->language->get('text_services');
+		$data['text_about'] = sprintf($this->language->get('text_about'), $store['name']);
+		$data['text_about_lead'] = $this->language->get('text_about_lead');
+		$data['text_about_more'] = $this->language->get('text_about_more');
+		$data['text_our_services'] = $this->language->get('text_our_services');
+		$data['text_services_help'] = $this->language->get('text_services_help');
+		$data['text_walk_in'] = $this->language->get('text_walk_in');
+		$data['text_book'] = $this->language->get('text_book');
+		$data['text_enquire'] = $this->language->get('text_enquire');
+		$data['text_store_details'] = $this->language->get('text_store_details');
+		$data['text_visit'] = $this->language->get('text_visit');
 		$data['text_call'] = $this->language->get('text_call');
-		$data['text_directions'] = $this->language->get('text_directions');
+		$data['text_follow'] = $this->language->get('text_follow');
+		$data['text_first_name'] = $this->language->get('text_first_name');
+		$data['text_last_name'] = $this->language->get('text_last_name');
+		$data['text_email'] = $this->language->get('text_email');
+		$data['text_message'] = $this->language->get('text_message');
+		$data['text_your_first'] = $this->language->get('text_your_first');
+		$data['text_your_last'] = $this->language->get('text_your_last');
+		$data['text_your_email'] = $this->language->get('text_your_email');
+		$data['text_your_message'] = $this->language->get('text_your_message');
+		$data['text_submit'] = $this->language->get('text_submit');
+		$data['text_today'] = $this->language->get('text_today');
+		$data['text_open_week'] = $this->language->get('text_open_week');
+		$data['text_all_hours'] = $this->language->get('text_all_hours');
 		$data['address'] = trim(preg_replace('/,\s*Australia$/i', '', $store['address']) ?? $store['address']);
 		$place = trim($store['suburb'] . ' ' . $store['state'] . ' ' . $store['postcode']);
 		$data['place'] = ($place !== '' && $store['suburb'] !== '' && stripos($data['address'], $store['suburb']) === false) ? $place : '';
 		$data['hours'] = $hours;
+		$data['today_hours'] = $this->todayLine($hours);
+		$data['open_week'] = $open_week;
 		$data['services'] = $services;
+		$this->load->model('tool/image');
+		$bookings = [];
+
+		foreach ($store['bookings'] ?? [] as $booking) {
+			$booking_image = (string)$booking['image'];
+			$bookings[] = [
+				'name' => $booking['name'],
+				'url' => $booking['url'],
+				'icon' => $this->serviceIcon($booking['name']),
+				'image' => $this->bookingImage($booking_image)
+			];
+		}
+
+		$data['bookings'] = $bookings;
+		$photo = html_entity_decode((string)($store['image'] ?? ''), ENT_QUOTES, 'UTF-8');
+
+		if ($photo !== '' && is_file(DIR_IMAGE . $photo)) {
+			$data['image'] = $this->model_tool_image->resize($photo, 960, 540);
+		} else {
+			$data['image'] = '';
+		}
 		$data['telephone'] = $store['phone'];
 		$data['call'] = $phone !== '' ? 'tel:' . $phone : '';
 		$data['directions'] = 'https://www.google.com/maps/dir/?api=1&destination=' . rawurlencode($store['lat'] . ',' . $store['lng']);
-		$data['lat'] = $store['lat'];
-		$data['lng'] = $store['lng'];
-		$data['has_map'] = $store['lat'] != 0.0 || $store['lng'] != 0.0;
+		$data['send'] = $this->url->link('information/contact.send', 'language=' . $language);
+		$data['firstname'] = $this->customer->isLogged() ? $this->customer->getFirstName() : '';
+		$data['lastname'] = $this->customer->isLogged() ? $this->customer->getLastName() : '';
+		$data['email_value'] = $this->customer->isLogged() ? $this->customer->getEmail() : '';
+		$data['captcha'] = $this->captcha();
 
 		$data['column_left'] = $this->load->controller('common/column_left');
 		$data['column_right'] = $this->load->controller('common/column_right');
@@ -233,6 +290,116 @@ class Locator extends \Opencart\System\Engine\Controller {
 		}
 
 		return $labels;
+	}
+
+	private function captcha(): string {
+		$this->load->model('setting/extension');
+		$code = (string)$this->config->get('config_captcha');
+		$extension_info = $this->model_setting_extension->getExtensionByCode('captcha', $code);
+
+		if ($extension_info && $this->config->get('captcha_' . $code . '_status') && in_array('contact', (array)$this->config->get('config_captcha_page'), true)) {
+			return (string)$this->load->controller('extension/' . $extension_info['extension'] . '/captcha/' . $extension_info['code']);
+		}
+
+		return '';
+	}
+
+	private function bookingImage(string $image): string {
+		$image = str_replace('\\', '/', $image);
+
+		if ($image === '' || str_contains($image, '..') || !is_file(DIR_IMAGE . $image)) {
+			return '';
+		}
+
+		$size = getimagesize(DIR_IMAGE . $image);
+		$width = 960;
+		$height = ($size && $size[0] > 0) ? max(1, (int)round($size[1] * ($width / $size[0]))) : 540;
+
+		return $this->model_tool_image->resize($image, $width, $height);
+	}
+
+	private function serviceIcon(string $name): string {
+		$icons = [
+			'blood' => 'fa-heart-pulse',
+			'baby' => 'fa-baby',
+			'asthma' => 'fa-lungs',
+			'car' => 'fa-car',
+			'compound' => 'fa-flask',
+			'diabet' => 'fa-droplet',
+			'beauty' => 'fa-spa',
+			'certif' => 'fa-file-medical',
+			'coeliac' => 'fa-vial',
+			'vaccin' => 'fa-syringe',
+			'weight' => 'fa-weight-scale',
+			'hear' => 'fa-ear-listen',
+			'pack' => 'fa-pills',
+			'advice' => 'fa-user-doctor',
+			'review' => 'fa-notes-medical'
+		];
+		$lower = strtolower($name);
+
+		foreach ($icons as $needle => $icon) {
+			if (str_contains($lower, $needle)) {
+				return $icon;
+			}
+		}
+
+		return 'fa-notes-medical';
+	}
+
+	private function todayLine(array $lines): string {
+		if (!$lines) {
+			return '';
+		}
+
+		$index = ['sun' => 0, 'mon' => 1, 'tue' => 2, 'wed' => 3, 'thu' => 4, 'fri' => 5, 'sat' => 6];
+		$today = (int)date('w');
+
+		foreach ($lines as $line) {
+			if ($this->lineCoversDay($line, $today, $index)) {
+				return $this->hoursValue($line);
+			}
+		}
+
+		return $this->hoursValue($lines[0]);
+	}
+
+	private function lineCoversDay(string $line, int $today, array $index): bool {
+		if (preg_match('/\b(mon|tue|wed|thu|fri|sat|sun)\w*\s*(?:[-–—]|to)\s*(mon|tue|wed|thu|fri|sat|sun)/i', $line, $match)) {
+			$start = $index[strtolower(substr($match[1], 0, 3))];
+			$end = $index[strtolower(substr($match[2], 0, 3))];
+			$day = $start;
+
+			for ($i = 0; $i < 7; $i++) {
+				if ($day === $today) {
+					return true;
+				}
+
+				if ($day === $end) {
+					break;
+				}
+
+				$day = ($day + 1) % 7;
+			}
+
+			return false;
+		}
+
+		foreach ($index as $name => $day) {
+			if ($day === $today && preg_match('/\b' . $name . '/i', $line)) {
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	private function hoursValue(string $line): string {
+		if (preg_match('/\d{1,2}(?::\d{2})?\s*(?:am|pm).*/i', $line, $match)) {
+			return trim($match[0]);
+		}
+
+		return trim($line);
 	}
 
 	private function enabled(): bool {

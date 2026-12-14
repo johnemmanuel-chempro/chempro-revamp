@@ -6,6 +6,7 @@ class StoreLocator extends \Opencart\System\Engine\Model {
 		$this->db->query("CREATE TABLE IF NOT EXISTS `" . DB_PREFIX . "store_location` (
 			`store_location_id` int NOT NULL AUTO_INCREMENT,
 			`name` varchar(255) NOT NULL,
+			`image` varchar(255) NOT NULL DEFAULT '',
 			`address` varchar(512) NOT NULL,
 			`suburb` varchar(128) NOT NULL DEFAULT '',
 			`state` varchar(8) NOT NULL DEFAULT '',
@@ -107,15 +108,19 @@ class StoreLocator extends \Opencart\System\Engine\Model {
 
 	public function editStore(int $store_location_id, array $data): void {
 		$this->ensureServicesColumn();
+		\Opencart\System\Library\Extension\StoreLocator\Locator::ensureImageColumn($this->db);
+		\Opencart\System\Library\Extension\StoreLocator\Locator::ensureBookingsColumn($this->db);
 		$this->db->query("UPDATE `" . DB_PREFIX . "store_location` SET
 			`name` = '" . $this->db->escape($data['name']) . "',
 			`address` = '" . $this->db->escape($data['address']) . "',
 			`suburb` = '" . $this->db->escape($data['suburb']) . "',
 			`state` = '" . $this->db->escape($data['state']) . "',
 			`postcode` = '" . $this->db->escape($data['postcode']) . "',
+			`image` = '" . $this->db->escape((string)($data['image'] ?? '')) . "',
 			`phone` = '" . $this->db->escape($data['phone']) . "',
 			`hours` = '" . $this->db->escape($data['hours']) . "',
 			`services` = '" . $this->db->escape((string)($data['services'] ?? '[]')) . "',
+			`bookings` = '" . $this->db->escape((string)($data['bookings'] ?? '[]')) . "',
 			`latitude` = '" . (float)$data['latitude'] . "',
 			`longitude` = '" . (float)$data['longitude'] . "',
 			`status` = '" . (int)$data['status'] . "',
@@ -132,6 +137,8 @@ class StoreLocator extends \Opencart\System\Engine\Model {
 	}
 
 	public function getStore(int $store_location_id): array {
+		\Opencart\System\Library\Extension\StoreLocator\Locator::ensureImageColumn($this->db);
+		\Opencart\System\Library\Extension\StoreLocator\Locator::ensureBookingsColumn($this->db);
 		$query = $this->db->query("SELECT * FROM `" . DB_PREFIX . "store_location` WHERE `store_location_id` = '" . (int)$store_location_id . "'");
 
 		return $query->row;
@@ -234,8 +241,11 @@ class StoreLocator extends \Opencart\System\Engine\Model {
 
 	private function insert(array $data): void {
 		$this->ensureServicesColumn();
+		\Opencart\System\Library\Extension\StoreLocator\Locator::ensureImageColumn($this->db);
+		\Opencart\System\Library\Extension\StoreLocator\Locator::ensureBookingsColumn($this->db);
 		$this->db->query("INSERT INTO `" . DB_PREFIX . "store_location` SET
 			`name` = '" . $this->db->escape((string)$data['name']) . "',
+			`image` = '" . $this->db->escape((string)($data['image'] ?? '')) . "',
 			`address` = '" . $this->db->escape((string)$data['address']) . "',
 			`suburb` = '" . $this->db->escape((string)$data['suburb']) . "',
 			`state` = '" . $this->db->escape((string)$data['state']) . "',
@@ -243,6 +253,7 @@ class StoreLocator extends \Opencart\System\Engine\Model {
 			`phone` = '" . $this->db->escape((string)$data['phone']) . "',
 			`hours` = '" . $this->db->escape((string)$data['hours']) . "',
 			`services` = '" . $this->db->escape((string)($data['services'] ?? '[]')) . "',
+			`bookings` = '" . $this->db->escape((string)($data['bookings'] ?? '[]')) . "',
 			`latitude` = '" . (float)$data['latitude'] . "',
 			`longitude` = '" . (float)$data['longitude'] . "',
 			`status` = '" . (int)$data['status'] . "',

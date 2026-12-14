@@ -123,8 +123,25 @@
       className: 'sl-num-pin' + (active ? ' is-active' : ''),
       html: '<span><b>' + number + '</b></span>',
       iconSize: [32, 32],
-      iconAnchor: [16, 32]
+      iconAnchor: [16, 32],
+      popupAnchor: [0, -42]
     });
+  }
+
+  function balloon(store) {
+    var wrap = document.createElement('div');
+    wrap.className = 'sl-balloon';
+    var name = document.createElement('strong');
+    name.textContent = store.name || '';
+    wrap.appendChild(name);
+    if (store.href) {
+      var view = document.createElement('a');
+      view.className = 'sl-view';
+      view.href = store.href;
+      view.textContent = labels.view || 'View store';
+      wrap.appendChild(view);
+    }
+    return wrap;
   }
 
   function renderList(list) {
@@ -214,8 +231,17 @@
         title: store.name,
         zIndexOffset: store.id === selected ? 500 : 0
       });
+      marker.bindPopup(balloon(store), {
+        className: 'sl-balloon-popup',
+        closeButton: false,
+        minWidth: 220,
+        maxWidth: 280,
+        autoPanPaddingTopLeft: window.innerWidth < 768 ? [16, 16] : [420, 16],
+        autoPanPaddingBottomRight: [16, 24]
+      });
       marker.on('click', function () {
         select(store.id, false);
+        marker.openPopup();
       });
       markers.set(store.id, marker);
       group.addLayer(marker);

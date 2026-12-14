@@ -50,6 +50,7 @@ class Locator extends \Opencart\System\Engine\Model {
 		return [
 			'id' => (int)$row['store_location_id'],
 			'name' => $row['name'],
+			'image' => (string)($row['image'] ?? ''),
 			'address' => $row['address'],
 			'suburb' => $row['suburb'],
 			'state' => $row['state'],
@@ -57,6 +58,7 @@ class Locator extends \Opencart\System\Engine\Model {
 			'phone' => $row['phone'],
 			'hours' => $row['hours'],
 			'services' => $ids,
+			'bookings' => $this->bookings((string)($row['bookings'] ?? '')),
 			'lat' => (float)$row['latitude'],
 			'lng' => (float)$row['longitude']
 		];
@@ -74,8 +76,46 @@ class Locator extends \Opencart\System\Engine\Model {
 		return false;
 	}
 
+	private function bookings(string $json): array {
+		$rows = json_decode($json, true);
+
+		if (!is_array($rows)) {
+			return [];
+		}
+
+		$list = [];
+
+		foreach ($rows as $row) {
+			if (!is_array($row) || empty($row['status'])) {
+				continue;
+			}
+
+			$name = trim((string)($row['name'] ?? ''));
+			$url = trim((string)($row['url'] ?? ''));
+
+			if ($name === '' || !preg_match('#^https?://#i', $url)) {
+				continue;
+			}
+
+			$list[] = [
+				'name' => $name,
+				'url' => $url,
+				'image' => (string)($row['image'] ?? ''),
+				'sort_order' => (int)($row['sort_order'] ?? 0)
+			];
+		}
+
+		usort($list, function (array $a, array $b): int {
+			return $a['sort_order'] <=> $b['sort_order'];
+		});
+
+		return $list;
+	}
+
 	private function prepareServices(): void {
 		$this->ensureServicesColumn();
+		\Opencart\System\Library\Extension\StoreLocator\Locator::ensureImageColumn($this->db);
+		\Opencart\System\Library\Extension\StoreLocator\Locator::ensureBookingsColumn($this->db);
 
 		if (\Opencart\System\Library\Extension\StoreLocator\Locator::ensureServices($this->db)) {
 			$this->cache->delete('store_locator.list');

@@ -1,34 +1,37 @@
 (function () {
-  var el = document.getElementById('sl-detail-map');
+  var root = document.getElementById('store-info');
+  var form = document.getElementById('form-store');
 
-  if (!el || !window.L) {
+  if (!root || !form) {
     return;
   }
 
-  var lat = parseFloat(el.dataset.lat);
-  var lng = parseFloat(el.dataset.lng);
+  var first = document.getElementById('store-first');
+  var last = document.getElementById('store-last');
+  var name = document.getElementById('input-name');
+  var enquiry = document.getElementById('input-enquiry');
 
-  if (!isFinite(lat) || !isFinite(lng)) {
-    return;
+  function syncName() {
+    name.value = (first.value.trim() + ' ' + last.value.trim()).trim();
   }
 
-  var map = L.map(el, { scrollWheelZoom: false }).setView([lat, lng], 15);
+  first.addEventListener('input', syncName);
+  last.addEventListener('input', syncName);
 
-  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
-    maxZoom: 19
-  }).addTo(map);
+  form.addEventListener('submit', function () {
+    syncName();
+    var prefix = 'Store: ' + (form.getAttribute('data-store') || '') + '\n';
 
-  L.marker([lat, lng], {
-    icon: L.divIcon({
-      className: 'sl-pin-wrap',
-      html: '<svg width="28" height="36" viewBox="0 0 28 36" aria-hidden="true"><path d="M14 0C6.3 0 0 6.3 0 14c0 10.5 14 22 14 22s14-11.5 14-22C28 6.3 21.7 0 14 0z" fill="#0099D8"/><circle cx="14" cy="14" r="5.5" fill="#fff"/></svg>',
-      iconSize: [28, 36],
-      iconAnchor: [14, 36]
-    })
-  }).addTo(map);
+    if (enquiry.value.indexOf(prefix) !== 0) {
+      enquiry.value = prefix + enquiry.value;
+    }
+  }, true);
 
-  requestAnimationFrame(function () {
-    map.invalidateSize();
+  root.querySelectorAll('[data-service]').forEach(function (button) {
+    button.addEventListener('click', function () {
+      enquiry.value = 'I would like to book: ' + (button.getAttribute('data-service') || '');
+      form.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      enquiry.focus();
+    });
   });
 })();

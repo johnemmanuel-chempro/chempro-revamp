@@ -1,5 +1,5 @@
 {{ header }}
-<div class="position-relative">
+<div class="relative">
   {{ content_top }}
   <div class="banner-breadcrumb">
     <div class="container">
@@ -11,56 +11,139 @@
     </div>
   </div>
 </div>
-<div id="store-info" class="container sl-page">
-  <div class="row">{{ column_left }}
-    <div id="content" class="col">
-      <a class="sl-back" href="{{ back }}">{{ text_back }}</a>
-      <div class="sl-detail">
-        <div class="sl-detail-main">
-          <div class="sl-detail-head">
-            <span class="sl-mark" aria-hidden="true">C</span>
-            <div>
-              <h1 class="sl-title">{{ heading_title }}</h1>
-              <p class="sl-detail-address">{{ address }}</p>
-              {% if place %}
-                <p class="sl-detail-place">{{ place }}</p>
-              {% endif %}
-              <div class="sl-detail-actions">
-                {% if call %}
-                  <a href="{{ call }}">{{ text_call }}</a>
-                {% endif %}
-                <a href="{{ directions }}" target="_blank" rel="noopener">{{ text_directions }}</a>
-              </div>
-            </div>
+<div id="store-info">
+  <div class="container si-hero">
+    <h1>
+      <span>{{ title_lead }}</span>
+      {% if title_rest %}
+        <span class="si-gold">{{ title_rest }}</span>
+      {% endif %}
+    </h1>
+    <div class="si-hero-media">
+      {% if image %}
+        <img src="{{ image }}" alt="{{ heading_title|e('html_attr') }}" class="si-photo">
+      {% else %}
+        <div class="si-storefront" role="img" aria-label="{{ heading_title|e('html_attr') }}">
+          <div class="si-sign">
+            <strong>chempro</strong>
+            <span>Chemist</span>
           </div>
-          {% if hours %}
-            <section class="sl-detail-block">
-              <h2>{{ text_hours }}</h2>
+          <div class="si-glass" aria-hidden="true"><span></span><span></span><span></span></div>
+        </div>
+      {% endif %}
+      {% if hours %}
+        <div class="si-hours-card">
+          {% if open_week %}
+            <span class="si-open">{{ text_open_week }}</span>
+          {% endif %}
+          <div>
+            {% if today_hours %}
+              <p><strong>{{ text_today }}</strong> {{ today_hours }}</p>
+            {% endif %}
+            <details>
+              <summary>{{ text_all_hours }}</summary>
               <ul>
                 {% for line in hours %}
                   <li>{{ line }}</li>
                 {% endfor %}
               </ul>
-            </section>
-          {% endif %}
-          {% if services %}
-            <section class="sl-detail-block">
-              <h2>{{ text_services }}</h2>
-              <div class="sl-chips">
-                {% for service in services %}
-                  <span class="sl-chip">{{ service }}</span>
-                {% endfor %}
-              </div>
-            </section>
-          {% endif %}
+            </details>
+          </div>
         </div>
-        {% if has_map %}
-          <div id="sl-detail-map" class="sl-detail-map" data-lat="{{ lat }}" data-lng="{{ lng }}" role="region" aria-label="{{ heading_title }}"></div>
-        {% endif %}
-      </div>
-      {{ content_bottom }}
+      {% endif %}
     </div>
-    {{ column_right }}
   </div>
+
+  <section class="si-about">
+    <div class="container">
+      <h2>{{ text_about }}</h2>
+      <p>{{ text_about_lead }}</p>
+      <p>{{ text_about_more }}</p>
+    </div>
+  </section>
+
+  {% if services or bookings %}
+  <section class="container si-services">
+    <h2>{{ text_our_services }}</h2>
+    <p class="si-lead">{{ text_services_help }}</p>
+    {% if services %}
+      <h3>{{ text_walk_in }}</h3>
+      <div class="si-chips">
+        {% for service in services %}
+          <button type="button" class="si-chip" data-service="{{ service.name|e('html_attr') }}"><i class="fa-solid {{ service.icon }}" aria-hidden="true"></i> {{ service.name }}</button>
+        {% endfor %}
+      </div>
+    {% endif %}
+    {% if bookings %}
+      <h3>{{ text_book }}</h3>
+      <div class="si-book">
+        {% for item in bookings %}
+          <article class="si-book-card">
+            {% if item.image %}
+              <img src="{{ item.image }}" alt="" class="si-book-photo">
+            {% else %}
+              <div class="si-book-art si-tone-{{ loop.index0 % 4 }}" aria-hidden="true"><i class="fa-solid {{ item.icon }}"></i></div>
+            {% endif %}
+            <h4>{{ item.name|e }}</h4>
+            <a class="si-enquire" href="{{ item.url|e('html_attr') }}" target="_blank" rel="noopener">{{ text_enquire }}</a>
+          </article>
+        {% endfor %}
+      </div>
+    {% endif %}
+  </section>
+  {% endif %}
+
+  <section class="container si-details">
+    <div class="si-facts">
+      <h2>{{ text_store_details }}</h2>
+      <a class="si-fact" href="{{ directions }}" target="_blank" rel="noopener">
+        <i class="fa-solid fa-building" aria-hidden="true"></i>
+        <span>
+          <strong>{{ text_visit }}</strong>
+          {{ address }}
+          {% if place %}<br>{{ place }}{% endif %}
+        </span>
+      </a>
+      {% if call %}
+        <a class="si-fact" href="{{ call }}">
+          <i class="fa-solid fa-phone" aria-hidden="true"></i>
+          <span><strong>{{ text_call }}</strong>{{ telephone }}</span>
+        </a>
+      {% endif %}
+      <div class="si-social">
+        <span>{{ text_follow }}</span>
+        <a class="is-pinterest" href="https://ph.pinterest.com/pharmacydirectonline/" target="_blank" rel="noopener noreferrer" aria-label="Pinterest"><i class="fa-brands fa-pinterest-p" aria-hidden="true"></i></a>
+        <a class="is-instagram" href="https://www.instagram.com/pharmacydirectonline/" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><i class="fa-brands fa-instagram" aria-hidden="true"></i></a>
+        <a class="is-facebook" href="https://www.facebook.com/PharmacyDirectOnlineChemist" target="_blank" rel="noopener noreferrer" aria-label="Facebook"><i class="fa-brands fa-facebook-f" aria-hidden="true"></i></a>
+      </div>
+    </div>
+    <form id="form-store" class="si-form" action="{{ send }}" method="post" data-oc-toggle="ajax" data-store="{{ heading_title|e('html_attr') }}">
+      <input type="hidden" name="name" id="input-name" value="{{ firstname }} {{ lastname }}"/>
+      <div class="si-form-row">
+        <label>
+          {{ text_first_name }}<span aria-hidden="true">*</span>
+          <input type="text" id="store-first" value="{{ firstname }}" placeholder="{{ text_your_first }}" maxlength="15" autocomplete="given-name" required>
+        </label>
+        <label>
+          {{ text_last_name }}<span aria-hidden="true">*</span>
+          <input type="text" id="store-last" value="{{ lastname }}" placeholder="{{ text_your_last }}" maxlength="15" autocomplete="family-name" required>
+        </label>
+      </div>
+      <div id="error-name" class="invalid-feedback"></div>
+      <label>
+        {{ text_email }}<span aria-hidden="true">*</span>
+        <input type="email" name="email" id="input-email" value="{{ email_value }}" placeholder="{{ text_your_email }}" autocomplete="email" required>
+      </label>
+      <div id="error-email" class="invalid-feedback"></div>
+      <label>
+        {{ text_message }}<span aria-hidden="true">*</span>
+        <textarea name="enquiry" id="input-enquiry" rows="5" placeholder="{{ text_your_message }}" minlength="10" required></textarea>
+      </label>
+      <div id="error-enquiry" class="invalid-feedback"></div>
+      {{ captcha }}
+      <button type="submit">{{ text_submit }}</button>
+    </form>
+  </section>
+  {{ content_bottom }}
 </div>
 {{ footer }}
