@@ -57,6 +57,7 @@ class StoreLocator extends \Opencart\System\Engine\Controller {
 
 		$data['store_location_id'] = (int)($store['store_location_id'] ?? 0);
 		$data['name'] = $store['name'] ?? '';
+		$data['seo_url'] = $data['store_location_id'] ? $this->model_extension_store_locator_module_store_locator->getSeo($data['store_location_id']) : '';
 		$data['address'] = $store['address'] ?? '';
 		$data['suburb'] = $store['suburb'] ?? '';
 		$data['state'] = $store['state'] ?? '';
@@ -159,12 +160,18 @@ class StoreLocator extends \Opencart\System\Engine\Controller {
 
 		$bookings = null;
 
+		$keyword = $this->seoKeyword((string)($post['seo_url'] ?? ''));
+
 		if (!$json) {
 			$bookings = $this->bookingJson($post['booking'] ?? []);
 
 			if ($bookings === null) {
 				$json['error']['warning'] = $this->language->get('error_booking');
 			}
+		}
+
+		if (!$json && $keyword !== '' && ($keyword === 'store-locator' || $this->model_extension_store_locator_module_store_locator->seoTaken($keyword, (int)($post['store_location_id'] ?? 0)))) {
+			$json['error']['seo_url'] = $this->language->get('error_seo');
 		}
 
 		if (!$json) {
@@ -197,8 +204,10 @@ class StoreLocator extends \Opencart\System\Engine\Controller {
 			if ($store_location_id) {
 				$this->model_extension_store_locator_module_store_locator->editStore($store_location_id, $store);
 			} else {
-				$this->model_extension_store_locator_module_store_locator->addStore($store);
+				$store_location_id = $this->model_extension_store_locator_module_store_locator->addStore($store);
 			}
+
+			$this->model_extension_store_locator_module_store_locator->saveSeo($store_location_id, $keyword);
 
 			$this->session->data['success'] = $this->language->get('text_success');
 			$json['redirect'] = $this->url->link('extension/store_locator/module/store_locator', 'user_token=' . $this->session->data['user_token'] . $this->urlQuery(), true);
@@ -412,6 +421,13 @@ class StoreLocator extends \Opencart\System\Engine\Controller {
 		}
 
 		return is_file(DIR_IMAGE . $image) ? $image : '';
+	}
+
+	private function seoKeyword(string $value): string {
+		$value = strtolower(trim(html_entity_decode($value, ENT_QUOTES, 'UTF-8')));
+		$value = preg_replace('/[^a-z0-9]+/', '-', $value) ?? '';
+
+		return trim($value, '-');
 	}
 
 	private function bookingJson(mixed $posted): ?string {

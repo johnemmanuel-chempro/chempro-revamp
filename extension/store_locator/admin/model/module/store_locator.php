@@ -133,7 +133,38 @@ class StoreLocator extends \Opencart\System\Engine\Model {
 
 	public function deleteStore(int $store_location_id): void {
 		$this->db->query("DELETE FROM `" . DB_PREFIX . "store_location` WHERE `store_location_id` = '" . (int)$store_location_id . "'");
+		$this->deleteSeo($store_location_id);
 		$this->cache->delete('store_locator.list');
+	}
+
+	public function getSeo(int $store_location_id): string {
+		$query = $this->db->query("SELECT `keyword` FROM `" . DB_PREFIX . "seo_url` WHERE `key` = 'store_location_id' AND `value` = '" . (int)$store_location_id . "' LIMIT 1");
+
+		return (string)($query->row['keyword'] ?? '');
+	}
+
+	public function seoTaken(string $keyword, int $store_location_id): bool {
+		$query = $this->db->query("SELECT `seo_url_id` FROM `" . DB_PREFIX . "seo_url` WHERE `keyword` = '" . $this->db->escape($keyword) . "' AND NOT (`key` = 'store_location_id' AND `value` = '" . (int)$store_location_id . "') LIMIT 1");
+
+		return (bool)$query->num_rows;
+	}
+
+	public function saveSeo(int $store_location_id, string $keyword): void {
+		$this->deleteSeo($store_location_id);
+
+		if ($keyword === '') {
+			return;
+		}
+
+		$languages = $this->db->query("SELECT `language_id` FROM `" . DB_PREFIX . "language`")->rows;
+
+		foreach ($languages as $language) {
+			$this->db->query("INSERT INTO `" . DB_PREFIX . "seo_url` SET `store_id` = '0', `language_id` = '" . (int)$language['language_id'] . "', `key` = 'store_location_id', `value` = '" . (int)$store_location_id . "', `keyword` = '" . $this->db->escape($keyword) . "', `sort_order` = '1'");
+		}
+	}
+
+	private function deleteSeo(int $store_location_id): void {
+		$this->db->query("DELETE FROM `" . DB_PREFIX . "seo_url` WHERE `key` = 'store_location_id' AND `value` = '" . (int)$store_location_id . "'");
 	}
 
 	public function getStore(int $store_location_id): array {

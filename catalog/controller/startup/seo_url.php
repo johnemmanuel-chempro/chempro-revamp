@@ -102,6 +102,8 @@ class SeoUrl extends \Opencart\System\Engine\Controller {
 			$this->request->get['route'] = 'cms/blog.info';
 		} elseif (!empty($this->request->get['topic_id'])) {
 			$this->request->get['route'] = 'cms/blog';
+		} elseif (!empty($this->request->get['store_location_id'])) {
+			$this->request->get['route'] = 'extension/store_locator/store/locator.info';
 		} elseif (!empty($this->request->get['path'])) {
 			$this->request->get['route'] = 'product/category';
 		} elseif (empty($this->request->get['_route_'])) {
@@ -134,6 +136,11 @@ class SeoUrl extends \Opencart\System\Engine\Controller {
 			}
 
 			if ($key === 'topic_id' && ($route === '' || $route === 'cms/blog')) {
+				unset($query['route']);
+				break;
+			}
+
+			if ($key === 'store_location_id' && ($route === '' || $route === 'extension/store_locator/store/locator.info')) {
 				unset($query['route']);
 				break;
 			}

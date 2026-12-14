@@ -19,6 +19,8 @@ $_['column_status'] = 'Status';
 $_['column_action'] = 'Action';
 
 $_['entry_name'] = 'Store name';
+$_['entry_seo'] = 'SEO URL';
+$_['help_seo'] = 'Optional. Example: inala-chempro-chemist. The store page uses this address.';
 $_['entry_image'] = 'Store photo';
 $_['help_image'] = 'Shown at the top of this store\'s page.';
 $_['button_edit'] = 'Edit';
@@ -72,5 +74,6 @@ $_['error_name'] = 'Store name must be between 1 and 255 characters.';
 $_['error_address'] = 'Address must be between 1 and 512 characters.';
 $_['error_location'] = 'Enter a latitude and longitude, or use Find coordinates.';
 $_['error_booking'] = 'Each book ahead row needs a service name and a link.';
+$_['error_seo'] = 'That SEO URL is already used. Choose another.';
 $_['error_select'] = 'Select at least one store.';
 $_['error_place'] = 'That address could not be found. Enter the latitude and longitude.';
