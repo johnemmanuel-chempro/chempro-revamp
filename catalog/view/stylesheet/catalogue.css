@@ -7,7 +7,7 @@
   display: flex;
   align-items: center;
   gap: 28px;
-  margin-top:-70px;
+  /* margin-top:-70px; */
 }
 
 .catalogue-copy {
@@ -66,7 +66,7 @@
   display: inline-block;
   padding: 10px 16px;
   border-radius: 8px;
-  background: #f0d060;
+  background: #f1b910;
   color: var(--primary-color);
   font-size: 13px;
   font-weight: 700;
@@ -80,9 +80,9 @@
 }
 
 .catalogue-panel img {
-  width: 42%;
-  max-width: 520px;
-  height: auto;
+  width: auto;
+  /* max-width: 520px;
+  height: auto; */
   flex: 0 0 auto;
 }
 

@@ -68,13 +68,31 @@ class Menu extends \Opencart\System\Engine\Controller {
 			'text_whats_on',
 			'text_on_sale',
 			'text_special_offers',
-			'text_view_all'
+			'text_view_all',
+			'text_shop_by_brand',
+			'text_shop_all',
+			'text_find_stores',
+			'text_postcode',
+			'text_use_location',
+			'text_find_store',
+			'text_search'
 		] as $menu_key) {
 			$data[$menu_key] = $this->language->get($menu_key);
 		}
 
-		// Each item is ['name' => '...', 'href' => '...'].
+		$data['stores'] = $this->url->link('extension/store_locator/store/locator', 'language=' . $this->config->get('config_language'));
 		$data['services'] = [];
+
+		foreach (\Opencart\System\Library\Extension\StoreLocator\Locator::services($this->db) as $service) {
+			$href = $data['stores'];
+			$href .= (str_contains($href, '?') ? '&' : '?') . 'service=' . $service['id'];
+			$data['services'][] = [
+				'name' => $service['name'],
+				'text' => $service['description'],
+				'icon' => 'fa-solid ' . $service['icon'],
+				'href' => $href
+			];
+		}
 
 		$data['whats_on'] = [
 			[
@@ -157,6 +175,54 @@ class Menu extends \Opencart\System\Engine\Controller {
 
 			$this->cache->set($cache_key, $data['categories']);
 		}
+
+		$brand_key = 'menu.brands.' . (int)$this->config->get('config_store_id') . '.' . (int)$this->config->get('config_language_id');
+		$data['brands'] = $this->cache->get($brand_key);
+
+		if (!$data['brands']) {
+			$data['brands'] = [];
+
+			$module = $this->db->query("SELECT `setting` FROM `" . DB_PREFIX . "module` WHERE `code` = 'opencart.brands' ORDER BY `module_id` ASC LIMIT 1");
+			$setting = $module->row ? json_decode($module->row['setting'], true) : [];
+			$banner_id = (int)($setting['banner_id'] ?? 0);
+
+			if ($banner_id) {
+				$this->load->model('design/banner');
+				$this->load->model('tool/image');
+
+				$now = time();
+
+				foreach ($this->model_design_banner->getBanner($banner_id) as $banner) {
+					if (count($data['brands']) >= 8) {
+						break;
+					}
+
+					$image = $this->model_tool_image->resize(html_entity_decode((string)($banner['image'] ?? ''), ENT_QUOTES, 'UTF-8'), 0, 0);
+
+					if ($image === '') {
+						continue;
+					}
+
+					$start = !empty($banner['start_date']) && $banner['start_date'] != '0000-00-00 00:00:00' ? strtotime($banner['start_date']) : 0;
+					$end = !empty($banner['end_date']) && $banner['end_date'] != '0000-00-00 00:00:00' ? strtotime($banner['end_date']) : 0;
+
+					if (($start && $now < $start) || ($end && $now > $end)) {
+						continue;
+					}
+
+					$data['brands'][] = [
+						'name'  => $banner['title'],
+						'image' => $image,
+						'href'  => $banner['link']
+					];
+				}
+			}
+
+			if ($data['brands']) {
+				$this->cache->set($brand_key, $data['brands']);
+			}
+		}
+
 		return $this->load->view('common/menu', $data);
 	
 	}

@@ -431,7 +431,7 @@
   height: 44px;
   border-radius: 10px;
   background: #0099d8;
-  color: #f0d060;
+  color: #f1b910;
   font-size: 22px;
   font-weight: 700;
 }
@@ -899,8 +899,8 @@
   height: 40px;
   border: 0;
   border-radius: 8px;
-  background: #e8edf1;
-  color: #5c6b76;
+  background: var(--primary-color);
+  color: #fff;
   font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.06em;

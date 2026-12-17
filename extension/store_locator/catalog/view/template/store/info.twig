@@ -57,8 +57,9 @@
   <section class="si-about">
     <div class="container">
       <h2>{{ text_about }}</h2>
-      <p>{{ text_about_lead }}</p>
-      <p>{{ text_about_more }}</p>
+      {% for paragraph in about %}
+        <p>{{ paragraph }}</p>
+      {% endfor %}
     </div>
   </section>
 

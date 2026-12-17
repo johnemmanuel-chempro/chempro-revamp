@@ -475,8 +475,11 @@ class Product extends \Opencart\System\Engine\Controller {
 			}
 
 			$data['rating'] = (int)$product_info['rating'];
+			$data['review_count'] = (int)$product_info['reviews'];
 			$data['review_status'] = (int)$this->config->get('config_review_status');
 			$data['review'] = $this->load->controller('product/review');
+			$data['price_match'] = $this->url->link('information/price_match', 'language=' . $this->config->get('config_language'));
+			$data['delivery_info'] = $this->url->link('information/information', 'language=' . $this->config->get('config_language') . '&information_id=4');
 
 			$data['wishlist'] = $this->url->link('account/wishlist', 'language=' . $this->config->get('config_language') . (isset($this->session->data['customer_token']) ? '&customer_token=' . $this->session->data['customer_token'] : ''));
 			$data['wishlist_add'] = $this->url->link('account/wishlist.add', 'language=' . $this->config->get('config_language'));
@@ -741,6 +744,10 @@ class Product extends \Opencart\System\Engine\Controller {
 			} else {
 				$data['saved_price'] = 0;
 			}
+
+			$data['discount_percent'] = ((float)$price_with_tax > 0 && (float)$retail_with_tax > (float)$price_with_tax)
+				? (int)round((($retail_with_tax - $price_with_tax) / $retail_with_tax) * 100)
+				: 0;
 
 
 			if ($this->config->get('config_tax')) {

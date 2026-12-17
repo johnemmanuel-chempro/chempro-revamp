@@ -69,6 +69,7 @@
                   <thead>
                     <tr>
                       <td>{{ entry_service }}</td>
+                      <td style="width: 240px;">{{ entry_icon }}</td>
                       <td class="text-end" style="width: 140px;">{{ entry_sort_order }}</td>
                       <td class="text-end" style="width: 90px;">{{ button_delete }}</td>
                     </tr>
@@ -76,13 +77,39 @@
                   <tbody>
                     {% for service in services %}
                       <tr>
-                        <td><input type="text" name="service[{{ service.id }}][name]" value="{{ service.name }}" class="form-control" maxlength="128" required></td>
+                        <td>
+                          <input type="text" name="service[{{ service.id }}][name]" value="{{ service.name }}" class="form-control" maxlength="128" required>
+                          <input type="text" name="service[{{ service.id }}][description]" value="{{ service.description }}" class="form-control mt-1" maxlength="255" placeholder="{{ entry_description }}">
+                        </td>
+                        <td>
+                          <div class="input-group">
+                            <span class="input-group-text"><i class="fa-solid {{ service.icon }}"></i></span>
+                            <select name="service[{{ service.id }}][icon]" class="form-select service-icon">
+                              {% for icon, label in service_icons %}
+                                <option value="{{ icon }}"{% if service.icon == icon %} selected{% endif %}>{{ label }}</option>
+                              {% endfor %}
+                            </select>
+                          </div>
+                        </td>
                         <td><input type="number" name="service[{{ service.id }}][sort_order]" value="{{ service.sort_order }}" class="form-control text-end"></td>
                         <td class="text-end"><input type="checkbox" name="service[{{ service.id }}][delete]" value="1" class="form-check-input" aria-label="{{ button_delete }} {{ service.name }}"></td>
                       </tr>
                     {% endfor %}
                     <tr>
-                      <td><input type="text" name="new_service" value="" class="form-control" maxlength="128" placeholder="{{ entry_new_service }}"></td>
+                      <td>
+                        <input type="text" name="new_service" value="" class="form-control" maxlength="128" placeholder="{{ entry_new_service }}">
+                        <input type="text" name="new_description" value="" class="form-control mt-1" maxlength="255" placeholder="{{ entry_description }}">
+                      </td>
+                      <td>
+                        <div class="input-group">
+                          <span class="input-group-text"><i class="fa-solid fa-notes-medical"></i></span>
+                          <select name="new_icon" class="form-select service-icon">
+                            {% for icon, label in service_icons %}
+                              <option value="{{ icon }}"{% if icon == 'fa-notes-medical' %} selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
+                          </select>
+                        </div>
+                      </td>
                       <td colspan="2" class="text-end"><button type="submit" class="btn btn-primary">{{ button_save }}</button></td>
                     </tr>
                   </tbody>
@@ -95,4 +122,12 @@
     </div>
   </div>
 </div>
+<script>
+document.querySelectorAll('.service-icon').forEach(function (select) {
+  select.addEventListener('change', function () {
+    var icon = select.parentElement.querySelector('i');
+    if (icon) icon.className = 'fa-solid ' + select.value;
+  });
+});
+</script>
 {{ footer }}

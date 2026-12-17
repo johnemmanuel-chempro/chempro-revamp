@@ -1,4 +1,5 @@
 {{ header }}
+<link rel="stylesheet" href="catalog/view/stylesheet/product-page.css?v=5">
 <script>
 window.dataLayer = window.dataLayer || [];
 window.dataLayer.push({{ gtm_product_view|json_encode|raw }});
@@ -6,11 +7,6 @@ window.dataLayer.push({{ gtm_product_view|json_encode|raw }});
 <style>
 .btn-outline-secondary{
   padding: 11px 30px;
-}
-
-#button-cart{
-  width:100%!important;
-  touch-action: manipulation;
 }
 
 #div-cart .notifyform-inline-wrap {
@@ -93,17 +89,8 @@ window.dataLayer.push({{ gtm_product_view|json_encode|raw }});
                       {% set product_labels_top = product_labels|default([])|filter(product_label => product_label.position|default('top_right') != 'bottom') %}
                       {% set product_labels_bottom = product_labels|default([])|filter(product_label => product_label.position|default('top_right') == 'bottom') %}
                       {% if thumb or images %}
-                        <div class="col-sm col-12 col-md-6">
+                        <div class="col-12 col-lg-5">
                             <div class="product-image-column">
-                                {% if images %}
-                                <div class="product-image-additional-container">
-                                    <div class="product-image-additional">
-                                        {% for image in images %}
-                                        <a title="{{ image_title ? image_title : heading_title }}"><img src="{{ image.thumb }}" title="{{ image_title ? image_title : heading_title }}" alt="{{ image_alt ? image_alt : heading_title }}" class="pointer img-fluid" width="{{ additional_width }}" height="{{ additional_height }}" /></a>&nbsp;
-                                        {% endfor %}
-                                    </div>
-                                </div>
-                                {% endif %}
                                 <div class="product-image-main-container"{% if product_labels_bottom %} style="position:relative"{% endif %}>
                                     {# PRODUCT LABEL #}
                                       <div class='position-relative'>
@@ -145,10 +132,34 @@ window.dataLayer.push({{ gtm_product_view|json_encode|raw }});
                                       {% endif %}
                                     {# END OF IMAGE THUMB #}
                                 </div>
+                                {% if images %}
+                                <div class="pd-thumbs">
+                                    <button type="button" class="pd-thumb-nav pd-thumb-prev" hidden aria-label="Previous images"><i class="fa-solid fa-chevron-left"></i></button>
+                                    <div class="pd-thumbs-view">
+                                        <div class="pd-thumbs-track">
+                                            {% for image in images %}
+                                            <button type="button" class="pd-thumb{% if loop.first %} is-active{% endif %}" data-index="{{ loop.index0 }}" aria-label="Image {{ loop.index }}">
+                                                <img src="{{ image.thumb }}" title="{{ image_title ? image_title : heading_title }}" alt="{{ image_alt ? image_alt : heading_title }}" width="{{ additional_width }}" height="{{ additional_height }}">
+                                            </button>
+                                            {% endfor %}
+                                            {% if images|length < 5 %}
+                                              {% for i in (images|length + 1)..5 %}
+                                              <span class="pd-thumb pd-thumb-empty" aria-hidden="true"></span>
+                                              {% endfor %}
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    <button type="button" class="pd-thumb-nav pd-thumb-next" aria-label="Next images"><i class="fa-solid fa-chevron-right"></i></button>
+                                </div>
+                                {% endif %}
+                                <div class="pd-disclaimer">
+                                  <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+                                  <p>This product may not be right for you. Always read the label. Follow the directions for use. If symptoms persist talk to your healthcare professional. Vitamins and mineral supplements should not replace a balanced diet.</p>
+                                </div>
                             </div>
                         </div>
                       {% else %}
-                        <div class="col-sm col-12 col-md-6">
+                        <div class="col-12 col-lg-5">
                             <div class="product-image-column">
                                 <div class="product-image-main-container"{% if product_labels_bottom %} style="position:relative"{% endif %}>
                                     {# PRODUCT LABEL #}
@@ -178,134 +189,70 @@ window.dataLayer.push({{ gtm_product_view|json_encode|raw }});
                                       <i class="fa-solid fa-up-right-and-down-left-from-center"></i>
                                     </button>
                                 </div>
+                                <div class="pd-disclaimer">
+                                  <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+                                  <p>This product may not be right for you. Always read the label. Follow the directions for use. If symptoms persist talk to your healthcare professional. Vitamins and mineral supplements should not replace a balanced diet.</p>
+                                </div>
                             </div>
                         </div>
                       {% endif %}
-                      <div class="col-sm col-12 col-md-6">
-                          <div class="product-info-top-gray">
+                      <div class="col-12 col-lg-7">
+                          <div class="pd-summary">
                               <h1>{{ heading_title }}</h1>
-                              <div class="px-2 pb-1">
-                                {% if expiration_date %}
-                                <div class="d-flex">
-                                  <p class="cdarkgray p-0 m-0" style="min-width: 100px !important;">{{ text_expiration_date }}</p>
-                                  <span class="fw-bold clightblack ms-2">{{ expiration_date }}</span>
-                                </div>
+                              {% if price %}
+                                {% if special %}
+                                  <p class="pd-was">Was {{ retail_price ? retail_price : price }}</p>
+                                {% elseif retail_price and discount_percent %}
+                                  <p class="pd-was">Was {{ retail_price }}</p>
                                 {% endif %}
-                                <div class="d-flex">
-                                  <p class="cdarkgray p-0 m-0" style="min-width: 100px !important;">Product Code:</p> 
-                                  <span class="fw-bold clightblack ms-3">{{ model }}</span>
-                                </div>
-                                <div class="d-flex">
-                                  <p class="cdarkgray p-0 m-0" style="min-width: 100px !important">Brand: </p> 
-                                  {% if manufacturer_name and manufacturer_link %}
-                                    <span class="fw-bold clightblack ms-3"><a href="{{ manufacturer_link }}">{{ manufacturer_name }}</a></span>
-                                  {% else %}
-                                    <span class="fw-bold clightblack ms-3"> - </span>
+                                <div class="pd-price-row">
+                                  <span class="pd-price">{{ special ? special : price }}</span>
+                                  {% if discount_percent %}
+                                    <span class="pd-off">{{ discount_percent }}% OFF</span>
+                                  {% endif %}
+                                  {% if saved_price %}
+                                    <span class="pd-save">SAVE {{ saved_price }}</span>
                                   {% endif %}
                                 </div>
-                                <div class="d-flex">
-                                  <p class="cdarkgray p-0 m-0" style="min-width: 100px !important;">Categories: </p> 
-                                  <div class="ms-3">
-                                    <span class="fw-bold clightblack">
-                                      {% if categories %}
-                                        {% for category in categories %}
-                                          <a href="{{ category.link }}">{{ category.category_name }}</a>{% if not loop.last %}, {% endif %}
-                                        {% endfor %}
-                                      {% else %}
-                                        <span class="fw-bold clightblack"> - </span>
-                                      {% endif %}
-                                    </span>
-                                  </div>
-                                </div>
-                                <div class="d-flex">
-                                  <p class="cdarkgray p-0 m-0" style="min-width: 100px !important;">Availability: </p> 
-                                  <span class="fw-bold ms-3{% if stock_quantity <= 0 %} text-danger{% else %} clightblack{% endif %}">{{ stock_status }}</span>
-                                </div>
-                                {% if sale_end %}
-                                <div class="d-flex">
-                                  <p class="cdarkgray p-0 m-0" style="min-width: 100px !important;">{{ text_sale_ends }}</p>
-                                  <span class="fw-bold clightblack ms-3">{{ sale_end }}</span>
-                                </div>
-                                {% endif %}
-                              </div>
-
-                              {% if review_status %}
-                              <div class="rating align-items-center ms-2 justify-content-between mb-3">
-                                <div class="row ">
-                                  <div class="col-lg-6 col-md-12">
-                                    <div class="d-flex align-items-center h-100">
-                                      <p class="mb-1">
-                                        {% for i in 1..5 %} 
-                                          {% if rating < i %} 
-                                            <span class="fa-stack"><i class="fa-regular fa-star fa-stack-1x"></i></span>
-                                          {% else %}
-                                            <span class="fa-stack"><i class="fa-solid fa-star fa-stack-1x"></i><i class="fa-regular fa-star fa-stack-1x"></i></span> 
-                                          {% endif %} 
-                                        {% endfor %}
-                                      </p>
-                                    </div>
-                                  </div>
-                                  <div class="col-lg-6 col-md-12 ">
-                                    <div class="w-100 d-flex justify-content-lg-end justify-content-md-start ">
-                                      <button id="button-favourites" class="btn btn-light btn-sm" data-product-id="{{ product_id }}" title="{{ in_wishlist ? 'Remove from Favourites' : 'Add to Favourites' }}">
-                                        <i class="{{ in_wishlist and logged ? 'fa-solid' : 'fa-regular' }} fa-heart text-white"></i> 
-                                        <span>Add to Favourites</span>
-                                      </button>
-                                    </div>
-                                  </div>
-                                </div>
-                              </div>
-                            {% endif %}
-                          </div>
-                          <div class="product-info-bottom-white">
-                              <div class="price-left">
-                                 {% if price %} 
-                                    {% if not special %}
-                                      <span class="price-new">{{ price }}</span>
-                                        {% if retail_price %}
-                                          <span class="rrp-price">RRP <span class="text-decoration-line-through">{{ retail_price }}</span>
-                                        {% endif %}
-                                      </span>
+                              {% endif %}
+                              <div class="pd-meta-row">
+                                {% if review_status %}
+                                <div class="pd-rating">
+                                  {% for i in 1..5 %}
+                                    {% if rating < i %}
+                                      <i class="fa-regular fa-star"></i>
                                     {% else %}
-                                      <span class="price-new">{{ special }}</span>
-                                        {% if retail_price %}
-                                          <span class="rrp-price">RRP <span class="text-decoration-line-through">{{ retail_price }}</span>
-                                        {% endif %}
-                                      </span>
-                                    {% endif %} 
-                                  {% endif %}
-                              </div>
-                              <div>
-                              {% if saved_price %}
-                                  <div class="save-badge">
-                                      <span class="save-label">SAVE</span>
-                                      <span class="save-amount">{{ saved_price }}</span>
-                                  </div>
-                                {% endif %}
-                                  <!-- <p class="text-end mt-1"><span class="cdarkblue">{{ text_stock }}</span> <span class="fw-bold cdarkblue">{{ stock }}</span></p> -->
-                              </div>
-                              <!-- <ul class="list-unstyled">
-                                {% if not special %}
-                                  <li><h2><span class="price-new">{{ price }}</span></h2></li>
-                                {% else %}
-                                  <li><span class="price-old">{{ price }}</span></li>
-                                  <li><h2><span class="price-new">{{ special }}</span></h2></li>
-                                {% endif %}
-                                {% if tax %}
-                                  <li>{{ text_tax }} {{ tax }}</li>
-                                {% endif %}
-                                {% if points %}
-                                  <li>{{ text_points }} {{ points }}</li>
-                                {% endif %}
-                                {% if discounts %}
-                                  <li>
-                                    <hr>
-                                  </li>
-                                  {% for discount in discounts %}
-                                    <li>{{ discount.quantity }}{{ text_discount }}{{ discount.price }}</li>
+                                      <i class="fa-solid fa-star"></i>
+                                    {% endif %}
                                   {% endfor %}
+                                  {% if not medcan %}
+                                    <a href="#review">{{ rating }} ({{ review_count }})</a>
+                                  {% endif %}
+                                </div>
                                 {% endif %}
-                              </ul>-->
+                                <span class="pd-code">Product Code: {{ model }}</span>
+                                {% if profile_state == 'login_required' %}
+                                <button type="button" id="button-favourites" class="pd-fav" data-product-id="{{ product_id }}" title="{{ in_wishlist ? 'Remove from Favourites' : 'Add to Favourites' }}" aria-label="{{ in_wishlist ? 'Remove from Favourites' : 'Add to Favourites' }}">
+                                  <i class="{{ in_wishlist and logged ? 'fa-solid' : 'fa-regular' }} fa-heart"></i>
+                                  <span class="visually-hidden">Add to Favourites</span>
+                                </button>
+                                {% endif %}
+                              </div>
+                              <ul class="pd-facts">
+                                {% if manufacturer_name %}
+                                  <li>Brand: {% if manufacturer_link %}<a href="{{ manufacturer_link }}">{{ manufacturer_name }}</a>{% else %}{{ manufacturer_name }}{% endif %}</li>
+                                {% endif %}
+                                {% if categories %}
+                                  <li>Categories: {% for category in categories %}<a href="{{ category.link }}">{{ category.category_name }}</a>{% if not loop.last %}, {% endif %}{% endfor %}</li>
+                                {% endif %}
+                                <li>Availability: <span{% if stock_quantity <= 0 %} class="text-danger"{% endif %}>{{ stock_status }}</span></li>
+                                {% if expiration_date %}
+                                  <li>{{ text_expiration_date }} {{ expiration_date }}</li>
+                                {% endif %}
+                                {% if sale_end %}
+                                  <li>{{ text_sale_ends }} {{ sale_end }}</li>
+                                {% endif %}
+                              </ul>
                           </div>
                           <!-- show pharmacist only medicine message -->
                             {% if practitioner_exclusive == 1 %}
@@ -515,18 +462,19 @@ window.dataLayer.push({{ gtm_product_view|json_encode|raw }});
                                     <!-- END OF SUBSCRIPTION PLANS -->
                                     <!-- START OF ADD TO CART & QTY -->
                                       {% if profile_state != 'login_required' %}
-                                        <div id="div-cart" class="mt-3 mb-3">
+                                        <div class="pd-purchase">
+                                        <div id="div-cart" class="pd-cart mt-3">
                                           {% if psa_enable %}
                                             {% if notify_embed_type %}
                                               <div class="notifyform-inline-wrap">{{ notifyform_inline }}</div>
                                             {% else %}
-                                              <button type="button" id="button-cart" class="btn btn-primary btn-lg w-100" data-psa-notify="{{ product_id }}">
+                                              <button type="button" id="button-cart" class="btn btn-lg" data-psa-notify="{{ product_id }}">
                                                 <i class="fa fa-bell"></i> {{ notify_button_p }}
                                               </button>
                                             {% endif %}
                                           {% else %}
-                                            <div class="d-flex gap-3" id="cart-qty-row">
-                                              <div class="flex-sm-grow-0 flex-grow-1 flex-4" id="qty-controls">
+                                            <div id="cart-qty-row">
+                                              <div id="qty-controls">
                                                   <div class="input-group">
                                                       <button type="button" class="btn btn-decrement" {% if stock_quantity <= 0 and not options %}disabled{% endif %}>−</button>
                                                       <input type="text" name="quantity" id="input-quantity"
@@ -536,7 +484,7 @@ window.dataLayer.push({{ gtm_product_view|json_encode|raw }});
                                                   </div>
                                               </div>
 
-                                              <div class="flex-sm-grow-0 flex-grow-1 flex-8">
+                                              <div>
                                                 {% if notify_embed_type %}
                                                   <div id="notifyformforoption" class="notifyform-inline-wrap" style="display:none;">
                                                     {{ notifyform_inline }}
@@ -544,7 +492,7 @@ window.dataLayer.push({{ gtm_product_view|json_encode|raw }});
                                                 {% endif %}
                                                 <div id="cartbutton">
                                                   <button type="submit" id="button-cart"
-                                                        class="btn btn-primary btn-lg w-100"
+                                                        class="btn btn-lg"
                                                         data-stock-qty="{{ stock_quantity }}"
                                                         data-has-options="{{ options ? 1 : 0 }}"
                                                        {% if stock_quantity <= 0 and not options %}disabled{% endif %}>
@@ -561,6 +509,11 @@ window.dataLayer.push({{ gtm_product_view|json_encode|raw }});
 
                                           <input type="hidden" name="product_id" value="{{ product_id }}" id="input-product-id" />
                                           <div id="error-quantity" class="form-text"></div>
+                                      </div>
+                                      <button type="button" id="button-favourites" class="pd-fav" data-product-id="{{ product_id }}" title="{{ in_wishlist ? 'Remove from Favourites' : 'Add to Favourites' }}" aria-label="{{ in_wishlist ? 'Remove from Favourites' : 'Add to Favourites' }}">
+                                        <i class="{{ in_wishlist and logged ? 'fa-solid' : 'fa-regular' }} fa-heart"></i>
+                                        <span class="visually-hidden">Add to Favourites</span>
+                                      </button>
                                       </div>
                                       {% endif %}
                                     <!-- END OF ADD TO CART & QTY -->
@@ -619,13 +572,19 @@ window.dataLayer.push({{ gtm_product_view|json_encode|raw }});
                               {% endfor %}
                             </div>
                           {% endif %}
-                      </div>
-                  </div>
-                <!-- END OF PRODUCT DETAILS AND FORM -->
-                <!-- START OF PRODUCT INFORMATION TAB -->
-                <div class="product-information-guide mb-5">
-                  <div class="title"><h4 class="mb-0">Product Information & Safe Use Guides</h4></div>
-                  <div class="accordion accordion-flush" id="accordion-product-information-guide">
+                          <div class="pd-trust">
+                            <a class="pd-trust-item" href="{{ price_match }}">
+                              <i class="fa-solid fa-tags" aria-hidden="true"></i>
+                              <span>Price Match Guarantee - Online Only</span>
+                            </a>
+                            <a class="pd-trust-item" href="{{ delivery_info }}">
+                              <span class="pd-ship-icon" aria-hidden="true"><i class="fa-solid fa-truck"></i><span>FREE</span></span>
+                              <span>Free Shipping Standard Online Orders over $99*</span>
+                            </a>
+                          </div>
+                          <div class="pd-specs">
+                            <h2 class="pd-section-title">Specifications</h2>
+                            <div class="accordion accordion-flush" id="accordion-product-information-guide">
                     {% if quick_facts %}
                     <div class="accordion-item rounded-3 border-0 mb-0">
                       <h2 class="accordion-header">
@@ -633,7 +592,7 @@ window.dataLayer.push({{ gtm_product_view|json_encode|raw }});
                         Quick Facts
                         </button>
                       </h2>
-                      <div id="flush-collapseOne" class="accordion-collapse collapse" data-bs-parent="#accordionFlushExample">
+                      <div id="flush-collapseOne" class="accordion-collapse collapse" data-bs-parent="#accordion-product-information-guide">
                         <div class="accordion-body">
                           {{ quick_facts }}
                         </div>
@@ -643,11 +602,11 @@ window.dataLayer.push({{ gtm_product_view|json_encode|raw }});
                     {% if description %}
                     <div class="accordion-item rounded-3 border-0 mb-0">
                       <h2 class="accordion-header">
-                        <button class="accordion-button border-bottom collapsed fw-semibold" type="button" data-bs-toggle="collapse" data-bs-target="#flush-collapseTwo" aria-expanded="false" aria-controls="flush-collapseTwo">
-                          Product Information
+                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#flush-collapseTwo" aria-expanded="false" aria-controls="flush-collapseTwo">
+                          General Information
                         </button>
                       </h2>
-                      <div id="flush-collapseTwo" class="accordion-collapse collapse show" data-bs-parent="#accordionFlushExample">
+                      <div id="flush-collapseTwo" class="accordion-collapse collapse" data-bs-parent="#accordion-product-information-guide">
                         <div class="accordion-body">
                           {{ description }}
                         </div>
@@ -661,7 +620,7 @@ window.dataLayer.push({{ gtm_product_view|json_encode|raw }});
                           Ingredients
                         </button>
                       </h2>
-                      <div id="flush-collapseThree" class="accordion-collapse collapse" data-bs-parent="#accordionFlushExample">
+                      <div id="flush-collapseThree" class="accordion-collapse collapse" data-bs-parent="#accordion-product-information-guide">
                         <div class="accordion-body">
                           {{ ingredients }}
                         </div>
@@ -671,11 +630,11 @@ window.dataLayer.push({{ gtm_product_view|json_encode|raw }});
                     {% if directions %}
                     <div class="accordion-item rounded-3 border-0 mb-0">
                       <h2 class="accordion-header">
-                        <button class="accordion-button border-bottom collapsed fw-semibold" type="button" data-bs-toggle="collapse" data-bs-target="#flush-collapseFour" aria-expanded="false" aria-controls="flush-collapseThree">
-                          Direction of use
+                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#flush-collapseFour" aria-expanded="false" aria-controls="flush-collapseFour">
+                          Directions
                         </button>
                       </h2>
-                      <div id="flush-collapseFour" class="accordion-collapse collapse" data-bs-parent="#accordionFlushExample">
+                      <div id="flush-collapseFour" class="accordion-collapse collapse" data-bs-parent="#accordion-product-information-guide">
                         <div class="accordion-body">
                           {{ directions }}
                         </div>
@@ -689,7 +648,7 @@ window.dataLayer.push({{ gtm_product_view|json_encode|raw }});
                           How to use safely and Effectively
                         </button>
                       </h2>
-                      <div id="flush-collapseFive" class="accordion-collapse collapse" data-bs-parent="#accordionFlushExample">
+                      <div id="flush-collapseFive" class="accordion-collapse collapse" data-bs-parent="#accordion-product-information-guide">
                         <div class="accordion-body">
                           {{ how_to }}
                         </div>
@@ -699,11 +658,11 @@ window.dataLayer.push({{ gtm_product_view|json_encode|raw }});
                     {% if warnings %}
                     <div class="accordion-item rounded-3 border-0 mb-0">
                       <h2 class="accordion-header">
-                        <button class="accordion-button border-bottom collapsed fw-semibold" type="button" data-bs-toggle="collapse" data-bs-target="#flush-collapseSix" aria-expanded="false" aria-controls="flush-collapseThree">
-                          Warnings & Safety Information
+                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#flush-collapseSix" aria-expanded="false" aria-controls="flush-collapseSix">
+                          Warnings
                         </button>
                       </h2>
-                      <div id="flush-collapseSix" class="accordion-collapse collapse" data-bs-parent="#accordionFlushExample">
+                      <div id="flush-collapseSix" class="accordion-collapse collapse" data-bs-parent="#accordion-product-information-guide">
                         <div class="accordion-body">
                           {{ warnings }}
                         </div>
@@ -711,9 +670,11 @@ window.dataLayer.push({{ gtm_product_view|json_encode|raw }});
                     </div>
                     {% endif %}
 
+                            </div>
+                          </div>
+                      </div>
                   </div>
-                </div>
-                <!-- END OF PRODUCT INFORMATION -->
+                <!-- END OF PRODUCT DETAILS AND FORM -->
                 
                 <!-- <ul class="nav nav-tabs mt-5">
                     <li class="nav-item"><a href="#tab-description" data-bs-toggle="tab" class="nav-link active">{{ tab_description }}</a></li>
@@ -774,8 +735,9 @@ window.dataLayer.push({{ gtm_product_view|json_encode|raw }});
                 
                 
                 <!-- START OF REVIEW -->
-                {% if review_status and not medcan %} 
-                  {{ review }} 
+                {% if review_status and not medcan %}
+                  <h2 class="pd-section-title">Review</h2>
+                  {{ review }}
                 {% endif %}
                 <!-- END OF REVIEW -->
                 <!-- START OF TAGS -->
@@ -816,7 +778,6 @@ window.dataLayer.push({{ gtm_product_view|json_encode|raw }});
 <!-- End Warning Popups -->
 
 <script type="text/javascript"><!--
-$('#accordion-product-information-guide > .accordion-collapse.collapse').addClass('show');
 $(document).ready(function() {
     // Increment button
     $('.btn-increment').click(function() {
@@ -1191,14 +1152,17 @@ $('#button-favourites').on('click', function() {
     });
     $('.product-image-main').slick('unslick');
 
-    $('.product-image-additional').on('destroy', function(event, slick){
-        //console.log('destroy');
-        $('.product-image-additional').html('');
-    });
-    $('.product-image-additional').slick('unslick');
+    if ($('.product-image-additional').hasClass('slick-initialized')) {
+      $('.product-image-additional').slick('unslick');
+    }
   }
   
   function initSlick() {
+    if ($('.product-image-main').hasClass('slick-initialized')) {
+      initThumbStrip();
+      return;
+    }
+
     $('.product-image-main').on('init', function(event, slick){
         initProductImagePopup();
     });
@@ -1210,43 +1174,85 @@ $('#button-favourites').on('click', function() {
       slidesToShow: 1,
       slidesToScroll: 1,
       arrows: true,
-      fade: true,
+      fade: false,
+      speed: 0,
       infinite: false,
-      asNavFor: '.product-image-additional',
-      prevArrow: "<div class='pointer slick-nav left prev'></div>",
-      nextArrow: "<div class='pointer slick-nav right next'></div>",
+      prevArrow: "<button type='button' class='slick-nav prev' aria-label='Previous image'><i class='fa-solid fa-chevron-left'></i></button>",
+      nextArrow: "<button type='button' class='slick-nav next' aria-label='Next image'><i class='fa-solid fa-chevron-right'></i></button>",
     });
 
-    
-
-      setTimeout(function(){ 
-
-          $('.product-image-additional').slick({
-          slidesToShow: 4,
-          slidesToScroll: 1,
-          asNavFor: '.product-image-main',
-          dots: false,
-          centerMode: false,
-          focusOnSelect: true,
-          infinite: false,
-          vertical: true,
-          prevArrow: "<div class='pointer slick-nav left prev'><div class='absolute position-center-center'><i class='fa fa-chevron-up'></i></div></div>",
-          nextArrow: "<div class='pointer slick-nav right next'><div class='absolute position-center-center'><i class='fa fa-chevron-down'></i></div></div>",
-        });
-    
-
-        $('.product-image-additional').css('opacity',1);
-    }, 50);
+    initThumbStrip();
   }
 
+  function initThumbStrip() {
+    var $root = $('.pd-thumbs');
+    if (!$root.length) {
+      return;
+    }
 
-    (function pdInitProductSlick() {
-      if (typeof jQuery === 'undefined' || typeof jQuery.fn.slick !== 'function') {
-        return setTimeout(pdInitProductSlick, 50);
+    var $view = $root.find('.pd-thumbs-view');
+    var $track = $root.find('.pd-thumbs-track');
+    var $items = $track.children('.pd-thumb');
+    var $photos = $items.not('.pd-thumb-empty');
+    var visible = 5;
+    var gap = 10;
+    var index = 0;
+
+    function slotWidth() {
+      return ($view.innerWidth() - gap * (visible - 1)) / visible;
+    }
+
+    function maxIndex() {
+      return Math.max(0, $photos.length - visible);
+    }
+
+    function paint() {
+      var width = slotWidth();
+      $items.css({ width: width, flexBasis: width });
+      $track.css('transform', 'translateX(' + (-index * (width + gap)) + 'px)');
+      $root.find('.pd-thumb-prev').prop('hidden', index <= 0);
+      $root.find('.pd-thumb-next').prop('disabled', index >= maxIndex());
+    }
+
+    paint();
+    $(window).off('resize.pdthumbs').on('resize.pdthumbs', paint);
+
+    $root.find('.pd-thumb-next').off('click.pdthumbs').on('click.pdthumbs', function() {
+      if (index < maxIndex()) {
+        index += 1;
+        paint();
       }
-      initSlick();
-      initProductImagePopup();
-    })();
+    });
+
+    $root.find('.pd-thumb-prev').off('click.pdthumbs').on('click.pdthumbs', function() {
+      if (index > 0) {
+        index -= 1;
+        paint();
+      }
+    });
+
+    $photos.off('click.pdthumbs').on('click.pdthumbs', function() {
+      var thumbIndex = parseInt($(this).data('index'), 10) || 0;
+      var offset = $('.product-image-main .image_thumb').length ? 1 : 0;
+      $photos.removeClass('is-active');
+      $(this).addClass('is-active');
+      $('.product-image-main').slick('slickGoTo', thumbIndex + offset, true);
+    });
+
+    $('.product-image-main').off('afterChange.pdthumbs').on('afterChange.pdthumbs', function(event, slick, current) {
+      var offset = $('.product-image-main .image_thumb').length ? 1 : 0;
+      var thumbIndex = Math.max(0, current - offset);
+      $photos.removeClass('is-active').filter('[data-index="' + thumbIndex + '"]').addClass('is-active');
+      current = thumbIndex;
+      if (current < index) {
+        index = current;
+      } else if (current >= index + visible) {
+        index = current - visible + 1;
+      }
+      paint();
+    });
+  }
+
 
   var pdPopupZoomLensMin = 180;
   var pdPopupZoomLensMax = 280;
@@ -1254,6 +1260,14 @@ $('#button-favourites').on('click', function() {
   var pdPopupZoomLevelMobile = 1.5;
   var pdPopupZoomCache = {};
   var $pdPopupZoomLens = null;
+
+  (function pdInitProductSlick() {
+    if (typeof jQuery === 'undefined' || typeof jQuery.fn.slick !== 'function') {
+      return setTimeout(pdInitProductSlick, 50);
+    }
+    initSlick();
+    initProductImagePopup();
+  })();
 
   function pdGetImageBounds($img) {
     var $wrap = $img.parent();
@@ -1614,4 +1628,19 @@ $('#button-favourites').on('click', function() {
   </script>
 {% endif %}
 
+<script>
+(function pdBootGallery() {
+  if (!window.jQuery || !jQuery.fn || typeof jQuery.fn.slick !== 'function') {
+    return setTimeout(pdBootGallery, 50);
+  }
+
+  if (typeof pdPopupZoomCache === 'undefined') {
+    window.pdPopupZoomCache = {};
+  }
+
+  if (typeof initSlick === 'function') {
+    initSlick();
+  }
+})();
+</script>
 {{ footer }}

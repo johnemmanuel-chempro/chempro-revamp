@@ -21,6 +21,7 @@ class StoreLocator extends \Opencart\System\Engine\Controller {
 		$this->load->model('extension/store_locator/module/store_locator');
 		$data['tab'] = (($this->request->get['tab'] ?? '') === 'service') ? 'service' : 'store';
 		$data['services'] = $this->model_extension_store_locator_module_store_locator->services();
+		$data['service_icons'] = \Opencart\System\Library\Extension\StoreLocator\Locator::icons();
 		$data['save_services'] = $this->url->link('extension/store_locator/module/store_locator.saveServices', 'user_token=' . $this->session->data['user_token']);
 
 		$data['header'] = $this->load->controller('common/header');
@@ -64,6 +65,7 @@ class StoreLocator extends \Opencart\System\Engine\Controller {
 		$data['postcode'] = $store['postcode'] ?? '';
 		$data['phone'] = $store['phone'] ?? '';
 		$data['hours'] = $store['hours'] ?? '';
+		$data['description'] = $store['description'] ?? '';
 		$selected_services = json_decode((string)($store['services'] ?? ''), true);
 		$selected_services = is_array($selected_services) ? array_map('intval', $selected_services) : [];
 		$data['service_options'] = [];
@@ -191,6 +193,7 @@ class StoreLocator extends \Opencart\System\Engine\Controller {
 				'image' => $this->cleanImage((string)($post['image'] ?? '')),
 				'phone' => trim((string)($post['phone'] ?? '')),
 				'hours' => trim((string)($post['hours'] ?? '')),
+				'description' => trim((string)($post['description'] ?? '')),
 				'services' => json_encode($this->selectedServices($post['services'] ?? [])),
 				'bookings' => $bookings,
 				'latitude' => $coords['lat'],
@@ -224,7 +227,7 @@ class StoreLocator extends \Opencart\System\Engine\Controller {
 			$this->session->data['error'] = $this->language->get('error_permission');
 		} else {
 			$this->load->model('extension/store_locator/module/store_locator');
-			$this->model_extension_store_locator_module_store_locator->saveServices((array)($this->request->post['service'] ?? []), (string)($this->request->post['new_service'] ?? ''));
+			$this->model_extension_store_locator_module_store_locator->saveServices((array)($this->request->post['service'] ?? []), (string)($this->request->post['new_service'] ?? ''), (string)($this->request->post['new_icon'] ?? ''), (string)($this->request->post['new_description'] ?? ''));
 			$this->session->data['success'] = $this->language->get('text_success');
 		}
 

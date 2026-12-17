@@ -16,7 +16,7 @@ class Locator extends \Opencart\System\Engine\Controller {
 		$this->document->addStyle('https://unpkg.com/leaflet@1.9.4/dist/leaflet.css');
 		$this->document->addStyle('extension/store_locator/catalog/view/stylesheet/store_locator.css?v=18');
 		$this->document->addScript('https://unpkg.com/leaflet@1.9.4/dist/leaflet.js', 'footer');
-		$this->document->addScript('extension/store_locator/catalog/view/javascript/store_locator.js?v=11', 'footer');
+		$this->document->addScript('extension/store_locator/catalog/view/javascript/store_locator.js?v=13', 'footer');
 
 		$data['breadcrumbs'] = [];
 		$data['breadcrumbs'][] = [
@@ -154,18 +154,22 @@ class Locator extends \Opencart\System\Engine\Controller {
 			]
 		];
 
-		$labels = $this->serviceLabels();
+		$catalog = [];
+
+		foreach (\Opencart\System\Library\Extension\StoreLocator\Locator::services($this->db) as $service) {
+			$catalog[(string)$service['id']] = $service;
+		}
+
 		$services = [];
 
 		foreach ($store['services'] as $id) {
-			if (empty($labels[(string)$id])) {
+			if (empty($catalog[(string)$id])) {
 				continue;
 			}
 
-			$name = $labels[(string)$id];
 			$services[] = [
-				'name' => $name,
-				'icon' => $this->serviceIcon($name)
+				'name' => $catalog[(string)$id]['name'],
+				'icon' => $catalog[(string)$id]['icon']
 			];
 		}
 
@@ -184,8 +188,14 @@ class Locator extends \Opencart\System\Engine\Controller {
 
 		$data['heading_title'] = $store['name'];
 		$data['text_about'] = sprintf($this->language->get('text_about'), $store['name']);
-		$data['text_about_lead'] = $this->language->get('text_about_lead');
-		$data['text_about_more'] = $this->language->get('text_about_more');
+		$about = trim((string)($store['description'] ?? ''));
+		$paragraphs = $about !== '' ? (preg_split('/\R\s*\R/', $about) ?: []) : [
+			$this->language->get('text_about_lead'),
+			$this->language->get('text_about_more')
+		];
+		$data['about'] = array_values(array_filter(array_map('trim', $paragraphs), static function (string $paragraph): bool {
+			return $paragraph !== '';
+		}));
 		$data['text_our_services'] = $this->language->get('text_our_services');
 		$data['text_services_help'] = $this->language->get('text_services_help');
 		$data['text_walk_in'] = $this->language->get('text_walk_in');
@@ -319,32 +329,7 @@ class Locator extends \Opencart\System\Engine\Controller {
 	}
 
 	private function serviceIcon(string $name): string {
-		$icons = [
-			'blood' => 'fa-heart-pulse',
-			'baby' => 'fa-baby',
-			'asthma' => 'fa-lungs',
-			'car' => 'fa-car',
-			'compound' => 'fa-flask',
-			'diabet' => 'fa-droplet',
-			'beauty' => 'fa-spa',
-			'certif' => 'fa-file-medical',
-			'coeliac' => 'fa-vial',
-			'vaccin' => 'fa-syringe',
-			'weight' => 'fa-weight-scale',
-			'hear' => 'fa-ear-listen',
-			'pack' => 'fa-pills',
-			'advice' => 'fa-user-doctor',
-			'review' => 'fa-notes-medical'
-		];
-		$lower = strtolower($name);
-
-		foreach ($icons as $needle => $icon) {
-			if (str_contains($lower, $needle)) {
-				return $icon;
-			}
-		}
-
-		return 'fa-notes-medical';
+		return \Opencart\System\Library\Extension\StoreLocator\Locator::iconForName($name);
 	}
 
 	private function todayLine(array $lines): string {

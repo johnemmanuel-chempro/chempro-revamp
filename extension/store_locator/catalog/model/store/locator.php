@@ -57,6 +57,7 @@ class Locator extends \Opencart\System\Engine\Model {
 			'postcode' => $row['postcode'],
 			'phone' => $row['phone'],
 			'hours' => $row['hours'],
+			'description' => (string)($row['description'] ?? ''),
 			'services' => $ids,
 			'bookings' => $this->bookings((string)($row['bookings'] ?? '')),
 			'lat' => (float)$row['latitude'],
@@ -116,6 +117,7 @@ class Locator extends \Opencart\System\Engine\Model {
 		$this->ensureServicesColumn();
 		\Opencart\System\Library\Extension\StoreLocator\Locator::ensureImageColumn($this->db);
 		\Opencart\System\Library\Extension\StoreLocator\Locator::ensureBookingsColumn($this->db);
+		\Opencart\System\Library\Extension\StoreLocator\Locator::ensureDescriptionColumn($this->db);
 
 		if (\Opencart\System\Library\Extension\StoreLocator\Locator::ensureServices($this->db)) {
 			$this->cache->delete('store_locator.list');

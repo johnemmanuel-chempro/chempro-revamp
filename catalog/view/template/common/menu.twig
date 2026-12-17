@@ -1,59 +1,101 @@
 <nav id="menu" aria-label="{{ text_nav }}">
   <div class="container">
   <ul>
-    <li>
-      <button type="button">{{ text_product }} <i class="fa-solid fa-chevron-down" aria-hidden="true"></i></button>
+    <li class="has-mega">
+      <button type="button" aria-expanded="false">{{ text_product }} <i class="fa-solid fa-chevron-down" aria-hidden="true"></i></button>
       {% if categories %}
-        <ul>
-          {% for category in categories %}
-            <li>
-              <a href="{{ category.href }}">{{ category.name }}{% if category.level_2 %} <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>{% endif %}</a>
-              {% if category.level_2 %}
-                <ul>
-                  {% for child in category.level_2 %}
-                    <li>
-                      <a href="{{ child.href }}">{{ child.name }}{% if child.level_3 %} <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>{% endif %}</a>
-                      {% if child.level_3 %}
-                        <ul>
-                          {% for grandchild in child.level_3 %}
-                            <li>
-                              <a href="{{ grandchild.href }}">{{ grandchild.name }}{% if grandchild.level_4 %} <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>{% endif %}</a>
-                              {% if grandchild.level_4 %}
-                                <ul>
-                                  {% for item in grandchild.level_4 %}
-                                    <li><a href="{{ item.href }}">{{ item.name }}</a></li>
-                                  {% endfor %}
-                                </ul>
-                              {% endif %}
-                            </li>
-                          {% endfor %}
-                        </ul>
-                      {% endif %}
-                    </li>
+        <div class="mega">
+          <div class="container">
+            <div class="mega-cols">
+              <ul class="mega-tree">
+                {% for category in categories %}
+                  <li>
+                    <a href="{{ category.href }}"><span>{{ category.name }}</span>{% if category.level_2 %}<i class="fa-solid fa-chevron-right" aria-hidden="true"></i>{% endif %}</a>
+                    {% if category.level_2 %}
+                      <ul>
+                        {% for child in category.level_2 %}
+                          <li>
+                            <a href="{{ child.href }}"><span>{{ child.name }}</span>{% if child.level_3 %}<i class="fa-solid fa-chevron-right" aria-hidden="true"></i>{% endif %}</a>
+                            {% if child.level_3 %}
+                              <ul>
+                                {% for grandchild in child.level_3 %}
+                                  <li>
+                                    <a href="{{ grandchild.href }}"><span>{{ grandchild.name }}</span>{% if grandchild.level_4 %}<i class="fa-solid fa-chevron-right" aria-hidden="true"></i>{% endif %}</a>
+                                    {% if grandchild.level_4 %}
+                                      <ul>
+                                        {% for item in grandchild.level_4 %}
+                                          <li><a href="{{ item.href }}"><span>{{ item.name }}</span></a></li>
+                                        {% endfor %}
+                                      </ul>
+                                    {% endif %}
+                                  </li>
+                                {% endfor %}
+                              </ul>
+                            {% endif %}
+                          </li>
+                        {% endfor %}
+                      </ul>
+                    {% endif %}
+                  </li>
+                {% endfor %}
+              </ul>
+              <div class="mega-col"></div>
+              <div class="mega-col"></div>
+              <div class="mega-col"></div>
+              <div class="mega-col"></div>
+            </div>
+          </div>
+          <div class="mega-brands">
+            <div class="container">
+              <strong>{{ text_shop_by_brand }}</strong>
+              {% if brands %}
+                <div class="mega-brand-list">
+                  {% for brand in brands %}
+                    <a href="{{ brand.href }}"><img src="{{ brand.image }}" alt="{{ brand.name }}"></a>
                   {% endfor %}
-                </ul>
+                </div>
               {% endif %}
-            </li>
-          {% endfor %}
-        </ul>
+              <a class="mega-shop-all" href="{{ manufacturer }}">{{ text_shop_all }}</a>
+            </div>
+          </div>
+        </div>
       {% endif %}
     </li>
-    <li><a href="{{ clearance }}">{{ text_clearance }}</a></li>
     <li><a href="{{ manufacturer }}">{{ text_brand }}</a></li>
     <li><a href="{{ catalogue }}">{{ text_catalogue }}</a></li>
     <li><a href="{{ prescription }}">{{ text_prescriptions }}</a></li>
     <li><a href="{{ compound }}">{{ text_compounding }}</a></li>
     <li><a href="{{ smoking }}">{{ text_quit_smoking }}</a></li>
-    <li>
+    <li class="has-mega">
+      <button type="button" aria-expanded="false">{{ text_instore_services }} <i class="fa-solid fa-chevron-down" aria-hidden="true"></i></button>
       {% if services %}
-        <button type="button">{{ text_instore_services }} <i class="fa-solid fa-chevron-down" aria-hidden="true"></i></button>
-        <ul>
-          {% for service in services %}
-            <li><a href="{{ service.href }}">{{ service.name }}</a></li>
-          {% endfor %}
-        </ul>
-      {% else %}
-        <span>{{ text_instore_services }} <i class="fa-solid fa-chevron-down" aria-hidden="true"></i></span>
+        <div class="services-menu">
+          <div class="container">
+            <div class="services-grid">
+              {% for service in services %}
+                <a class="service-card" href="{{ service.href }}">
+                  <i class="{{ service.icon }}" aria-hidden="true"></i>
+                  <span>
+                    <strong>{{ service.name }}</strong>
+                    {% if service.text %}<small>{{ service.text }}</small>{% endif %}
+                  </span>
+                  <span class="service-go" aria-hidden="true"><i class="fa-solid fa-arrow-right"></i></span>
+                </a>
+              {% endfor %}
+            </div>
+          </div>
+          <div class="services-find">
+            <form class="container" action="{{ stores }}" method="get">
+              <strong>{{ text_find_stores }}</strong>
+              <label class="services-postcode">
+                <input type="text" name="q" placeholder="{{ text_postcode }}" autocomplete="postal-code">
+                <button type="submit" aria-label="{{ text_search }}"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i></button>
+              </label>
+              <a href="{{ stores }}"><i class="fa-solid fa-location-dot" aria-hidden="true"></i> {{ text_use_location }}</a>
+              <button type="submit" class="services-find-btn">{{ text_find_store }} <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
+            </form>
+          </div>
+        </div>
       {% endif %}
     </li>
     <li>
@@ -66,25 +108,106 @@
         </ul>
       {% endif %}
     </li>
+    <li><a href="{{ clearance }}" class="btn-clearance">{{ text_clearance }}</a></li>
   </ul>
   </div>
 </nav>
 <script>
 (function () {
+  var colsWrap = document.querySelector('#menu .mega-cols');
+  if (!colsWrap) return;
+
+  var tree = colsWrap.querySelector('.mega-tree');
+  var cols = colsWrap.querySelectorAll('.mega-col');
+  if (!tree || cols.length < 4) return;
+
+  function fill(index, list) {
+    cols[index].replaceChildren();
+    for (var i = index + 1; i < cols.length; i++) cols[i].replaceChildren();
+
+    var first = null;
+    if (list) {
+      var items = list.children;
+      for (var n = 0; n < items.length; n++) {
+        var link = items[n].querySelector(':scope > a');
+        if (!link) continue;
+        var a = link.cloneNode(true);
+        var sub = items[n].querySelector(':scope > ul');
+        if (sub && sub.children.length) a._sub = sub;
+        cols[index].appendChild(a);
+        if (!first) first = a;
+      }
+    }
+
+    if (first) {
+      first.classList.add('is-on');
+      if (first._sub && index < cols.length - 1) fill(index + 1, first._sub);
+    }
+
+    for (var c = 0; c < cols.length; c++) {
+      cols[c].hidden = !cols[c].childElementCount;
+    }
+  }
+
+  function activate(anchor) {
+    if (!anchor || anchor.classList.contains('is-on')) return;
+    var index = Array.prototype.indexOf.call(cols, anchor.parentNode);
+    if (index < 0) return;
+    var current = anchor.parentNode.querySelector('.is-on');
+    if (current) current.classList.remove('is-on');
+    anchor.classList.add('is-on');
+    if (index < cols.length - 1) fill(index + 1, anchor._sub || null);
+  }
+
+  colsWrap.addEventListener('mouseover', function (event) {
+    activate(event.target.closest('.mega-col > a'));
+  });
+
+  colsWrap.addEventListener('focusin', function (event) {
+    activate(event.target.closest('.mega-col > a'));
+  });
+
+  fill(0, tree);
+  colsWrap.classList.add('is-ready');
+})();
+
+(function () {
   var menu = document.getElementById('menu');
   var toggle = document.querySelector('.menu-toggle');
   if (!menu || !toggle) return;
+
+  var panels = menu.querySelectorAll('.has-mega');
+
+  function setPanel(item, open) {
+    item.classList.toggle('open', open);
+    var button = item.querySelector(':scope > button');
+    if (button) button.setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+
+  function closePanels() {
+    panels.forEach(function (item) { setPanel(item, false); });
+  }
 
   toggle.addEventListener('click', function () {
     menu.classList.toggle('open');
   });
 
   menu.addEventListener('click', function (event) {
-    if (window.innerWidth >= 992) return;
-
     var button = event.target.closest('button');
+
+    if (window.innerWidth >= 992) {
+      if (button && button.parentElement.classList.contains('has-mega')) {
+        var item = button.parentElement;
+        var willOpen = !item.classList.contains('open');
+        closePanels();
+        if (willOpen) setPanel(item, true);
+      }
+      return;
+    }
+
     if (button) {
-      button.parentElement.classList.toggle('open');
+      var open = button.parentElement.classList.toggle('open');
+      button.setAttribute('aria-expanded', open ? 'true' : 'false');
       return;
     }
 
@@ -95,6 +218,29 @@
       item.classList.add('open');
     }
   });
+
+  document.addEventListener('click', function (event) {
+    if (window.innerWidth < 992) return;
+    panels.forEach(function (item) {
+      if (item.classList.contains('open') && !item.contains(event.target)) setPanel(item, false);
+    });
+  });
+
+  document.addEventListener('keydown', function (event) {
+    if (event.key === 'Escape') closePanels();
+  });
+
+  var findForm = menu.querySelector('.services-find form');
+  if (findForm) {
+    findForm.addEventListener('submit', function (event) {
+      event.preventDefault();
+      var input = findForm.querySelector('input');
+      var q = input ? input.value.trim() : '';
+      var url = findForm.getAttribute('action');
+      if (q) url += (url.indexOf('?') === -1 ? '?' : '&') + 'q=' + encodeURIComponent(q);
+      window.location.href = url;
+    });
+  }
 })();
 
 (function () {

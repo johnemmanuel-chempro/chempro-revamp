@@ -91,7 +91,7 @@ class Header extends \Opencart\System\Engine\Controller {
 		$data['vendor_deferred_css'] = 'catalog/view/asset/vendor-deferred.min.css';
 		$data['icons'] = 'catalog/view/stylesheet/fonts/fontawesome/css/all.min.css';
 		$data['stylesheet'] = 'catalog/view/stylesheet/stylesheet.css';
-		$data['header_css'] = 'catalog/view/stylesheet/header.css';
+		$data['header_css'] = 'catalog/view/stylesheet/header.css?v=7';
 
 
 		// jQuery loads with defer from <head> (preloaded). A small inline stub queues inline body scripts until DOM ready.

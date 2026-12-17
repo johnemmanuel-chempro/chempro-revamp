@@ -352,7 +352,7 @@
 
   function showByDistance(point) {
     origin = point;
-    var ranked = rank(point);
+    var ranked = rank(point).filter(allows);
     var within = ranked.filter(function (store) {
       return store.km <= radius;
     });
@@ -483,6 +483,23 @@
       });
     });
   });
+
+  var params = new URLSearchParams(window.location.search);
+  var service = params.get('service');
+  if (service && /^\d+$/.test(service) && filtersEl) {
+    var box = filtersEl.querySelector('input[value="' + service + '"]');
+    if (box) {
+      box.checked = true;
+      renderChips();
+    }
+  }
+  var preset = params.get('q');
+  if (preset) {
+    input.value = preset;
+    geocode(preset);
+  } else if (chosenServices().length) {
+    applyFilters();
+  }
 
   requestAnimationFrame(function () {
     map.invalidateSize();
