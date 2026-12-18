@@ -56,6 +56,72 @@ class Manufacturer extends \Opencart\System\Engine\Controller {
 			}
 		}
 
+		$data['letters'] = [];
+		$data['banner_brands'] = [];
+		$data['manufacturer_url'] = $this->url->link('product/manufacturer', 'language=' . $this->config->get('config_language'));
+
+		if (!empty($data['categories']['0 - 9']['manufacturer'])) {
+			$data['categories']['0 - 9']['anchor'] = '0-9';
+			$data['letters'][] = [
+				'name' => '0-9',
+				'href' => $data['manufacturer_url'] . '#0-9'
+			];
+		}
+
+		foreach (range('A', 'Z') as $letter) {
+			$href = '';
+
+			if (!empty($data['categories'][$letter]['manufacturer'])) {
+				$data['categories'][$letter]['anchor'] = $letter;
+				$href = $data['manufacturer_url'] . '#' . $letter;
+			}
+
+			$data['letters'][] = [
+				'name' => $letter,
+				'href' => $href
+			];
+		}
+
+		$module_query = $this->db->query("SELECT `setting` FROM `" . DB_PREFIX . "module` WHERE `code` = 'opencart.brands' ORDER BY `module_id` ASC LIMIT 1");
+
+		if ($module_query->num_rows) {
+			$module_setting = json_decode($module_query->row['setting'], true);
+			$banner_id = (int)($module_setting['banner_id'] ?? 0);
+
+			if ($banner_id) {
+				$this->load->model('design/banner');
+				$this->load->model('tool/image');
+
+				$width = max(1, (int)($module_setting['width'] ?? 400));
+				$height = max(1, (int)($module_setting['height'] ?? 300));
+				$now = time();
+
+				foreach ($this->model_design_banner->getBanner($banner_id) as $banner) {
+					$image = html_entity_decode((string)$banner['image'], ENT_QUOTES, 'UTF-8');
+
+					if (!is_file(DIR_IMAGE . $image)) {
+						continue;
+					}
+
+					$start = ($banner['start_date'] == '0000-00-00 00:00:00' || empty($banner['start_date'])) ? null : strtotime($banner['start_date']);
+					$end = ($banner['end_date'] == '0000-00-00 00:00:00' || empty($banner['end_date'])) ? null : strtotime($banner['end_date']);
+
+					if (($start !== null && $now < $start) || ($end !== null && $now > $end)) {
+						continue;
+					}
+
+					$data['banner_brands'][] = [
+						'name'  => $banner['title'],
+						'alt'   => !empty($banner['alt']) ? $banner['alt'] : $banner['title'],
+						'href'  => $banner['link'],
+						'image' => $this->model_tool_image->resize($image, $width, $height)
+					];
+				}
+			}
+		}
+
+		$data['search_action'] = $this->url->link('common/search.redirect', 'language=' . $this->config->get('config_language'));
+
 		$data['continue'] = $this->url->link('common/home', 'language=' . $this->config->get('config_language'));
 
 		//canonical url for manufacturer list
@@ -80,6 +146,8 @@ class Manufacturer extends \Opencart\System\Engine\Controller {
 		$data['content_bottom'] = $this->load->controller('common/content_bottom');
 		$data['footer'] = $this->load->controller('common/footer');
 		$data['header'] = $this->load->controller('common/header');
+
+		$data['banner_image'] = 'image/catalog/elements/brands_banner.jpg';
 
 		$this->response->setOutput($this->load->view('product/manufacturer_list', $data));
 	}

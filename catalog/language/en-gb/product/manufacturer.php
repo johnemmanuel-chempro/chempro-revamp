@@ -1,10 +1,14 @@
 <?php
 // Heading
-$_['heading_title']    = 'Brands | Pharmacy Direct';
-$_['heading_description'] = 'Shop trusted health and wellness brands at Pharmacy Direct. Explore top-quality products from leading manufacturers and find your favourites today.';
+$_['heading_title']    = 'ALL BRANDS';
+$_['heading_description'] = 'Find a favourite brand or discover something new. Search by name or browse A–Z.';
 
 // Text
-$_['text_brand']       = 'Brand';
+$_['text_brand']       = 'Brands';
+$_['text_browse']      = 'Browse brands A–Z';
+$_['text_browse_help'] = 'Choose a letter to jump to brands. Letters without brands are unavailable.';
+$_['text_all']         = 'ALL';
+$_['text_brand_search'] = 'Search products and brands';
 $_['text_index']       = 'Brand Index:';
 $_['text_no_results']  = 'There are no products to list.';
 $_['text_compare']     = 'Product Compare (%s)';

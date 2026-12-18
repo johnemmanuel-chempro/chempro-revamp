@@ -1,9 +1,14 @@
 <?php
 // En-tête
-$_['heading_title']    = 'Trouvez votre marque préférée';
+$_['heading_title']    = 'TOUTES LES MARQUES';
+$_['heading_description'] = 'Trouvez une marque préférée ou découvrez-en une nouvelle. Recherchez par nom ou parcourez de A à Z.';
 
 // Texte
-$_['text_brand']       = 'Marque';
+$_['text_brand']       = 'Marques';
+$_['text_browse']      = 'Parcourir les marques A–Z';
+$_['text_browse_help'] = 'Choisissez une lettre pour accéder aux marques. Les lettres sans marque ne sont pas disponibles.';
+$_['text_all']         = 'TOUT';
+$_['text_brand_search'] = 'Rechercher des produits et des marques';
 $_['text_index']       = 'Index des marques:';
 $_['text_no_results']  = 'Il n\'y a aucun produit à afficher.';
 $_['text_compare']     = 'Comparateur de produits (%s)';

@@ -168,3 +168,11 @@ button.is-added::before {
 button.is-added-out::before {
   animation: pd-cart-added-out 0.3s ease forwards;
 }
+
+.brand-index-outer p {
+  margin: 0;
+}
+
+.brand-index-outer a {
+  text-decoration: none;
+}

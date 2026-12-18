@@ -1,41 +1,130 @@
 {{ header }}
-<div class="relative">
+<link rel="stylesheet" href="catalog/view/stylesheet/manufacturer_list.css?v=4">
+{% if banner_brands %}
+<link rel="stylesheet" href="catalog/view/stylesheet/slider.css?v=3">
+<script src="catalog/view/javascript/slider.js?v=3"></script>
+{% endif %}
+<div id="product-manufacturer">
   {{ content_top }}
-  <div class="banner-breadcrumb">
+  <div class="brands-hero">
     <div class="container">
-      <ul class="breadcrumb"> {% for breadcrumb in breadcrumbs %} <li class="breadcrumb-item">
-          <a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a>
-        </li> {% endfor %} </ul>
+      <ul class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+          <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+        {% endfor %}
+      </ul>
+      <div class="brands-hero-grid">
+        <div class="brands-hero-copy">
+          <h1>{{ heading_title }}</h1>
+          <p>{{ heading_description }}</p>
+        </div>
+        <div class="brands-hero-banner">
+          <img src="{{ banner_image }}" alt="{{ heading_title }}" width="640" height="230">
+          {% if banner_brands %}
+            <div class="step-slider" id="brand-hero" data-interval="999999" data-label="brands">
+              <button type="button" class="step-prev" aria-label="Previous brands"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button>
+              <div class="step-view">
+                <div class="step-track">
+                  {% for brand in banner_brands %}
+                    {% if brand.href %}
+                      <a class="brand-pill" href="{{ brand.href }}">
+                    {% else %}
+                      <div class="brand-pill">
+                    {% endif %}
+                        <img src="{{ brand.image }}" alt="{{ brand.alt }}" width="150" height="70">
+                    {% if brand.href %}
+                      </a>
+                    {% else %}
+                      </div>
+                    {% endif %}
+                  {% endfor %}
+                </div>
+              </div>
+              <button type="button" class="step-next" aria-label="Next brands"><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
+            </div>
+          {% endif %}
+        </div>
+      </div>
     </div>
   </div>
-</div>
-<div id="product-manufacturer" class="container pt-5 pb-5">
-  <div class="row">{{ column_left }}
-    <div id="content" class="col">
-      <h1>{{ heading_title }}</h1>
-      {% if categories %}
-        <p><strong>{{ text_index }}</strong>
-          {% for category in categories %}
-            &nbsp;&nbsp;&nbsp;<a href="{{ category.href }}#{{ category.name }}">{{ category.name }}</a>
-          {% endfor %}
-        </p>
-        {% for category in categories %}
-          <h2 id="{{ category.name }}">{{ category.name }}</h2>
-          {% if category.manufacturer %}
-            {% for manufacturers in category.manufacturer|batch(4) %}
-              <div class="row mb-3">
-                {% for manufacturer in manufacturers %}
-                  <div class="col-sm-3"><a href="{{ manufacturer.href }}">{{ manufacturer.name }}</a></div>
-                {% endfor %}
-              </div>
-            {% endfor %}
+
+  <div class="brands-browse-bar-outer pt-4">
+    <div class="container pb-4 ">
+      <div class="brands-browse-bar">
+        <div>
+          <h2>{{ text_browse }}</h2>
+          <p>{{ text_browse_help }}</p>
+        </div>
+        <form class="brands-search" action="{{ search_action }}" method="post">
+          <input type="search" name="search" placeholder="{{ text_brand_search }}" aria-label="{{ text_brand_search }}" autocomplete="off">
+          <button type="submit" aria-label="{{ text_brand_search }}"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i></button>
+        </form>
+      </div>
+  
+      <nav class="brands-az" aria-label="{{ text_browse }}">
+        <a href="{{ manufacturer_url }}#brands" class="is-active">{{ text_all }}</a>
+        {% for letter in letters %}
+          {% if letter.href %}
+            <a href="{{ letter.href }}">{{ letter.name }}</a>
+          {% else %}
+            <span>{{ letter.name }}</span>
           {% endif %}
         {% endfor %}
+      </nav>
+    </div>
+  </div>
+  
+  <div class="brands-browse pt-2">
+    <div class="container">
+      {% if categories %}
+        <div id="brands">
+          {% for category in categories %}
+            {% if category.manufacturer %}
+              <section class="brands-group" id="{{ category.anchor }}">
+                <h2>{{ category.name }}</h2>
+                <div class="brands-group-grid">
+                  {% for manufacturer in category.manufacturer %}
+                    <a href="{{ manufacturer.href }}">{{ manufacturer.name }}</a>
+                  {% endfor %}
+                </div>
+              </section>
+            {% endif %}
+          {% endfor %}
+        </div>
       {% else %}
         <p>{{ text_no_results }}</p>
         <div class="text-end"><a href="{{ continue }}" class="btn btn-primary">{{ button_continue }}</a></div>
       {% endif %}
-      {{ content_bottom }}</div>
-    {{ column_right }}</div>
+      {{ content_bottom }}
+    </div>
+  </div>
 </div>
+{% if banner_brands %}
+<script>
+stepSlider(document.getElementById('brand-hero'), {
+  perView: function (width) {
+    if (width >= 460) return 3;
+    if (width >= 280) return 2;
+    return 1;
+  },
+  dots: false
+});
+</script>
+{% endif %}
+<script>
+(function () {
+  var index = document.querySelector('#product-manufacturer .brands-az');
+  if (!index) return;
+  function mark() {
+    var hash = window.location.hash;
+    index.querySelectorAll('a').forEach(function (item) {
+      var href = item.getAttribute('href') || '';
+      var on = hash ? href.slice(-hash.length) === hash : href.slice(-7) === '#brands';
+      item.classList.toggle('is-active', on);
+    });
+  }
+  mark();
+  window.addEventListener('hashchange', mark);
+})();
+</script>
 {{ footer }}
