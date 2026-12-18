@@ -192,6 +192,16 @@
   color: #0077c8;
 }
 
+#product-manufacturer .brands-az a.is-off {
+  color: #d3dbe2;
+  pointer-events: none;
+}
+
+#product-manufacturer .brands-empty {
+  margin: 24px 0 0;
+  color: #6d7782;
+}
+
 #product-manufacturer #brands,
 #product-manufacturer .brands-group {
   scroll-margin-top: calc(var(--header-offset, 160px) + 180px);

@@ -16,6 +16,12 @@ body.nav-ready {
   transition: padding-top 0.25s ease;
 }
 
+#header.nav-measure .notice,
+#header.nav-measure #menu,
+body.nav-measure {
+  transition: none;
+}
+
 #header a {
   color: inherit;
   text-decoration: none;

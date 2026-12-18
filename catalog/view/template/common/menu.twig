@@ -253,51 +253,87 @@
   var navH = 0;
   var noticeH = 0;
   var baseH = 0;
+  var followScroll = false;
 
   function applyOffset() {
     var hidden = header.classList.contains('nav-hidden') ? navH + noticeH : 0;
     document.documentElement.style.setProperty('--header-offset', Math.max(0, baseH - hidden) + 'px');
   }
 
+  function showNav() {
+    if (!header.classList.contains('nav-hidden')) return;
+    header.classList.remove('nav-hidden');
+    menu.removeAttribute('aria-hidden');
+    if (notice) notice.removeAttribute('aria-hidden');
+    applyOffset();
+  }
+
+  function hideNav() {
+    if (header.classList.contains('nav-hidden')) return;
+    header.classList.add('nav-hidden');
+    if (window.innerWidth >= 992) menu.setAttribute('aria-hidden', 'true');
+    if (notice) notice.setAttribute('aria-hidden', 'true');
+    applyOffset();
+  }
+
   function measure() {
     var hidden = header.classList.contains('nav-hidden');
-    header.classList.remove('nav-hidden');
+    header.classList.add('nav-measure');
+    document.body.classList.add('nav-measure');
+    if (hidden) header.classList.remove('nav-hidden');
     navH = window.innerWidth >= 992 ? menu.offsetHeight : 0;
     noticeH = notice ? notice.offsetHeight : 0;
     baseH = header.offsetHeight;
     document.documentElement.style.setProperty('--nav-height', navH + 'px');
     document.documentElement.style.setProperty('--notice-height', noticeH + 'px');
     if (hidden) header.classList.add('nav-hidden');
+    header.classList.remove('nav-measure');
+    document.body.classList.remove('nav-measure');
     applyOffset();
   }
 
   function onScroll() {
     var y = window.scrollY;
     var delta = y - lastY;
-    var hidden = header.classList.contains('nav-hidden');
+    lastY = y;
 
-    if (y < noticeH + navH || delta < -6) {
-      if (hidden) {
-        header.classList.remove('nav-hidden');
-        menu.removeAttribute('aria-hidden');
-        if (notice) notice.removeAttribute('aria-hidden');
-        applyOffset();
-      }
-    } else if (delta > 6 && !hidden) {
-      header.classList.add('nav-hidden');
-      if (window.innerWidth >= 992) menu.setAttribute('aria-hidden', 'true');
-      if (notice) notice.setAttribute('aria-hidden', 'true');
-      applyOffset();
+    if (!followScroll) {
+      showNav();
+      return;
     }
 
-    lastY = y;
+    if (y < noticeH + navH || delta < -6) showNav();
+    else if (delta > 6) hideNav();
+  }
+
+  function enableFollow() {
+    followScroll = true;
   }
 
   measure();
-  document.body.classList.add('nav-ready');
   window.addEventListener('resize', measure);
-  window.addEventListener('load', measure);
   window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('wheel', enableFollow, { passive: true });
+  window.addEventListener('touchmove', enableFollow, { passive: true });
+  window.addEventListener('pointerdown', function (event) {
+    if (event.clientX >= document.documentElement.clientWidth || event.clientY >= document.documentElement.clientHeight) enableFollow();
+  });
+  window.addEventListener('keydown', function (event) {
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp' || event.key === 'PageDown' || event.key === 'PageUp' || event.key === 'Home' || event.key === 'End' || event.key === ' ') enableFollow();
+  });
+
+  function settle() {
+    if (!followScroll) showNav();
+    measure();
+    lastY = window.scrollY;
+    requestAnimationFrame(function () {
+      lastY = window.scrollY;
+      document.body.classList.add('nav-ready');
+    });
+  }
+
+  if (document.readyState === 'complete') settle();
+  else window.addEventListener('load', settle);
 
   var logo = header.querySelector('.logo img');
   if (logo && !logo.complete) logo.addEventListener('load', measure);

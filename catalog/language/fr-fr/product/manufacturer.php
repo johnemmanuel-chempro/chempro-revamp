@@ -11,6 +11,7 @@ $_['text_all']         = 'TOUT';
 $_['text_brand_search'] = 'Rechercher des produits et des marques';
 $_['text_index']       = 'Index des marques:';
 $_['text_no_results']  = 'Il n\'y a aucun produit à afficher.';
+$_['text_no_brands']   = 'Aucune marque trouvée.';
 $_['text_compare']     = 'Comparateur de produits (%s)';
 $_['text_sort']        = 'Trier par';
 $_['text_default']     = 'Par défaut';

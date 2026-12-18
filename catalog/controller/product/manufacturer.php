@@ -120,8 +120,6 @@ class Manufacturer extends \Opencart\System\Engine\Controller {
 			}
 		}
 
-		$data['search_action'] = $this->url->link('common/search.redirect', 'language=' . $this->config->get('config_language'));
-
 		$data['continue'] = $this->url->link('common/home', 'language=' . $this->config->get('config_language'));
 
 		//canonical url for manufacturer list

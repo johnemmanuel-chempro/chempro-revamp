@@ -1,5 +1,5 @@
 {{ header }}
-<link rel="stylesheet" href="catalog/view/stylesheet/manufacturer_list.css?v=4">
+<link rel="stylesheet" href="catalog/view/stylesheet/manufacturer_list.css?v=5">
 {% if banner_brands %}
 <link rel="stylesheet" href="catalog/view/stylesheet/slider.css?v=3">
 <script src="catalog/view/javascript/slider.js?v=3"></script>
@@ -55,7 +55,7 @@
           <h2>{{ text_browse }}</h2>
           <p>{{ text_browse_help }}</p>
         </div>
-        <form class="brands-search" action="{{ search_action }}" method="post">
+        <form class="brands-search" role="search">
           <input type="search" name="search" placeholder="{{ text_brand_search }}" aria-label="{{ text_brand_search }}" autocomplete="off">
           <button type="submit" aria-label="{{ text_brand_search }}"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i></button>
         </form>
@@ -90,6 +90,7 @@
               </section>
             {% endif %}
           {% endfor %}
+          <p class="brands-empty" hidden>{{ text_no_brands }}</p>
         </div>
       {% else %}
         <p>{{ text_no_results }}</p>
@@ -125,6 +126,50 @@ stepSlider(document.getElementById('brand-hero'), {
   }
   mark();
   window.addEventListener('hashchange', mark);
+})();
+</script>
+<script>
+(function () {
+  var root = document.getElementById('product-manufacturer');
+  var form = root && root.querySelector('.brands-search');
+  var list = document.getElementById('brands');
+  if (!form || !list) return;
+
+  var input = form.querySelector('input');
+  var groups = list.querySelectorAll('.brands-group');
+  var letters = root.querySelectorAll('.brands-az a');
+  var empty = list.querySelector('.brands-empty');
+
+  function apply() {
+    var query = input.value.trim().toLowerCase();
+    var any = false;
+
+    groups.forEach(function (group) {
+      var shown = 0;
+      group.querySelectorAll('.brands-group-grid a').forEach(function (link) {
+        var match = !query || link.textContent.toLowerCase().indexOf(query) !== -1;
+        link.hidden = !match;
+        if (match) shown++;
+      });
+      group.hidden = !shown;
+      if (shown) any = true;
+    });
+
+    letters.forEach(function (letter) {
+      var id = (letter.getAttribute('href') || '').split('#').pop();
+      var group = document.getElementById(id);
+      if (!group || !group.classList.contains('brands-group')) return;
+      letter.classList.toggle('is-off', !!query && group.hidden);
+    });
+
+    if (empty) empty.hidden = any;
+  }
+
+  form.addEventListener('submit', function (event) {
+    event.preventDefault();
+    apply();
+  });
+  input.addEventListener('input', apply);
 })();
 </script>
 {{ footer }}
